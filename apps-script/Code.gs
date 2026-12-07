@@ -12,7 +12,8 @@
  * That email goes ONLY to the admin address(es) saved in Firestore config/notify.adminAlert (comma-separated)
  * (read with the caller's token), never to an address taken from the request, and at most
  * a few times per user every 10 minutes.
- * The same holds for the remarks of the system checklist: {idToken, kind:"kitnote", item:{…}}.
+ * The same holds for the remarks of the system checklist: {idToken, kind:"kitnote", item:{…}}; these also go to
+ * config/notify.kitAlert (addresses that receive only the remarks).
  *
  * Deploy: Deploy → New deployment → Web app → Execute as: Me · Who has access: Anyone.
  * Paste the /exec URL in Check Mate → Άτομα → Ειδοποιήσεις email.
@@ -124,8 +125,10 @@ function kitNoteMail_(body) {
   );
   if (doc.getResponseCode() !== 200) return { ok: false, error: "no-config" };
   const f = JSON.parse(doc.getContentText()).fields || {};
-  const list = (f.adminAlert && f.adminAlert.stringValue ? String(f.adminAlert.stringValue) : "").split(/[,;\s]+/)
-    .map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)).slice(0, 5);
+  /* the admins of «Δεν μπορώ» plus the extra address(es) that get only the checklist remarks (config/notify.kitAlert) */
+  const raw = [f.adminAlert, f.kitAlert].map(x => x && x.stringValue ? String(x.stringValue) : "").join(",");
+  const list = raw.split(/[,;\s]+/).map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))
+    .filter((x, i, a) => a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).slice(0, 8);
   if (!list.length) return { ok: false, error: "no-recipient" };
   const it = body.item || {}, t = (k, max) => esc_(String(it[k] || "").slice(0, max || 300));
   const who = t("name") || esc_(u.email || "Χρήστης");
