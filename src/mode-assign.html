@@ -459,6 +459,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .kg{padding:0 12px 8px}.kh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
 .ki{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;border-top:1px solid var(--line);cursor:pointer}.ki input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--good)}.ki input:checked+span{color:var(--muted);text-decoration:line-through}
 .kitrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line)}.kitrow b{width:56px;font-family:var(--f-mono)}.kitrow input[type=number]{width:70px}
+.kitchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}.kitchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px var(--f-body);cursor:pointer}.kitchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kitchip i{font-style:normal;color:var(--accent)}.kitinfo{background:var(--sq)}.kitinfo .note{flex:1}
 .kitgrp{border-top:2px solid var(--line)}.kitgrp .kgname{flex:1;min-width:180px;font-weight:700}.kitit{padding-left:36px;border-top:1px dashed var(--line)}.kitit .kit-t{flex:1;min-width:180px}
 .arrive{display:flex;align-items:center;gap:6px;margin-top:-2px;font-size:13.5px;color:var(--muted)}.arrive b{color:var(--ink);font-family:var(--f-mono);font-weight:600}.arrive .ic{width:15px;height:15px;flex:none}
 .card.past .tpill{background:var(--sq);color:var(--muted)}
@@ -890,13 +891,15 @@ const KIT_DEFAULT = [
   {name:"Οθόνη", items:[{t:"Οθόνη + βάση οθόνης",w:"nobox"},{t:"Τροφοδοσία οθόνης",w:"nobox"},{t:"Καλώδιο HDMI + αντάπτορας DisplayPort → HDMI",w:"nobox"},{t:"Πληκτρολόγιο και ποντίκι",w:"nobox"}]},
   {name:"Εργαλεία", items:[{t:"Πένσα"},{t:"Μπουλονόκλειδο"},{t:"2 κατσαβίδια"},{t:"Γερμανικό κλειδί"},{t:"Κόφτης"},{t:"6 σκρατς μεγάλα"}]}
 ];
-let kitCfg = null, kitDraft = null;
+let kitCfg = (()=>{ try{ return JSON.parse(localStorage.getItem("cm.kitCfg")||"null"); }catch{ return null; } })(), kitWork = null, kitSel = "";   // the last list seen is kept on the device, so it opens without internet too
+const kitKeep = c => { try{ c ? localStorage.setItem("cm.kitCfg", JSON.stringify({systems:c.systems||{}, groups:c.groups||[]})) : localStorage.removeItem("cm.kitCfg"); }catch{} };
 const kitCode = vc => { const x=/VC\s*(\d+)/i.exec(vc||""); return x ? "VC"+(+x[1]) : ""; };
 const kitGroups = () => (kitCfg?.groups?.length ? kitCfg.groups : KIT_DEFAULT);
 function kitSys(code){ const n=+code.slice(2), o=(kitCfg?.systems||{})[code]||{}; return {cams: +o.cams || (code==="VC1"?17:n), box: o.box!=null ? !!o.box : !KIT_NOBOX.includes(code)}; }
+const kitGroupsOf = code => { const own=(kitCfg?.systems||{})[code]?.groups; return own?.length ? own : kitGroups(); };   // a system's own list, else the basic one
 function kitList(code){
   const {cams,box}=kitSys(code), side=Math.max(cams-3,0);
-  return kitGroups().map(g=>[g.name, (g.items||[]).filter(it=>!it.w || it.w==="all" || (it.w==="box")===box)
+  return kitGroupsOf(code).map(g=>[g.name, (g.items||[]).filter(it=>!it.w || it.w==="all" || (it.w==="box")===box)
     .map(it=>String(it.t||"").replace(/\{κάμερες\}/g,cams).replace(/\{τρίποδα\}/g,side).trim()).filter(t=>t && !/^0\s/.test(t))]).filter(g=>g[1].length);
 }
 const KIT_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8.5h3M14 14.5h3"/></svg>';
@@ -1041,7 +1044,7 @@ function startAdmin(){
   db.collection("claims").limit(1000).onSnapshot(s=>{ claims=s.docs.map(d=>({uid:d.id,...d.data()})); renderAdmin(); }, ()=>{});
   db.collection("profiles").limit(2000).onSnapshot(s=>{ profilesAll={}; s.docs.forEach(d=>profilesAll[d.id]=d.data()); ready.profiles=true; if(tab!=="lists") renderAdmin(); checkPhones(); }, ()=>{});
   db.collection("teams").limit(1000).onSnapshot(s=>{ teamList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.teams=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") renderAdmin(); }, ()=>{});
-  db.doc("vct_tips/_kit").onSnapshot(s=>{ kitCfg = s.exists ? s.data() : null; if(tab==="lists" && !document.querySelector("#tabBody :focus")) renderLists(); }, ()=>{});
+  db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(tab==="lists" && !kitWork && !document.querySelector("#tabBody :focus")) renderLists(); }, ()=>{});
   db.collection("venues").limit(1000).onSnapshot(s=>{ venues=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.venues=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") renderAdmin(); }, ()=>{});
   db.collection("contacts").limit(1000).onSnapshot(s=>{ contacts={}; s.docs.forEach(d=>contacts[d.id]=d.data().email||""); ready.contacts=true; if(tab==="people") renderAdmin(); }, ()=>{});
   db.doc("config/notify").onSnapshot(s=>{ notify={email:false, endpoint:"", ...(s.exists?s.data():{})}; if(tab==="people") renderAdmin(); }, ()=>{});
@@ -1719,13 +1722,50 @@ async function exportStats(){
 }
 
 /* ---------- tab: teams & venues ---------- */
-/* the systems shown in the equipment panel: every VAR code of the programme, plus the ones without a box, plus saved ones */
-/* the template as it is now in the panel (unsaved edits included) */
-function kitCollect(){
-  const P=$("kitPanel"); if(!P) return JSON.parse(JSON.stringify(kitDraft||kitGroups()));
-  return [...P.querySelectorAll(".kitgrp")].map(g=>({name:g.querySelector(".kgname").value, items:[...g.querySelectorAll(".kitit")].filter(r=>r.querySelector(".kit-t")).map(r=>({t:r.querySelector(".kit-t").value, w:r.querySelector(".kit-w").value}))}));
+/* admin editor of the checklist. kitWork = the working copy {groups, systems:{VC21:{cams, box, groups?}}} until «Αποθήκευση».
+   kitSel = "" (the basic list, for every system without its own) or a system code (that system: cameras, box, own list). */
+const kitClone = x => JSON.parse(JSON.stringify(x));
+function kitSystems(){ const set=new Set([...sched.map(m=>kitCode(m.vc)).filter(Boolean), ...KIT_NOBOX, ...Object.keys(kitCfg?.systems||{}), ...Object.keys(kitWork?.systems||{})]); return [...set].sort((a,b)=>+a.slice(2)-+b.slice(2)); }
+function kitWorkInit(){
+  if(kitWork) return kitWork;
+  kitWork = {groups: kitClone(kitGroups()), systems:{}};
+  kitSystems().forEach(c=>{ const k=kitSys(c), own=(kitCfg?.systems||{})[c]?.groups; kitWork.systems[c]={cams:k.cams, box:k.box, ...(own?.length?{groups:kitClone(own)}:{})}; });
+  return kitWork;
 }
-function kitSystems(){ const set=new Set([...sched.map(m=>kitCode(m.vc)).filter(Boolean), ...KIT_NOBOX, ...Object.keys(kitCfg?.systems||{})]); return [...set].sort((a,b)=>+a.slice(2)-+b.slice(2)); }
+const kitCur = () => kitSel ? kitWork.systems[kitSel]?.groups : kitWork.groups;   // the list being edited (undefined: the system uses the basic one)
+/* read the panel's inputs back into kitWork (before any action, so nothing typed is lost) */
+function kitCollect(){
+  const P=$("kitPanel"); if(!P || !kitWork) return;
+  P.querySelectorAll("[data-kitcams]").forEach(x=>{ const c=x.dataset.kitcams; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].cams=+x.value||0; });
+  P.querySelectorAll("[data-kitbox]").forEach(x=>{ const c=x.dataset.kitbox; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].box=x.checked; });
+  const ed=P.querySelector(".kited"); if(!ed) return;
+  const groups=[...ed.querySelectorAll(".kitgrp")].map(g=>({name:g.querySelector(".kgname").value, items:[...g.querySelectorAll(".kitit")].filter(r=>r.querySelector(".kit-t")).map(r=>({t:r.querySelector(".kit-t").value, w:r.querySelector(".kit-w").value}))}));
+  if(kitSel) kitWork.systems[kitSel].groups=groups; else kitWork.groups=groups;
+}
+function kitEditor(list){
+  return `<div class="kited">${list.map((g,gi)=>`<div class="kitgrp" data-kg="${gi}"><div class="kitrow"><input class="kgname" value="${esc(g.name||"")}" placeholder="Ομάδα πεδίων (π.χ. Εργαλεία)" aria-label="Όνομα ομάδας"><button type="button" class="btn small danger" data-act="kitdelg" data-g="${gi}" title="Διαγραφή ομάδας" aria-label="Διαγραφή ομάδας ${esc(g.name||"")}">✕</button></div>
+    ${(g.items||[]).map((it,ii)=>`<div class="kitrow kitit"><input class="kit-t" value="${esc(it.t||"")}" placeholder="Πεδίο" aria-label="Πεδίο"><select class="kit-w" aria-label="Πότε φαίνεται"><option value="all"${!it.w||it.w==="all"?" selected":""}>Πάντα</option><option value="box"${it.w==="box"?" selected":""}>Με Box</option><option value="nobox"${it.w==="nobox"?" selected":""}>Χωρίς Box</option></select><button type="button" class="btn small danger" data-act="kitdeli" data-g="${gi}" data-i="${ii}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
+    <div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddi" data-g="${gi}">+ Πεδίο</button></div></div>`).join("")}
+    <div class="kitrow"><button class="btn small" type="button" data-act="kitaddg">+ Ομάδα πεδίων</button></div></div>`;
+}
+function kitPanelHtml(){
+  const W=kitWorkInit(), sys=kitSystems(); if(kitSel && !W.systems[kitSel]) kitSel="";
+  sys.forEach(c=>{ if(!W.systems[c]){ const k=kitSys(c); W.systems[c]={cams:k.cams, box:k.box}; } });
+  const chip=(c,lbl,own)=>`<button type="button" class="kitchip${kitSel===c?" on":""}" data-act="kitsel" data-sel="${c}" aria-pressed="${kitSel===c}">${lbl}${own?` <i title="Δική του λίστα">●</i>`:""}</button>`;
+  const S=kitSel?W.systems[kitSel]:null, n=kitSel ? (()=>{ const save=kitCfg; kitCfg={groups:W.groups, systems:W.systems}; const x=kitList(kitSel).flatMap(g=>g[1]).length; kitCfg=save; return x; })() : 0;
+  return `<section class="panel" style="grid-column:1/-1" id="kitPanel">
+      <div class="ph"><h2 class="sec">Λίστα ελέγχου συστήματος</h2></div>
+      <div class="pbody note" style="display:block">Ο χρήστης βλέπει τη λίστα του συστήματος του αγώνα (κωδικός VAR, π.χ. VC21). Η <b>Βασική λίστα</b> ισχύει για όσα συστήματα δεν έχουν <b>δική τους</b> (σημειώνονται με ●). Στο κείμενο, το <b>{κάμερες}</b> γίνεται ο αριθμός των καμερών και το <b>{τρίποδα}</b> οι κάμερες − 3. Κάθε πεδίο φαίνεται <b>πάντα</b>, μόνο <b>με Box</b> ή μόνο <b>χωρίς Box</b>.</div>
+      <div class="kitchips">${chip("","Βασική λίστα")}${sys.map(c=>chip(c,c,!!W.systems[c]?.groups)).join("")}</div>
+      ${kitSel ? `<div class="kitrow"><b>${kitSel}</b><label>Κάμερες <input type="number" min="3" max="40" data-kitcams="${kitSel}" value="${S.cams}"></label><label><input type="checkbox" data-kitbox="${kitSel}"${S.box?" checked":""}> Box</label><span class="note">Ο χρήστης βλέπει ${n} πεδία</span></div>
+        ${S.groups ? `<div class="kitrow kitinfo"><span class="note">Το ${kitSel} έχει <b>δική του λίστα</b>.</span><button type="button" class="btn small" data-act="kitunown">Χρήση της βασικής λίστας</button></div>${kitEditor(S.groups)}`
+                   : `<div class="kitrow kitinfo"><span class="note">Το ${kitSel} χρησιμοποιεί τη <b>βασική λίστα</b>.</span><button type="button" class="btn small primary" data-act="kitown">Δική του λίστα</button></div>`}`
+      : `<div class="kh" style="padding:4px 16px 0">Κάμερες και Box ανά σύστημα</div>
+        ${sys.map(c=>{ const k=W.systems[c]; return `<div class="kitrow"><b>${c}</b><label>Κάμερες <input type="number" min="3" max="40" data-kitcams="${c}" value="${k.cams}"></label><label><input type="checkbox" data-kitbox="${c}"${k.box?" checked":""}> Box</label>${k.groups?`<span class="note">● δική του λίστα</span>`:""}</div>`; }).join("")}
+        <div class="kh" style="padding:8px 16px 0">Πεδία της βασικής λίστας</div>${kitEditor(W.groups)}`}
+      <div class="pbody" style="border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;gap:8px">${kitSel?"":`<button class="btn small" type="button" data-act="kitreset">Προεπιλογές</button>`}<button class="btn small" type="button" data-act="kitcancel">Ακύρωση αλλαγών</button><span style="flex:1"></span><button class="btn small primary" type="button" data-act="kitsave">Αποθήκευση λίστας</button></div>
+    </section>`;
+}
 function renderLists(){
   const cTeam={}, cVen={};
   sched.forEach(m=>{ [m.home,m.away].forEach(x=>{ const k=norm(x); if(k) cTeam[k]=(cTeam[k]||0)+1; }); const v=norm(m.venue); if(v) cVen[v]=(cVen[v]||0)+1; });
@@ -1773,17 +1813,7 @@ function renderLists(){
       </div>
       <div class="pbody note" style="border-top:1px solid var(--line);display:block" data-x="venuenote">Γράψτε το γήπεδο όπως εμφανίζεται στο πρόγραμμα και δίπλα το πλήρες όνομα και τη διεύθυνση ή έναν σύνδεσμο Google Maps. Οι χρήστες βλέπουν τότε το πλήρες όνομα και τον χάρτη στις αναθέσεις τους. Μπορείτε να τα φορτώσετε όλα μαζί με <b>⬆ Excel γηπέδων</b>: στήλες Γήπεδο · Πλήρες όνομα · Διεύθυνση · Χάρτης. Το <b>⬇ Excel γηπέδων</b> σας δίνει τη λίστα έτοιμη για συμπλήρωση.</div>
     </section>
-    <section class="panel" style="grid-column:1/-1" id="kitPanel">
-      <div class="ph"><h2 class="sec">Λίστα ελέγχου συστήματος</h2></div>
-      <div class="pbody note" style="display:block">Ο χρήστης τη βλέπει στην κάρτα κάθε επόμενου αγώνα, ανάλογα με τον κωδικό VAR (π.χ. VC21). Στο κείμενο ενός πεδίου, το <b>{κάμερες}</b> γίνεται ο αριθμός των καμερών του συστήματος και το <b>{τρίποδα}</b> οι κάμερες − 3. Κάθε πεδίο φαίνεται <b>πάντα</b>, μόνο σε συστήματα <b>με Box</b> ή μόνο <b>χωρίς Box</b>.</div>
-      <div class="kh" style="padding:0 16px">Συστήματα</div>
-      ${kitSystems().map(c=>{ const k=kitSys(c); return `<div class="kitrow"><b>${c}</b><label>Κάμερες <input type="number" min="3" max="40" data-kitcams="${c}" value="${k.cams}"></label><label><input type="checkbox" data-kitbox="${c}"${k.box?" checked":""}> Box</label></div>`; }).join("")}
-      <div class="kh" style="padding:8px 16px 0">Πεδία της λίστας</div>
-      ${(kitDraft||kitGroups()).map((g,gi)=>`<div class="kitgrp" data-kg="${gi}"><div class="kitrow"><input class="kgname" value="${esc(g.name||"")}" placeholder="Ομάδα πεδίων (π.χ. Εργαλεία)" aria-label="Όνομα ομάδας"><button type="button" class="btn small danger" data-act="kitdelg" data-g="${gi}" title="Διαγραφή ομάδας" aria-label="Διαγραφή ομάδας ${esc(g.name||"")}">✕</button></div>
-        ${(g.items||[]).map((it,ii)=>`<div class="kitrow kitit"><input class="kit-t" value="${esc(it.t||"")}" placeholder="Πεδίο" aria-label="Πεδίο"><select class="kit-w" aria-label="Πότε φαίνεται"><option value="all"${!it.w||it.w==="all"?" selected":""}>Πάντα</option><option value="box"${it.w==="box"?" selected":""}>Με Box</option><option value="nobox"${it.w==="nobox"?" selected":""}>Χωρίς Box</option></select><button type="button" class="btn small danger" data-act="kitdeli" data-g="${gi}" data-i="${ii}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
-        <div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddi" data-g="${gi}">+ Πεδίο</button></div></div>`).join("")}
-      <div class="pbody" style="border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;gap:8px"><button class="btn small" type="button" data-act="kitaddg">+ Ομάδα πεδίων</button><button class="btn small" type="button" data-act="kitreset">Προεπιλογές</button><span style="flex:1"></span><button class="btn small primary" type="button" data-act="kitsave">Αποθήκευση λίστας</button></div>
-    </section>
+    ${kitPanelHtml()}
   </div>`;
   $("addTeam").onsubmit = async e => { e.preventDefault(); const n=$("newTeam").value.trim(), v=$("newTeamVenue").value.trim(); if(!n) return;
     if(teamList.some(t=>norm(t.name)===norm(n))){ toast("Υπάρχει ήδη"); return; }
@@ -2354,20 +2384,25 @@ document.addEventListener("click", async e => {
     catch{ b.disabled=false; toast("Η αλλαγή απέτυχε"); }
   }
   if(act && act.startsWith("kit")){
-    const draft = kitCollect();
-    if(act==="kitaddi") draft[+b.dataset.g].items.push({t:"", w:"all"});
-    if(act==="kitdeli") draft[+b.dataset.g].items.splice(+b.dataset.i,1);
-    if(act==="kitaddg") draft.push({name:"", items:[{t:"", w:"all"}]});
-    if(act==="kitdelg"){ if(!confirm(`Διαγραφή της ομάδας «${draft[+b.dataset.g].name||"χωρίς όνομα"}» με όλα τα πεδία της;`)) return; draft.splice(+b.dataset.g,1); }
-    if(act==="kitreset"){ if(!confirm("Επαναφορά της λίστας στις προεπιλογές; Οι αλλαγές σου στα πεδία θα χαθούν (μέχρι να πατήσεις Αποθήκευση).")) return; kitDraft = JSON.parse(JSON.stringify(KIT_DEFAULT)); renderLists(); return; }
+    kitWorkInit(); kitCollect();
+    const cur = kitCur(), gi=+b.dataset.g;
+    if(act==="kitsel"){ kitSel=b.dataset.sel||""; }
+    if(act==="kitaddi" && cur) cur[gi].items.push({t:"", w:"all"});
+    if(act==="kitdeli" && cur) cur[gi].items.splice(+b.dataset.i,1);
+    if(act==="kitaddg" && cur) cur.push({name:"", items:[{t:"", w:"all"}]});
+    if(act==="kitdelg" && cur){ if(!confirm(`Διαγραφή της ομάδας «${cur[gi].name||"χωρίς όνομα"}» με όλα τα πεδία της;`)) return; cur.splice(gi,1); }
+    if(act==="kitown") kitWork.systems[kitSel].groups = kitClone(kitWork.groups);
+    if(act==="kitunown"){ if(!confirm(`Το ${kitSel} θα χρησιμοποιεί τη βασική λίστα· η δική του λίστα θα διαγραφεί (μόλις πατήσεις Αποθήκευση). Συνέχεια;`)) return; delete kitWork.systems[kitSel].groups; }
+    if(act==="kitreset"){ if(!confirm("Επαναφορά της βασικής λίστας στις προεπιλογές; (ισχύει μόλις πατήσεις Αποθήκευση)")) return; kitWork.groups = kitClone(KIT_DEFAULT); }
+    if(act==="kitcancel"){ kitWork=null; kitSel=""; renderLists(); toast("Οι αλλαγές ακυρώθηκαν"); return; }
     if(act==="kitsave"){
-      const systems={}; kitSystems().forEach(c=>{ const cams=+(document.querySelector(`[data-kitcams="${c}"]`)?.value)||0, box=!!document.querySelector(`[data-kitbox="${c}"]`)?.checked; systems[c]={cams, box}; });
-      const groups = draft.map(g=>({name:g.name.trim(), items:g.items.map(it=>({t:it.t.trim(), w:it.w||"all"})).filter(it=>it.t)})).filter(g=>g.name || g.items.length);
-      try{ await db.doc("vct_tips/_kit").set({systems, groups, at:Date.now()}); kitDraft=null; toast("Η λίστα ελέγχου αποθηκεύτηκε"); }catch{ toast("Η αποθήκευση απέτυχε"); }
+      const clean = l => l.map(g=>({name:(g.name||"").trim(), items:(g.items||[]).map(it=>({t:(it.t||"").trim(), w:it.w||"all"})).filter(it=>it.t)})).filter(g=>g.name || g.items.length);
+      const systems={}; Object.entries(kitWork.systems).forEach(([c,v])=>{ systems[c]={cams:+v.cams||0, box:!!v.box, ...(v.groups?{groups:clean(v.groups)}:{})}; });
+      try{ await db.doc("vct_tips/_kit").set({systems, groups:clean(kitWork.groups), at:Date.now()}); kitWork=null; toast("Η λίστα ελέγχου αποθηκεύτηκε"); }catch{ toast("Η αποθήκευση απέτυχε"); }
       return;
     }
-    kitDraft = draft; renderLists();
-    if(act==="kitaddi"||act==="kitaddg") setTimeout(()=>{ const g=document.querySelectorAll("#kitPanel .kitgrp")[act==="kitaddg"?draft.length-1:+b.dataset.g]; const ins=g?.querySelectorAll(act==="kitaddg"?".kgname":".kit-t"); ins?.[ins.length-1]?.focus(); },0);
+    renderLists();
+    if(act==="kitaddi"||act==="kitaddg") setTimeout(()=>{ const gs=document.querySelectorAll("#kitPanel .kited .kitgrp"); const g=gs[act==="kitaddg"?gs.length-1:gi]; const ins=g?.querySelectorAll(act==="kitaddg"?".kgname":".kit-t"); ins?.[ins.length-1]?.focus(); },0);
     return;
   }
   if(act==="bulk"){
@@ -2938,7 +2973,7 @@ async function startUser(){
   db.doc(`claims/${uid}`).onSnapshot(s=>{ myClaim = s.exists ? s.data() : null; renderUser(); }, ()=>{ myClaim=null; renderUser(); });
   db.collection("roster").limit(1000).onSnapshot(s=>{ uRoster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); renderUser(); }, ()=>{});
   db.collection(`mine/${uid}/items`).limit(2000).onSnapshot(s=>{ myItems=s.docs.map(d=>({id:d.id,...d.data()})); renderUser(); }, ()=>{});
-  db.doc("vct_tips/_kit").onSnapshot(s=>{ kitCfg = s.exists ? s.data() : null; if(!document.querySelector("#app input:focus, #app textarea:focus")) renderUser(); }, ()=>{});
+  db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(!document.querySelector("#app input:focus, #app textarea:focus")) renderUser(); }, ()=>{});
   db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; renderUser(); }, ()=>{});
   /* the «Άλλαξε» badge and the availability reminder (one listener for the whole user page) */
   $("app").addEventListener("click", e=>{
