@@ -393,6 +393,10 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .wk-more>.unav-weeks{padding:0 10px 10px}
 .wk-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wk-f input{flex:1 1 100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.acts>.cantbox{flex:1 1 100%}
+.sharebtn{margin-left:auto;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--blue);cursor:pointer;padding:0}.sharebtn .ic{width:17px;height:17px}.sharebtn:hover{border-color:var(--blue)}
+.board .cbtn{font:inherit;color:inherit;background:none;border:0;border-right:1px solid color-mix(in srgb,var(--bg) 18%,transparent);cursor:pointer}.board .cbtn:last-child{border-right:0}
+.board .cbtn .k::after{content:" ›";opacity:.8}.board .cbtn.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}.board .cbtn:disabled{cursor:default}.board .cbtn:disabled .k::after{content:""}
 .cantbtn{align-self:flex-start;border:1px dashed color-mix(in srgb,var(--bad) 55%,transparent);background:none;color:var(--bad);font:600 13px var(--f-body);border-radius:999px;padding:5px 12px;cursor:pointer}
 .cantbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--bad) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);font-size:14px}
 .cantbox .grow{flex:1;min-width:160px}
@@ -446,6 +450,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .card .when small{font-family:var(--f-mono);font-weight:400}
 .tpill{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:3px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 19px/1.1 var(--f-mono);vertical-align:1px;letter-spacing:.02em}
 .tpill .ic{width:17px;height:17px;stroke-width:2.4}
+.arrive{display:flex;align-items:center;gap:6px;margin-top:-2px;font-size:13.5px;color:var(--muted)}.arrive b{color:var(--ink);font-family:var(--f-mono);font-weight:600}.arrive .ic{width:15px;height:15px;flex:none}
 .card.past .tpill{background:var(--sq);color:var(--muted)}
 .paysw{display:inline-flex;margin:6px 0 0 6px;border:1px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}
 .paysw button{border:0;background:var(--surface);color:var(--muted);font:600 12px var(--f-body);padding:3px 9px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
@@ -862,6 +867,9 @@ const IC = {
 /* «Σήμερα» / «Αύριο» next to the date */
 const DAYS_LONG = ["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"], MONTHS_GEN = ["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
 const longDate = d => { const t=new Date(d+"T12:00"); return `${DAYS_LONG[t.getDay()]} ${t.getDate()} ${MONTHS_GEN[t.getMonth()]}${t.getFullYear()!==new Date().getFullYear()?" "+t.getFullYear():""}`; };
+/* user card: be at the venue 3 hours before the match (upcoming matches with a clock time only) */
+const ARRIVE_H = 3;
+const arriveAt = m => { const x = /^(\d{1,2})[:.](\d{2})$/.exec((m.time||"").trim()); if(!x || +x[1] < ARRIVE_H) return ""; return `${String(+x[1]-ARRIVE_H).padStart(2,"0")}:${x[2]}`; };
 const dayTag = d => d===today() ? `<span class="daytag now">Σήμερα</span>` : d===addDays(today(),1) ? `<span class="daytag">Αύριο</span>` : "";
 const EART = {
   cal:`<svg class="eart" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="44" fill="var(--blue-bg)"/><rect x="22" y="26" width="52" height="46" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="3"/><path d="M22 40h52" stroke="var(--blue)" stroke-width="3"/><rect x="32" y="19" width="5" height="13" rx="2.5" fill="var(--blue)"/><rect x="59" y="19" width="5" height="13" rx="2.5" fill="var(--blue)"/><path d="M38 56l7 7 13-14" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -2811,7 +2819,7 @@ $("btnXlsx").onclick = async ()=>{
    ================================================================= */
 const COMPACT = matchMedia("(max-width:700px)");   // phone: finished assignments as short rows
 COMPACT.addEventListener?.("change", ()=>{ if(!isAdmin && myClaim) renderUser(); });
-let myItems=[], myClaim=undefined, uRoster=[], showPast=false, pastOpen=false, pastExp=new Set(), pastAsc=(()=>{ try{ return localStorage.getItem("cm.pastOrder")!=="desc"; }catch{ return true; } })(), myUnav={}, myUnavLoaded=false, mySeen={}, seenWriting=false, myCant={}, cantOpen=null, myPhone="", myPhoneShare=false, phoneOpen=false;
+let myItems=[], myClaim=undefined, uRoster=[], showPast=false, dueOnly=false, pastOpen=false, pastExp=new Set(), pastAsc=(()=>{ try{ return localStorage.getItem("cm.pastOrder")!=="desc"; }catch{ return true; } })(), myUnav={}, myUnavLoaded=false, mySeen={}, seenWriting=false, myCant={}, cantOpen=null, myPhone="", myPhoneShare=false, phoneOpen=false;
 /* «Το είδε»: when the user's page shows an upcoming assignment (new or changed), the time is saved in profiles/<uid>.seen,
    so the administrator knows the person has seen it. Nothing to press. */
 async function markSeen(list){
@@ -2887,6 +2895,16 @@ async function cantMail(it, note, undo){
     const rn = uRoster.find(r=>r.id===myClaim?.rid)?.name || me?.name || me?.email || "";
     await m.send(n.endpoint, [], {senderName:n.senderName, extra:{kind:"cant", item:{name:rn, email:me?.email||"", role:it.roleName||ROLE[it.role]||"", date:it.date?`${dayName(it.date)} ${fmtDate(it.date)}`:"", time:it.time||"", home:it.home||"", away:it.away||"", venue:it.venue||"", note:note||"", undo:!!undo}}});
   }catch(e){ console.warn("cant mail", e); }
+}
+/* «Κοινοποίηση»: the phone's own share menu (WhatsApp, Viber, SMS…) with the match details; on a computer, copied to the clipboard */
+async function shareMatch(i){
+  if(!i) return;
+  const text = [`${i.dateText||niceDate(i.date)}${i.time||i.timeText?" · "+(i.time||i.timeText):""}`, [i.home,i.away].filter(Boolean).join(" – "),
+    i.venue ? (/^γήπεδο/i.test(i.venue) ? i.venue : `Γήπεδο: ${i.venue}`) : "", arriveAt(i) ? `Άφιξη έως ${arriveAt(i)}` : "", i.venueMap ? `Χάρτης: ${i.venueMap}` : ""].filter(Boolean).join("\n");
+  try{
+    if(navigator.share){ await navigator.share({title:"Αγώνας", text}); return; }
+    await navigator.clipboard.writeText(text); toast("Αντιγράφηκε· επικόλλησέ το όπου θέλεις");
+  }catch(e){ if(e && e.name==="AbortError") return; toast("Η κοινοποίηση δεν είναι διαθέσιμη εδώ"); }
 }
 function cantHtml(i){
   const c = myCant[i.id];
@@ -3128,18 +3146,20 @@ function renderUser(){
   /* the summary counts the matches already played (upcoming ones are not owed yet); a match paid in advance still counts as paid */
   const fee = a => a.reduce((s,i)=>s+(+i.fee||0),0);
   const total=fee(past), paid=fee(items.filter(i=>i.paid)), due=fee(past.filter(i=>!i.paid));
+  const dueList = past.filter(i=>!i.paid); if(!dueList.length) dueOnly=false;   // «Εκκρεμούν» tapped: only the played, unpaid matches
   const seen = ls.get("cm.seen", {});
   const isChg = i => i.changedAt && (seen[i.id]||0) < i.changedAt && i.date >= t;
   const card=(i,first)=>`<article class="card ${i.role} ${i.date<t?"past "+(i.paid?"done":"due"):""} ${isChg(i)?"changed":""}">
     ${i.date<t?`<span class="stchip">${i.paid?"✓ Ολοκληρώθηκε · πληρώθηκε":"● Ολοκληρώθηκε · αναμένεται πληρωμή"}</span>`:""}
     <div class="top"><div class="when">${whenMain(i)}${(i.time||i.timeText)?` <span class="tpill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(i.time||i.timeText)}</span>`:""}${i.dateTbc?` <small>ημ. αγωνιστικής</small>`:""}</div>${dayTag(i.date) || (first?`<span class="next">Επόμενη</span>`:"")}</div>
+    ${i.date>=t && arriveAt(i) ? `<div class="arrive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/></svg>Άφιξη στο γήπεδο έως <b>${arriveAt(i)}</b></div>` : ""}
     ${isChg(i)?`<button type="button" class="chg" data-seen="${esc(i.id)}" title="Πάτα για να το σημειώσεις ως ενημερωμένο">${cmIcon("warn")} Άλλαξε: ${esc((i.changed||[]).join(", ").toLowerCase()||"λεπτομέρειες")} <small>· ΟΚ</small></button>`:""}
     <div class="teams">${teamsL(i,true)}</div>${(i.homeVar||i.awayVar)?`<div class="tfull"><span class="vtag">VAR</span> ${esc([i.homeVar||"—", i.away?(i.awayVar||"—"):""].filter(Boolean).join(" – "))}</div>`:""}
     ${venueCard(i)}
     <dl>${i.comp?`<dt>Διοργάνωση</dt><dd>${esc(i.comp)}</dd>`:""}<dt>Θέση</dt><dd><span class="role ${i.role}">${esc(i.roleName||ROLE[i.role])}</span></dd>
       ${(i.crew ? i.crew : (i.partner ? [{role:i.role==="op"?"Βοηθός":"Χειριστής", name:i.partner, phone:i.partnerPhone}] : [])).map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}${c.phone && i.date>=t?` <a class="tel" href="tel:${esc(c.phone.replace(/[^\d+]/g,""))}" aria-label="Κλήση ${esc(c.name)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(c.phone)}</a>`:""}</dd>`).join("")}${i.vc?`<dt>VAR</dt><dd>${esc(i.vc)}</dd>`:""}${i.tv?`<dt>Κάλυψη</dt><dd>${esc(i.tv)}</dd>`:""}${i.dateTbc?`<dt>Σημ.</dt><dd>Η ημέρα/ώρα θα επιβεβαιωθεί</dd>`:""}
       ${i.notes?`<dt>Σημειώσεις</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
-    ${i.date>=t ? cantHtml(i) : ""}
+    ${i.date>=t ? `<div class="acts">${cantHtml(i)}<button type="button" class="sharebtn" data-share="${esc(i.id)}" title="Κοινοποίηση αγώνα" aria-label="Κοινοποίηση αγώνα"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>` : ""}
     <div class="bottom"><span class="fee">${eur(i.fee)} ${i.paid?"":payTag(i.pay)}</span><span class="pay ${i.paid?"yes":i.date>=t?"up":"no"}">${i.paid?`✓ Πληρώθηκε${i.paidDate?" "+fmtDate(i.paidDate).slice(0,5):""}`:i.date>=t?"Προσεχής":"● Εκκρεμεί"}</span></div>
   </article>`;
   /* finished assignments in two groups, closed until tapped (the choice stays while the app is open) */
@@ -3160,15 +3180,20 @@ function renderUser(){
       <div class="cell"><div class="k">Επόμενες</div><div class="v">${upcoming.length}</div></div>
       <div class="cell"><div class="k">Σύνολο (έγιναν)</div><div class="v">${eur(total)}</div></div>
       <div class="cell"><div class="k">Πληρώθηκαν</div><div class="v">${eur(paid)}</div></div>
-      <div class="cell"><div class="k">Εκκρεμούν</div><div class="v or">${eur(due)}</div></div>
+      <button type="button" class="cell cbtn${dueOnly?" on":""}" data-due="1" aria-pressed="${dueOnly}" title="${due?"Δες τους αγώνες που δεν έχουν πληρωθεί":"Δεν εκκρεμεί πληρωμή"}" ${due?"":"disabled"}><div class="k">Εκκρεμούν</div><div class="v or">${eur(due)}</div></button>
     </section>
+    ${dueOnly ? `<div class="sechead"><div><div class="hi">${dueList.length===1?"1 αγώνας":`${dueList.length} αγώνες`} · ${eur(due)}</div><h2 class="sec">Εκκρεμεί πληρωμή</h2></div><button type="button" class="btn small" data-due="1">✕ Κλείσιμο</button></div>
+    <div class="cards">${dueList.map(i=>card(i,false)).join("")}</div>
+  </div>` : `
     <div class="sechead"><div><div class="hi">${greet}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
     ${unavPanel()}
     ${phonePanel()}
     ${myStatsPanel()}
     ${pastSec}
-  </div>`;
+  </div>`}`;
+  document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
+  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>shareMatch(items.find(x=>x.id===b.dataset.share)));
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
