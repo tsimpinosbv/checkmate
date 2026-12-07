@@ -450,10 +450,12 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .card .when small{font-family:var(--f-mono);font-weight:400}
 .tpill{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:3px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 19px/1.1 var(--f-mono);vertical-align:1px;letter-spacing:.02em}
 .tpill .ic{width:17px;height:17px;stroke-width:2.4}
-.kit{border:1px solid var(--line);border-radius:10px;background:var(--sq)}
-.kit>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:14px}.kit>summary::-webkit-details-marker{display:none}
-.kit>summary .ic{width:18px;height:18px;flex:none;color:var(--blue)}.kit>summary .grow{flex:1}.kit .chev{color:var(--muted);transition:transform .15s}.kit[open] .chev{transform:rotate(180deg)}
-.kitn{font:600 12.5px var(--f-mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 8px}.kitn.ok{color:var(--good);border-color:var(--good)}
+.kitbtn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--blue);font:600 12.5px var(--f-mono);cursor:pointer}.kitbtn .ic{width:18px;height:18px}.kitbtn.ok{color:var(--good);border-color:var(--good)}.kitbtn:hover{border-color:var(--blue)}.kitbtn+.sharebtn{margin-left:0}
+#kitDlg{border:0;padding:0;border-radius:16px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}#kitDlg::backdrop{background:rgba(10,16,29,.55)}
+.kitdlg{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}.kd-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}.kd-head>div{flex:1;min-width:0}
+.kd-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15.5px}.kd-t .ic{width:20px;height:20px;color:var(--blue);flex:none}.kd-s{font-size:13px;color:var(--muted);margin-top:2px}
+.kd-x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:2px 6px}.kd-body{overflow:auto;padding:0 4px 6px}.kd-foot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line)}
+.kitn{font:600 13px var(--f-mono);color:var(--muted)}.kitn.ok{color:var(--good)}
 .kg{padding:0 12px 8px}.kh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
 .ki{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;border-top:1px solid var(--line);cursor:pointer}.ki input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--good)}.ki input:checked+span{color:var(--muted);text-decoration:line-through}
 .kitrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line)}.kitrow b{width:56px;font-family:var(--f-mono)}.kitrow input[type=number]{width:70px}
@@ -897,20 +899,30 @@ function kitList(code){
   return kitGroups().map(g=>[g.name, (g.items||[]).filter(it=>!it.w || it.w==="all" || (it.w==="box")===box)
     .map(it=>String(it.t||"").replace(/\{κάμερες\}/g,cams).replace(/\{τρίποδα\}/g,side).trim()).filter(t=>t && !/^0\s/.test(t))]).filter(g=>g[1].length);
 }
-const kitOpen = new Set();
-function kitHtml(i){
+const KIT_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8.5h3M14 14.5h3"/></svg>';
+const kitDone = id => new Set((ls.get("cm.kit",{})[id])||[]);
+/* on the card: a small button with the count; the list itself opens in a pop-up */
+function kitBtn(i){
   const code=kitCode(i.vc); if(!code) return "";
-  const g=kitList(code), all=g.flatMap(x=>x[1]), done=new Set((ls.get("cm.kit",{})[i.id])||[]), n=all.filter(k=>done.has(k)).length;
-  return `<details class="kit" data-kit="${esc(i.id)}"${kitOpen.has(i.id)?" open":""}><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="grow">Λίστα ελέγχου συστήματος · ${code}</span><span class="kitn${n===all.length?" ok":""}">${n}/${all.length}</span><span class="chev" aria-hidden="true">▾</span></summary>
-    ${g.map(([h,items])=>`<div class="kg"><div class="kh">${esc(h)}</div>${items.map(k=>`<label class="ki"><input type="checkbox" data-kitk="${esc(k)}"${done.has(k)?" checked":""}><span>${esc(k)}</span></label>`).join("")}</div>`).join("")}</details>`;
+  const all=kitList(code).flatMap(x=>x[1]), done=kitDone(i.id), n=all.filter(k=>done.has(k)).length;
+  return `<button type="button" class="kitbtn${n===all.length?" ok":""}" data-kitopen="${esc(i.id)}" title="Λίστα ελέγχου συστήματος ${code}" aria-label="Λίστα ελέγχου συστήματος ${code}, ${n} από ${all.length}">${KIT_IC}<span>${n}/${all.length}</span></button>`;
 }
-function bindKits(keep){
+function openKit(i){
+  const code=kitCode(i.vc); if(!code) return;
+  const g=kitList(code), done=kitDone(i.id);
+  let d=$("kitDlg"); if(!d){ d=document.createElement("dialog"); d.id="kitDlg"; document.body.appendChild(d); d.addEventListener("click",e=>{ if(e.target===d) d.close(); }); }
+  d.innerHTML=`<div class="kitdlg"><div class="kd-head"><div><div class="kd-t">${KIT_IC}Λίστα ελέγχου συστήματος · ${code}</div><div class="kd-s">${esc(i.dateText||niceDate(i.date))}${i.time?" · "+esc(i.time):""} · ${esc([i.home,i.away].filter(Boolean).join(" – "))}</div></div><button type="button" class="kd-x" aria-label="Κλείσιμο">✕</button></div>
+    <div class="kd-body">${g.map(([h,items])=>`<div class="kg"><div class="kh">${esc(h)}</div>${items.map(k=>`<label class="ki"><input type="checkbox" data-kitk="${esc(k)}"${done.has(k)?" checked":""}><span>${esc(k)}</span></label>`).join("")}</div>`).join("")}</div>
+    <div class="kd-foot"><span class="kitn"></span><button type="button" class="btn small primary kd-ok">Κλείσιμο</button></div></div>`;
+  const upd=()=>{ const boxes=[...d.querySelectorAll("input[data-kitk]")], on=boxes.filter(b=>b.checked).map(b=>b.dataset.kitk), k=ls.get("cm.kit",{});
+    k[i.id]=on; ls.set("cm.kit",k); const n=d.querySelector(".kitn"); n.textContent=on.length===boxes.length?`✓ Όλα έτοιμα (${on.length}/${boxes.length})`:`${on.length}/${boxes.length} έτοιμα`; n.classList.toggle("ok", on.length===boxes.length);
+    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector("span").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } };
+  d.onchange=upd; d.querySelector(".kd-x").onclick=d.querySelector(".kd-ok").onclick=()=>d.close(); upd();
+  d.showModal();
+}
+function bindKits(keep, items){
   const all = ls.get("cm.kit",{}); let ch=false; Object.keys(all).forEach(id=>{ if(!keep.has(id)){ delete all[id]; ch=true; } }); if(ch) ls.set("cm.kit", all);   // a new match starts empty
-  document.querySelectorAll("details.kit").forEach(d=>{
-    d.addEventListener("toggle",()=>{ d.open ? kitOpen.add(d.dataset.kit) : kitOpen.delete(d.dataset.kit); });
-    d.addEventListener("change",()=>{ const k=ls.get("cm.kit",{}), boxes=[...d.querySelectorAll("input[data-kitk]")], on=boxes.filter(b=>b.checked).map(b=>b.dataset.kitk);
-      k[d.dataset.kit]=on; ls.set("cm.kit",k); const n=d.querySelector(".kitn"); n.textContent=`${on.length}/${boxes.length}`; n.classList.toggle("ok", on.length===boxes.length); });
-  });
+  document.querySelectorAll("[data-kitopen]").forEach(b=>b.onclick=()=>openKit(items.find(x=>x.id===b.dataset.kitopen)));
 }
 
 /* user card: be at the venue 3 hours before the match (upcoming matches with a clock time only) */
@@ -3242,8 +3254,7 @@ function renderUser(){
     <dl>${i.comp?`<dt>Διοργάνωση</dt><dd>${esc(i.comp)}</dd>`:""}<dt>Θέση</dt><dd><span class="role ${i.role}">${esc(i.roleName||ROLE[i.role])}</span></dd>
       ${(i.crew ? i.crew : (i.partner ? [{role:i.role==="op"?"Βοηθός":"Χειριστής", name:i.partner, phone:i.partnerPhone}] : [])).map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}${c.phone && i.date>=t?` <a class="tel" href="tel:${esc(c.phone.replace(/[^\d+]/g,""))}" aria-label="Κλήση ${esc(c.name)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(c.phone)}</a>`:""}</dd>`).join("")}${i.vc?`<dt>VAR</dt><dd>${esc(i.vc)}</dd>`:""}${i.tv?`<dt>Κάλυψη</dt><dd>${esc(i.tv)}</dd>`:""}${i.dateTbc?`<dt>Σημ.</dt><dd>Η ημέρα/ώρα θα επιβεβαιωθεί</dd>`:""}
       ${i.notes?`<dt>Σημειώσεις</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
-    ${i.date>=t ? kitHtml(i) : ""}
-    ${i.date>=t ? `<div class="acts">${cantHtml(i)}<button type="button" class="sharebtn" data-share="${esc(i.id)}" title="Κοινοποίηση αγώνα" aria-label="Κοινοποίηση αγώνα"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>` : ""}
+    ${i.date>=t ? `<div class="acts">${cantHtml(i)}${kitBtn(i)}<button type="button" class="sharebtn" data-share="${esc(i.id)}" title="Κοινοποίηση αγώνα" aria-label="Κοινοποίηση αγώνα"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>` : ""}
     <div class="bottom"><span class="fee">${eur(i.fee)} ${i.paid?"":payTag(i.pay)}</span><span class="pay ${i.paid?"yes":i.date>=t?"up":"no"}">${i.paid?`✓ Πληρώθηκε${i.paidDate?" "+fmtDate(i.paidDate).slice(0,5):""}`:i.date>=t?"Προσεχής":"● Εκκρεμεί"}</span></div>
   </article>`;
   /* finished assignments in two groups, closed until tapped (the choice stays while the app is open) */
@@ -3278,7 +3289,7 @@ function renderUser(){
   </div>`}`;
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
   document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>shareMatch(items.find(x=>x.id===b.dataset.share)));
-  bindKits(new Set(upcoming.map(i=>i.id)));
+  bindKits(new Set(upcoming.map(i=>i.id)), items);
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
