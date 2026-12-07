@@ -4,6 +4,7 @@
 <style>
 /* Layout: scoreboard strip of totals, filter bar, match log as rows (cards on phone), slide-in form */
 :root{
+  --bgimg:linear-gradient(180deg,#e9eff8 0,#eef2f9 420px,#f3f5f9 900px);
   --ink:#14213a; --bg:#f3f5f9; --surface:#ffffff; --line:#d9dfea; --muted:#5d6b84;
   --accent:#f0821e; --accent-ink:#ffffff; --blue:#2a7fd4;
   --good:#1d8a52; --good-bg:#e3f4ea; --warn:#b4530b; --warn-bg:#fdeedd;
@@ -13,16 +14,16 @@
   --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -30,6 +31,10 @@ button{cursor:pointer}
 
 /* header */
 html,body{overflow-x:clip}
+/* dark theme: every team logo sits on a small white disc, so dark or transparent logos stay visible */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) img.tlg{background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}}
+:root[data-theme="dark"] img.tlg{background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
+
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--head);color:var(--head-ink);
   margin:-20px calc(50% - 50vw) 0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(50vw - 50% + 16px) 14px}
 header .sub{color:color-mix(in srgb,var(--head-ink) 72%,transparent)}
