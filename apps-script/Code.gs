@@ -12,6 +12,7 @@
  * That email goes ONLY to the admin address(es) saved in Firestore config/notify.adminAlert (comma-separated)
  * (read with the caller's token), never to an address taken from the request, and at most
  * a few times per user every 10 minutes.
+ * The same holds for the remarks of the system checklist: {idToken, kind:"kitnote", item:{…}}.
  *
  * Deploy: Deploy → New deployment → Web app → Execute as: Me · Who has access: Anyone.
  * Paste the /exec URL in Check Mate → Άτομα → Ειδοποιήσεις email.
@@ -24,6 +25,7 @@ function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
     if (body.kind === "cant") return json_(cantMail_(body));
+    if (body.kind === "kitnote") return json_(kitNoteMail_(body));
     const admin = verifyAdmin_(body.idToken);
     if (!admin) return json_({ ok: false, error: "forbidden" });
     const senderName = String(body.senderName || "Check Mate").slice(0, 80);
@@ -107,6 +109,41 @@ function cantMail_(body) {
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u.email || ""))) mail.replyTo = String(u.email);
   MailApp.sendEmail(mail);
   return { ok: true, sent: 1 };
+}
+
+/* remarks from a user's system checklist → one email to the admin(s) of config/notify.adminAlert */
+function kitNoteMail_(body) {
+  const u = lookup_(body.idToken);
+  if (!u) return { ok: false, error: "forbidden" };
+  const cache = CacheService.getScriptCache(), key = "note_" + u.localId, n = Number(cache.get(key) || 0);
+  if (n >= 10) return { ok: false, error: "too-many" };
+  cache.put(key, String(n + 1), 600);
+  const doc = UrlFetchApp.fetch(
+    "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/(default)/documents/config/notify",
+    { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }
+  );
+  if (doc.getResponseCode() !== 200) return { ok: false, error: "no-config" };
+  const f = JSON.parse(doc.getContentText()).fields || {};
+  const list = (f.adminAlert && f.adminAlert.stringValue ? String(f.adminAlert.stringValue) : "").split(/[,;\s]+/)
+    .map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)).slice(0, 5);
+  if (!list.length) return { ok: false, error: "no-recipient" };
+  const it = body.item || {}, t = (k, max) => esc_(String(it[k] || "").slice(0, max || 300));
+  const who = t("name") || esc_(u.email || "Χρήστης");
+  const game = [t("home"), t("away")].filter(String).join(" – ");
+  const when = [t("date"), t("time")].filter(String).join(" · ");
+  const missing = t("missing", 3000).replace(/\n/g, "<br>");
+  const rows = [["Άτομο", who], ["Θέση", t("role")], ["Αγώνας", game], ["Ημέρα", when], ["Γήπεδο", t("venue")], ["Σύστημα", t("sys")], ["Τσεκαρισμένα", t("done")], ["Δεν τσεκαρίστηκαν", missing]]
+    .filter(r => r[1]).map(r => '<tr><td style="padding:4px 12px 4px 0;color:#667;vertical-align:top">' + r[0] + '</td><td style="padding:4px 0"><b>' + r[1] + "</b></td></tr>").join("");
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#14213a">' +
+    "<p>📝 Παρατηρήσεις από τη λίστα ελέγχου συστήματος του/της <b>" + who + "</b>:</p>" +
+    '<p style="white-space:pre-wrap;background:#f3f6fb;border-radius:8px;padding:10px 12px">' + t("note", 1500) + "</p>" +
+    '<table style="border-collapse:collapse">' + rows + "</table></div>";
+  const fromName = f.senderName && f.senderName.stringValue ? String(f.senderName.stringValue).slice(0, 80) : "Check Mate";
+  const subject = ("Check Mate: παρατηρήσεις λίστας ελέγχου — " + String(it.name || u.email || "") + (it.sys ? " · " + String(it.sys) : "")).slice(0, 200);
+  const mail = { to: list.join(","), subject: subject, htmlBody: html, name: fromName };
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u.email || ""))) mail.replyTo = String(u.email);
+  MailApp.sendEmail(mail);
+  return { ok: true, sent: 1, kind: "kitnote" };
 }
 
 function lookup_(idToken) {
