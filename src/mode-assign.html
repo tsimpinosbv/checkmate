@@ -394,7 +394,6 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .wk-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wk-f input{flex:1 1 100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px}
 .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.acts>.cantbox{flex:1 1 100%}
-.sharebtn{margin-left:auto;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--blue);cursor:pointer;padding:0}.sharebtn .ic{width:17px;height:17px}.sharebtn:hover{border-color:var(--blue)}
 .board .cbtn{font:inherit;color:inherit;background:none;border:0;border-right:1px solid color-mix(in srgb,var(--bg) 18%,transparent);cursor:pointer}.board .cbtn:last-child{border-right:0}
 .board .cbtn .k::after{content:" ›";opacity:.8}.board .cbtn.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}.board .cbtn:disabled{cursor:default}.board .cbtn:disabled .k::after{content:""}
 .cantbtn{align-self:flex-start;border:1px dashed color-mix(in srgb,var(--bad) 55%,transparent);background:none;color:var(--bad);font:600 13px var(--f-body);border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -451,15 +450,16 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .tpill{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:3px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 19px/1.1 var(--f-mono);vertical-align:1px;letter-spacing:.02em}
 .tpill .ic{width:17px;height:17px;stroke-width:2.4}
 .kittag{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px 1px 5px;border-radius:999px;font:700 11.5px var(--f-mono);cursor:help;flex:none}.kittag .ic{width:14px;height:14px}.kittag.all{background:var(--good-bg);color:var(--good)}.kittag.some{background:var(--warn-bg);color:var(--warn)}.kittag.none{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
-.kitbtn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--blue);font:600 12.5px var(--f-mono);cursor:pointer}.kitbtn .ic{width:18px;height:18px}.kitbtn.ok{color:var(--good);border-color:var(--good)}.kitbtn:hover{border-color:var(--blue)}.kitbtn+.sharebtn{margin-left:0}
+.kitbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px 0 10px;border-radius:999px;border:1.5px solid var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--surface));color:var(--blue);font:700 14px var(--f-body);cursor:pointer}.kitbtn .ic{width:22px;height:22px;stroke-width:2.1}.kitbtn .kn{font:700 13px var(--f-mono)}.kitbtn.ok{color:var(--good);border-color:var(--good);background:var(--good-bg)}.kitbtn:hover{filter:brightness(.97)}
 #kitDlg{border:0;padding:0;border-radius:16px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}#kitDlg::backdrop{background:rgba(10,16,29,.55)}
 .kitdlg{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}.kd-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}.kd-head>div{flex:1;min-width:0}
 .kd-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15.5px}.kd-t .ic{width:20px;height:20px;color:var(--blue);flex:none}.kd-s{font-size:13px;color:var(--muted);margin-top:2px}
 .kd-note{padding:12px 12px 4px}.kd-note textarea{width:100%;box-sizing:border-box;min-height:70px;resize:vertical;font:15px var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}.kd-nrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.kd-nq{font-size:12.5px;color:var(--warn)}
 .kd-x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:2px 6px}.kd-body{overflow:auto;padding:0 4px 6px}.kd-foot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line)}
 .kitn{font:600 13px var(--f-mono);color:var(--muted)}.kitn.ok{color:var(--good)}
-.kg{padding:0 12px 8px}.kh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
-.ki{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;border-top:1px solid var(--line);cursor:pointer}.ki input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--good)}.ki input:checked+span{color:var(--muted);text-decoration:line-through}
+.kg{padding:0 12px 6px}.kh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+.kg .kgh2{display:flex;justify-content:space-between;align-items:center;margin:12px -4px 4px;padding:7px 10px;border-radius:9px;background:var(--sq);font:700 14px var(--f-body);color:var(--ink)}.kgh2 .kgc{font:600 12.5px var(--f-mono);color:var(--muted)}.kgh2 .kgc.ok{color:var(--good)}
+.ki{display:flex;gap:12px;align-items:center;padding:11px 4px;font-size:16.5px;line-height:1.35;border-bottom:1px solid var(--line);cursor:pointer}.ki:last-child{border-bottom:0}.ki input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--good)}.ki .kn{display:inline-block;min-width:1.6em;font-weight:800;color:var(--blue)}.ki input:checked+span{color:var(--muted);text-decoration:line-through}.ki input:checked+span .kn{color:var(--muted)}
 .kitrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line)}.kitrow b{width:56px;font-family:var(--f-mono)}.kitrow input[type=number]{width:70px}
 .kitchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}.kitchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px var(--f-body);cursor:pointer}.kitchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kitchip i{font-style:normal;color:var(--accent)}.kitinfo{background:var(--sq)}.kitinfo .note{flex:1}.kitopt{cursor:pointer;font-size:14px}.kitopt input{width:18px;height:18px;accent-color:var(--good)}.kitopt input:not(:checked)+span{text-decoration:line-through;color:var(--muted)}.kitopt.na span{color:var(--muted)}.kitopt small{font-size:12px}.kgh{border-top:2px solid var(--line);padding-top:10px}.kgn{width:auto!important;font-family:var(--f-body)!important}.kxrow .kx-t{flex:1;min-width:180px}.kd-hx{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font:inherit;opacity:.8}.kmv{display:inline-flex;gap:2px}.kmv .btn{padding:4px 8px;min-width:0}.kmv .btn:disabled{opacity:.35}
 .kitgrp{border-top:2px solid var(--line)}.kitgrp .kgname{flex:1;min-width:180px;font-weight:700}.kitit{padding-left:36px;border-top:1px dashed var(--line)}.kitit .kit-t{flex:1;min-width:180px}
@@ -887,7 +887,7 @@ const longDate = d => { const t=new Date(d+"T12:00"); return `${DAYS_LONG[t.getD
    Stored in vct_tips/_kit {systems:{VC21:{cams,box}}, groups:[{name, items:[{t, w:"all"|"box"|"nobox"}]}]}. */
 const KIT_NOBOX = ["VC1","VC23"];
 const KIT_DEFAULT = [
-  {name:"Κάμερες", items:[{t:"{κάμερες} κάμερες"},{t:"{τρίποδα} τρίποδα"},{t:"{plexiglass} βάσεις plexiglass"},{t:"{μεταλλικές} μεταλλικές βάσεις"},{t:"3 βάσεις Γ (φιλέ Α, φιλέ Β, κεντρική)"}]},
+  {name:"Κάμερες", items:[{t:"{κάμερες} κάμερες"},{t:"{τρίποδα} τρίποδα"},{t:"{plexiglass} βάσεις plexiglass"},{t:"{μεταλλικές} μεταλλικές βάσεις"},{t:"{Γ} βάσεις Γ (φιλέ και κεντρική)"}]},
   {name:"Servers και δίκτυο", items:[{t:"Box (main server, router, switch, converter, πολύπριζο, τροφοδοσία main)",w:"box"},{t:"Main server + καλώδιο τροφοδοσίας",w:"nobox"},
     {t:"Server 1 + καλώδιο τροφοδοσίας"},{t:"Server 2 + καλώδιο τροφοδοσίας"},{t:"Router + τροφοδοσία",w:"nobox"},{t:"Switch + τροφοδοσία",w:"nobox"},{t:"Converter + τροφοδοσία",w:"nobox"},{t:"Πολύπριζο",w:"nobox"}]},
   {name:"Οθόνη", items:[{t:"Οθόνη + βάση οθόνης",w:"nobox"},{t:"Τροφοδοσία οθόνης",w:"nobox"},{t:"Καλώδιο HDMI + αντάπτορας DisplayPort → HDMI",w:"nobox"},{t:"Πληκτρολόγιο και ποντίκι",w:"nobox"}]},
@@ -913,12 +913,17 @@ const kitOwn = k => { const S=kitCfg?.systems||{}; return S[k] || S[kitBase(k)] 
 /* bases: per system the number of metal ones; the rest (cameras − 3 − metal) are plexiglass. A saved list that still has
    the old single field «{τρίποδα} βάσεις (plexiglass ή μεταλλικές)» shows the two new fields in its place. */
 const KIT_OLDBASE = "{τρίποδα} βάσεις (plexiglass ή μεταλλικές)", KIT_NEWBASE = ["{plexiglass} βάσεις plexiglass", "{μεταλλικές} μεταλλικές βάσεις"];
-const kitMigItems = items => (items||[]).flatMap(it => it?.t===KIT_OLDBASE ? KIT_NEWBASE.map(t=>({...it, t})) : [it]);
-const kitMigOff = off => (off||[]).flatMap(t => t===KIT_OLDBASE ? KIT_NEWBASE : [t]);
+/* cameras on Γ bases (net + central): 3 = 2 net + central; VC23: 5 = 4 net + central. The tripods are the rest of the cameras.
+   Bases: plexiglass and metal are set per system and can be more than the tripods; plexiglass left empty = tripods − metal.
+   The old fixed «3 βάσεις Γ (…)» becomes «{Γ} βάσεις Γ (φιλέ και κεντρική)». */
+const KIT_OLDNET = "3 βάσεις Γ (φιλέ Α, φιλέ Β, κεντρική)", KIT_NEWNET = "{Γ} βάσεις Γ (φιλέ και κεντρική)", KIT_G_DEF = {VC23:5};
+const kitMigItems = items => (items||[]).flatMap(it => it?.t===KIT_OLDBASE ? KIT_NEWBASE.map(t=>({...it, t})) : it?.t===KIT_OLDNET ? [{...it, t:KIT_NEWNET}] : [it]);
+const kitMigOff = off => (off||[]).flatMap(t => t===KIT_OLDBASE ? KIT_NEWBASE : t===KIT_OLDNET ? [KIT_NEWNET] : [t]);
 const kitGroups = () => (kitCfg?.groups?.length ? kitCfg.groups.map(g=>({...g, items:kitMigItems(g.items)})) : KIT_DEFAULT);
-const kitFill = (t, cams, metal) => { const side=Math.max((+cams||0)-3,0), met=Math.min(Math.max(+metal||0,0), side);
-  return String(t||"").replace(/\{κάμερες\}/g,+cams||0).replace(/\{τρίποδα\}/g,side).replace(/\{μεταλλικές\}/g,met).replace(/\{plexiglass\}/gi,side-met).trim(); };
-function kitSys(code){ const n=kitNum(code), o=kitOwn(code); return {cams: +o.cams || (kitBase(code)==="VC1"?17:n), box: o.box!=null ? !!o.box : !KIT_NOBOX.includes(kitBase(code)), homes: kitHomes(o), metal: Math.max(+o.metal||0,0)}; }
+const kitNum0 = v => v===null || v===undefined || v==="" ? null : Math.max(+v||0,0);
+const kitFill = (t, cams, metal, gamma=3, plexi=null) => { const g=Math.max(+gamma||0,0), side=Math.max((+cams||0)-g,0), met=Math.max(+metal||0,0), plx=kitNum0(plexi) ?? Math.max(side-met,0);
+  return String(t||"").replace(/\{κάμερες\}/g,+cams||0).replace(/\{Γ\}/g,g).replace(/\{τρίποδα\}/g,side).replace(/\{μεταλλικές\}/g,met).replace(/\{plexiglass\}/gi,plx).trim(); };
+function kitSys(code){ const n=kitNum(code), o=kitOwn(code); return {cams: +o.cams || (kitBase(code)==="VC1"?17:n), box: o.box!=null ? !!o.box : !KIT_NOBOX.includes(kitBase(code)), homes: kitHomes(o), metal: Math.max(+o.metal||0,0), plexi: kitNum0(o.plexi), gamma: kitNum0(o.gamma) ?? (KIT_G_DEF[kitBase(code)] ?? 3)}; }
 const kitHomes = o => [...new Set([...(o?.homes||[]), ...(o?.home?[o.home]:[])].filter(Boolean))];   // a system can have several home grounds (VC1: Ρέθυμνο, ΟΦΗ)
 /* when a field shows: always, with / without Box, or only at / away from the system's home ground (fixed cabling there) */
 const KIT_W = [["all","Πάντα"],["box","Με Box"],["nobox","Χωρίς Box"],["home","Στην έδρα"],["away","Εκτός έδρας"]];
@@ -933,30 +938,31 @@ function kitGroupsOf(code){
   return groups;
 }
 function kitList(code, venue){
-  const {cams,box,metal}=kitSys(code), atHome=kitAtHome(code, venue);
+  const {cams,box,metal,plexi,gamma}=kitSys(code), atHome=kitAtHome(code, venue);
   return kitGroupsOf(code).map(g=>[g.name, (g.items||[]).filter(it=>kitShow(it.w, box, atHome))
-    .map(it=>kitFill(it.t, cams, metal)).filter(t=>t && !/^0\s/.test(t))]).filter(g=>g[1].length);
+    .map(it=>kitFill(it.t, cams, metal, gamma, plexi)).filter(t=>t && !/^0\s/.test(t))]).filter(g=>g[1].length);
 }
-const KIT_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8.5h3M14 14.5h3"/></svg>';
+const KIT_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20V6a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 13.5l2.3 2.3 4.7-4.8"/></svg>';   // clipboard with a tick
 const kitDone = id => new Set((ls.get("cm.kit",{})[id])||[]);
 /* on the card: a small button with the count; the list itself opens in a pop-up */
 function kitBtn(i){
   const code=kitCode(i.vc); if(!code) return "";
   const all=kitList(code, i.venue).flatMap(x=>x[1]), done=kitDone(i.id), n=all.filter(k=>done.has(k)).length;
-  return `<button type="button" class="kitbtn${n===all.length?" ok":""}" data-kitopen="${esc(i.id)}" title="Λίστα ελέγχου συστήματος ${code}" aria-label="Λίστα ελέγχου συστήματος ${code}, ${n} από ${all.length}">${KIT_IC}<span>${n}/${all.length}</span></button>`;
+  return `<button type="button" class="kitbtn${n===all.length?" ok":""}" data-kitopen="${esc(i.id)}" title="Λίστα ελέγχου συστήματος ${code}" aria-label="Λίστα ελέγχου συστήματος ${code}, ${n} από ${all.length}">${KIT_IC}<span>Λίστα</span><span class="kn">${n}/${all.length}</span></button>`;
 }
 function openKit(i){
   const code=kitCode(i.vc); if(!code) return;
   const g=kitList(code, i.venue), done=kitDone(i.id), home=kitAtHome(code, i.venue);
   let d=$("kitDlg"); if(!d){ d=document.createElement("dialog"); d.id="kitDlg"; document.body.appendChild(d); d.addEventListener("click",e=>{ if(e.target===d) d.close(); }); }
   d.innerHTML=`<div class="kitdlg"><div class="kd-head"><div><div class="kd-t">${KIT_IC}Λίστα ελέγχου συστήματος · ${code}${home?" · στην έδρα":""}</div><div class="kd-s">${esc(i.dateText||niceDate(i.date))}${i.time?" · "+esc(i.time):""} · ${esc([i.home,i.away].filter(Boolean).join(" – "))}</div></div><button type="button" class="kd-x" aria-label="Κλείσιμο">✕</button></div>
-    <div class="kd-body">${g.map(([h,items])=>`<div class="kg"><div class="kh">${esc(h)}</div>${items.map(k=>`<label class="ki"><input type="checkbox" data-kitk="${esc(k)}"${done.has(k)?" checked":""}><span>${esc(k)}</span></label>`).join("")}</div>`).join("")}
+    <div class="kd-body">${g.map(([h,items])=>`<div class="kg"><div class="kgh2"><span>${esc(h)}</span><span class="kgc"></span></div>${items.map(k=>`<label class="ki"><input type="checkbox" data-kitk="${esc(k)}"${done.has(k)?" checked":""}><span>${(()=>{ const x=/^(\d+)\s+(.*)$/.exec(k); return x ? `<b class="kn">${x[1]}</b> ${esc(x[2])}` : esc(k); })()}</span></label>`).join("")}</div>`).join("")}
       <div class="kd-note"><div class="kh"><label for="kitNote">Παρατηρήσεις</label></div><textarea id="kitNote" maxlength="1500" placeholder="π.χ. λείπει ένα καλώδιο, χαλασμένο τρίποδο…">${esc((ls.get("cm.kitDraft",{})[i.id])||"")}</textarea>
         <div class="kd-nrow"><span class="kd-nq"></span><button type="button" class="btn small kd-send">Αποστολή στους διαχειριστές</button></div></div></div>
     <div class="kd-foot"><span class="kitn"></span><button type="button" class="btn small primary kd-ok">Κλείσιμο</button></div></div>`;
   const upd=()=>{ const boxes=[...d.querySelectorAll("input[data-kitk]")], on=boxes.filter(b=>b.checked).map(b=>b.dataset.kitk), k=ls.get("cm.kit",{});
     k[i.id]=on; ls.set("cm.kit",k); const n=d.querySelector(".kitn"); n.textContent=on.length===boxes.length?`✓ Όλα έτοιμα (${on.length}/${boxes.length})`:`${on.length}/${boxes.length} έτοιμα`; n.classList.toggle("ok", on.length===boxes.length);
-    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector("span").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } kitNow(); };
+    d.querySelectorAll(".kg").forEach(gr=>{ const bx=[...gr.querySelectorAll("input[data-kitk]")], c=bx.filter(b=>b.checked).length, el=gr.querySelector(".kgc"); if(el){ el.textContent=`${c}/${bx.length}`; el.classList.toggle("ok", c===bx.length); } });
+    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector(".kn").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } kitNow(); };
   d.onchange=e=>{ if(e.target.id!=="kitNote") upd(); }; d.querySelector(".kd-x").onclick=d.querySelector(".kd-ok").onclick=()=>d.close(); upd();
   /* remarks: kept as a draft while typing; «Αποστολή» queues them on the device and they go by email to the admins
      as soon as there is internet (then the box empties) */
@@ -1806,13 +1812,15 @@ function kitWorkInit(){
   if(kitWork) return kitWork;
   const list = kitSystems();   // before kitWork exists: programme + no-box defaults + saved systems
   kitWork = {groups: kitClone(kitGroups()), systems:{}, gone:[...(kitCfg?.gone||[])]};
-  list.forEach(c=>{ const k=kitSys(c), own=kitOwn(c); kitWork.systems[c]={cams:k.cams, box:k.box, metal:k.metal, homes:[...k.homes], off:kitMigOff(own?.off), extra:kitClone(own?.extra||[])}; });
+  list.forEach(c=>{ const k=kitSys(c), own=kitOwn(c); kitWork.systems[c]={cams:k.cams, box:k.box, metal:k.metal, plexi:k.plexi, gamma:k.gamma, homes:[...k.homes], off:kitMigOff(own?.off), extra:kitClone(own?.extra||[])}; });
   return kitWork;
 }
 const kitCur = () => kitSel ? null : kitWork.groups;   // only the basic list has groups to edit
 /* read the panel's inputs back into kitWork (before any action, so nothing typed is lost) */
 function kitCollect(){
   const P=$("kitPanel"); if(!P || !kitWork) return;
+  P.querySelectorAll("[data-kitgamma]").forEach(x=>{ const c=x.dataset.kitgamma; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].gamma=Math.max(+x.value||0,0); });
+  P.querySelectorAll("[data-kitplexi]").forEach(x=>{ const c=x.dataset.kitplexi; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].plexi=kitNum0(x.value); });
   P.querySelectorAll("[data-kitmetal]").forEach(x=>{ const c=x.dataset.kitmetal; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].metal=Math.max(+x.value||0,0); });
   P.querySelectorAll("[data-kitcams]").forEach(x=>{ const c=x.dataset.kitcams; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].cams=+x.value||0; });
   P.querySelectorAll("[data-kitbox]").forEach(x=>{ const c=x.dataset.kitbox; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].box=x.checked; });
@@ -1839,10 +1847,10 @@ function kitPanelHtml(){
   const S=kitSel?W.systems[kitSel]:null, n=kitSel ? (()=>{ const save=kitCfg; kitCfg={groups:W.groups, systems:W.systems}; const x=kitList(kitSel).flatMap(g=>g[1]).length; kitCfg=save; return x; })() : 0;
   return `<section class="panel" style="grid-column:1/-1" id="kitPanel">
       <div class="ph"><h2 class="sec">Λίστα ελέγχου συστήματος</h2></div>
-      <div class="pbody note" style="display:block">Ο χρήστης βλέπει τη λίστα του συστήματος του αγώνα (κωδικός VAR, π.χ. VC21). Ο ίδιος κωδικός με άλλο φορέα είναι χωριστό σύστημα (VC21 ΖΑΟΝ, VC21 ΟΣΦΠ)· ό,τι ορίσεις στο σκέτο VC21 ισχύει και για τα δύο, μέχρι να αλλάξεις κάποιο. Η <b>Βασική λίστα</b> ισχύει για όλα τα συστήματα. Πατώντας ένα σύστημα κάνεις μόνο τις μικροαλλαγές του: ξετσεκάρεις ό,τι δεν έχει και προσθέτεις ό,τι έχει επιπλέον (σημειώνεται με ●). Οι λέξεις μέσα σε αγκύλες συμπληρώνονται μόνες τους για κάθε σύστημα: το <b>{κάμερες}</b> γίνεται ο αριθμός των καμερών του (π.χ. «{κάμερες} κάμερες» → «21 κάμερες») , το <b>{τρίποδα}</b> οι κάμερες − 3 (→ «18 τρίποδα»), το <b>{μεταλλικές}</b> οι μεταλλικές βάσεις του συστήματος και το <b>{plexiglass}</b> οι υπόλοιπες (κάμερες − 3 − μεταλλικές)· αν βγει 0, το πεδίο δεν εμφανίζεται. Κάθε πεδίο φαίνεται <b>πάντα</b>, μόνο <b>με Box</b> / <b>χωρίς Box</b>, ή μόνο <b>στην έδρα</b> / <b>εκτός έδρας</b> του συστήματος (το γήπεδο με σταθερή καλωδίωση, π.χ. VC23 ΠΓΣΣ στο γήπεδο του Πανιωνίου).</div>
+      <div class="pbody note" style="display:block">Ο χρήστης βλέπει τη λίστα του συστήματος του αγώνα (κωδικός VAR, π.χ. VC21). Ο ίδιος κωδικός με άλλο φορέα είναι χωριστό σύστημα (VC21 ΖΑΟΝ, VC21 ΟΣΦΠ)· ό,τι ορίσεις στο σκέτο VC21 ισχύει και για τα δύο, μέχρι να αλλάξεις κάποιο. Η <b>Βασική λίστα</b> ισχύει για όλα τα συστήματα. Πατώντας ένα σύστημα κάνεις μόνο τις μικροαλλαγές του: ξετσεκάρεις ό,τι δεν έχει και προσθέτεις ό,τι έχει επιπλέον (σημειώνεται με ●). Οι λέξεις μέσα σε αγκύλες συμπληρώνονται μόνες τους για κάθε σύστημα: το <b>{κάμερες}</b> γίνεται ο αριθμός των καμερών του (π.χ. «{κάμερες} κάμερες» → «21 κάμερες») , το <b>{Γ}</b> οι κάμερες σε βάσεις Γ, φιλέ και κεντρική (3· στα VC23 5), το <b>{τρίποδα}</b> οι υπόλοιπες κάμερες (κάμερες − Γ, → «18 τρίποδα»), το <b>{plexiglass}</b> και το <b>{μεταλλικές}</b> οι βάσεις που ορίζεις στο σύστημα (αν αφήσεις κενό το plexiglass: τρίποδα − μεταλλικές)· αν βγει 0, το πεδίο δεν εμφανίζεται. Κάθε πεδίο φαίνεται <b>πάντα</b>, μόνο <b>με Box</b> / <b>χωρίς Box</b>, ή μόνο <b>στην έδρα</b> / <b>εκτός έδρας</b> του συστήματος (το γήπεδο με σταθερή καλωδίωση, π.χ. VC23 ΠΓΣΣ στο γήπεδο του Πανιωνίου).</div>
       <div class="kitchips">${chip("","Βασική λίστα")}${sys.map(c=>chip(c,c,!!(W.systems[c]?.off?.length||W.systems[c]?.extra?.length))).join("")}</div>
-      ${kitSel ? (()=>{ const off=new Set(S.off||[]), fill=t=>kitFill(t, S.cams, S.metal), gnames=[...new Set([...W.groups.map(g=>g.name).filter(Boolean),"Επιπλέον"])];
-        return `<div class="kitrow"><b>${kitSel}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${kitSel}" value="${S.cams}"></label><label title="Οι υπόλοιπες βάσεις (κάμερες − 3 − μεταλλικές) είναι plexiglass">Μεταλλικές βάσεις <input type="number" min="0" max="40" data-kitmetal="${kitSel}" value="${+S.metal||0}"></label><label><input type="checkbox" data-kitbox="${kitSel}"${S.box?" checked":""}> Box</label><span class="note">Ο χρήστης βλέπει ${n} πεδία</span></div>
+      ${kitSel ? (()=>{ const off=new Set(S.off||[]), fill=t=>kitFill(t, S.cams, S.metal, S.gamma??3, S.plexi), gnames=[...new Set([...W.groups.map(g=>g.name).filter(Boolean),"Επιπλέον"])];
+        return `<div class="kitrow"><b>${kitSel}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${kitSel}" value="${S.cams}"></label><label title="Κάμερες σε βάσεις Γ: φιλέ και κεντρική (3· στα VC23 5)· τα τρίποδα είναι οι υπόλοιπες">Βάσεις Γ <input type="number" min="0" max="10" data-kitgamma="${kitSel}" value="${S.gamma??3}"></label><label title="Κενό = τρίποδα − μεταλλικές">Plexiglass <input type="number" min="0" max="40" data-kitplexi="${kitSel}" value="${S.plexi??""}" placeholder="αυτόμ."></label><label>Μεταλλικές <input type="number" min="0" max="40" data-kitmetal="${kitSel}" value="${+S.metal||0}"></label><label><input type="checkbox" data-kitbox="${kitSel}"${S.box?" checked":""}> Box</label><span class="note">Ο χρήστης βλέπει ${n} πεδία</span></div>
         <div class="kitrow"><b class="kgn">Έδρες (σταθερή καλωδίωση)</b>${(S.homes||[]).map((h,hi)=>`<span class="kitchip on">${esc(h)} <button type="button" class="kd-hx" data-act="kitdelh" data-i="${hi}" title="Αφαίρεση έδρας" aria-label="Αφαίρεση έδρας ${esc(h)}">✕</button></span>`).join("")||`<span class="note">καμία</span>`}
           <select id="kitHomeAdd" aria-label="Προσθήκη έδρας"><option value="">Γήπεδο…</option>${venues.map(v=>v.name).filter(v=>v && !(S.homes||[]).some(h=>norm(h)===norm(v))).sort((a,b)=>a.localeCompare(b,"el")).map(v=>`<option>${esc(v)}</option>`).join("")}</select><button type="button" class="btn small" data-act="kitaddh">+ Έδρα</button>
           <span class="note" style="flex-basis:100%">Τα πεδία «Στην έδρα» φαίνονται μόνο σε αγώνες σε αυτά τα γήπεδα, τα «Εκτός έδρας» σε όλα τα άλλα.</span></div>
@@ -1852,7 +1860,7 @@ function kitPanelHtml(){
         ${(S.extra||[]).map((x,xi)=>`<div class="kitrow kitit kxrow"><input class="kx-t" value="${esc(x.t||"")}" placeholder="Πεδίο" aria-label="Επιπλέον πεδίο"><select class="kx-g" aria-label="Ομάδα">${[...new Set([...gnames, x.g||"Επιπλέον"])].map(nm=>`<option${nm===(x.g||"Επιπλέον")?" selected":""}>${esc(nm)}</option>`).join("")}</select><select class="kx-w" aria-label="Πότε φαίνεται">${kitWOpts(x.w)}</select>${kitMv("kitmvx", S.extra.length, xi)}<button type="button" class="btn small danger" data-act="kitdelx" data-i="${xi}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
         <div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddx">+ Πεδίο</button></div>`; })()
       : `<div class="kh" style="padding:4px 16px 0">Κάμερες και Box ανά σύστημα</div>
-        ${(()=>{ const used=kitInSched(); return sys.map(c=>{ const k=W.systems[c]; return `<div class="kitrow"><b>${c}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${c}" value="${k.cams}"></label><label title="Οι υπόλοιπες βάσεις είναι plexiglass">Μεταλλικές <input type="number" min="0" max="40" data-kitmetal="${c}" value="${+k.metal||0}"></label><label><input type="checkbox" data-kitbox="${c}"${k.box?" checked":""}> Box</label>${!c.includes(" ") && sys.some(x=>x!==c && kitBase(x)===c)?`<span class="note" title="Ισχύει για κάθε ${c} χωρίς δικές του ρυθμίσεις">κοινό για όλα τα ${c}</span>`:""}${(k.off?.length||k.extra?.length)?`<span class="note">● με αλλαγές</span>`:""}${k.homes?.length?`<span class="note">έδρα: ${esc(k.homes.join(", "))}</span>`:""}<span style="flex:1"></span>${used.has(c)?`<span class="note" title="Υπάρχει σε αγώνες του προγράμματος">στο πρόγραμμα</span>`:""}<button type="button" class="btn small danger" data-act="kitdelsys" data-sys="${c}" title="Αφαίρεση ${c}" aria-label="Αφαίρεση ${c}">✕</button></div>`; }).join(""); })()}
+        ${(()=>{ const used=kitInSched(); return sys.map(c=>{ const k=W.systems[c]; return `<div class="kitrow"><b>${c}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${c}" value="${k.cams}"></label><label title="Κάμερες σε βάσεις Γ: φιλέ και κεντρική">Γ <input type="number" min="0" max="10" data-kitgamma="${c}" value="${k.gamma??3}"></label><label title="Βάσεις plexiglass· κενό = τρίποδα − μεταλλικές">Plexi <input type="number" min="0" max="40" data-kitplexi="${c}" value="${k.plexi??""}" placeholder="αυτ."></label><label title="Μεταλλικές βάσεις">Μεταλ. <input type="number" min="0" max="40" data-kitmetal="${c}" value="${+k.metal||0}"></label><label><input type="checkbox" data-kitbox="${c}"${k.box?" checked":""}> Box</label>${!c.includes(" ") && sys.some(x=>x!==c && kitBase(x)===c)?`<span class="note" title="Ισχύει για κάθε ${c} χωρίς δικές του ρυθμίσεις">κοινό για όλα τα ${c}</span>`:""}${(k.off?.length||k.extra?.length)?`<span class="note">● με αλλαγές</span>`:""}${k.homes?.length?`<span class="note">έδρα: ${esc(k.homes.join(", "))}</span>`:""}<span style="flex:1"></span>${used.has(c)?`<span class="note" title="Υπάρχει σε αγώνες του προγράμματος">στο πρόγραμμα</span>`:""}<button type="button" class="btn small danger" data-act="kitdelsys" data-sys="${c}" title="Αφαίρεση ${c}" aria-label="Αφαίρεση ${c}">✕</button></div>`; }).join(""); })()}
         <div class="kitrow"><input id="kitNewSys" placeholder="Νέο σύστημα, π.χ. VC5" style="width:190px" aria-label="Κωδικός νέου συστήματος"><button type="button" class="btn small" data-act="kitaddsys">+ Σύστημα</button></div>
         ${(()=>{ const u=kitUntidy(); return u.length ? `<div class="kitrow kitinfo"><span class="note">Το VAR είναι γραμμένο με διαφορετικούς τρόπους σε ${u.length} αγώνες (π.χ. «${esc(u[0].vc)}»). Η εφαρμογή τα αναγνωρίζει, αλλά μπορείς να τα ενοποιήσεις.</span><button type="button" class="btn small" data-act="kittidy">Ενοποίηση</button></div>` : ""; })()}
         <div class="kh" style="padding:8px 16px 0">Πεδία της βασικής λίστας</div>${kitEditor(W.groups)}`}
@@ -2507,7 +2515,7 @@ document.addEventListener("click", async e => {
     if(act==="kitsave"){
       const clean = l => l.map(g=>({name:(g.name||"").trim(), items:(g.items||[]).map(it=>({t:(it.t||"").trim(), w:it.w||"all"})).filter(it=>it.t)})).filter(g=>g.name || g.items.length);
       const systems={}; Object.entries(kitWork.systems).forEach(([c,v])=>{ const extra=(v.extra||[]).map(x=>({t:(x.t||"").trim(), g:x.g||"Επιπλέον", w:x.w||"all"})).filter(x=>x.t);
-        systems[c]={cams:+v.cams||0, box:!!v.box, ...(+v.metal>0?{metal:+v.metal}:{}), ...(v.homes?.length?{homes:v.homes}:{}), ...(v.off?.length?{off:v.off}:{}), ...(extra.length?{extra}:{})}; });
+        systems[c]={cams:+v.cams||0, box:!!v.box, ...(+v.metal>0?{metal:+v.metal}:{}), ...(v.gamma!=null?{gamma:Math.max(+v.gamma||0,0)}:{}), ...(kitNum0(v.plexi)!=null?{plexi:kitNum0(v.plexi)}:{}), ...(v.homes?.length?{homes:v.homes}:{}), ...(v.off?.length?{off:v.off}:{}), ...(extra.length?{extra}:{})}; });
       const doc={systems, groups:clean(kitWork.groups), ...(kitWork.gone.length?{gone:kitWork.gone}:{}), at:Date.now()};
       try{ await db.doc("vct_tips/_kit").set(doc); kitCfg=doc; kitKeep(doc); kitWork=null; renderLists(); toast("Η λίστα ελέγχου αποθηκεύτηκε"); }catch{ toast("Η αποθήκευση απέτυχε"); }
       return;
@@ -3158,16 +3166,6 @@ async function kitFlush(){
   return sent>0 && !ls.get("cm.kitOut",[]).length;
 }
 addEventListener("online", ()=>{ if(!isAdmin) kitFlush(); });
-/* «Κοινοποίηση»: the phone's own share menu (WhatsApp, Viber, SMS…) with the match details; on a computer, copied to the clipboard */
-async function shareMatch(i){
-  if(!i) return;
-  const text = [`${i.dateText||niceDate(i.date)}${i.time||i.timeText?" · "+(i.time||i.timeText):""}`, [i.home,i.away].filter(Boolean).join(" – "),
-    i.venue ? (/^γήπεδο/i.test(i.venue) ? i.venue : `Γήπεδο: ${i.venue}`) : "", arriveAt(i) ? `Άφιξη έως ${arriveAt(i)}` : "", i.venueMap ? `Χάρτης: ${i.venueMap}` : ""].filter(Boolean).join("\n");
-  try{
-    if(navigator.share){ await navigator.share({title:"Αγώνας", text}); return; }
-    await navigator.clipboard.writeText(text); toast("Αντιγράφηκε· επικόλλησέ το όπου θέλεις");
-  }catch(e){ if(e && e.name==="AbortError") return; toast("Η κοινοποίηση δεν είναι διαθέσιμη εδώ"); }
-}
 function cantHtml(i){
   const c = myCant[i.id];
   if(c) return `<div class="cantbox on" role="status">${IC.hand}<span class="grow"><b>Δήλωσες ότι δεν μπορείς.</b>${c.note?` «${esc(c.note)}»`:""} Ο διαχειριστής το βλέπει στην εφαρμογή.</span><button type="button" class="btn small" data-cant="${esc(i.id)}" data-cantact="undo">Ακύρωση</button></div>`;
@@ -3421,7 +3419,7 @@ function renderUser(){
     <dl>${i.comp?`<dt>Διοργάνωση</dt><dd>${esc(i.comp)}</dd>`:""}<dt>Θέση</dt><dd><span class="role ${i.role}">${esc(i.roleName||ROLE[i.role])}</span></dd>
       ${(i.crew ? i.crew : (i.partner ? [{role:i.role==="op"?"Βοηθός":"Χειριστής", name:i.partner, phone:i.partnerPhone}] : [])).map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}${c.phone && i.date>=t?` <a class="tel" href="tel:${esc(c.phone.replace(/[^\d+]/g,""))}" aria-label="Κλήση ${esc(c.name)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(c.phone)}</a>`:""}</dd>`).join("")}${i.vc?`<dt>VAR</dt><dd>${esc(i.vc)}</dd>`:""}${i.tv?`<dt>Κάλυψη</dt><dd>${esc(i.tv)}</dd>`:""}${i.dateTbc?`<dt>Σημ.</dt><dd>Η ημέρα/ώρα θα επιβεβαιωθεί</dd>`:""}
       ${i.notes?`<dt>Σημειώσεις</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
-    ${i.date>=t ? `<div class="acts">${cantHtml(i)}${kitBtn(i)}<button type="button" class="sharebtn" data-share="${esc(i.id)}" title="Κοινοποίηση αγώνα" aria-label="Κοινοποίηση αγώνα"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button></div>` : ""}
+    ${i.date>=t ? `<div class="acts">${cantHtml(i)}${kitBtn(i)}</div>` : ""}
     <div class="bottom"><span class="fee">${eur(i.fee)} ${i.paid?"":payTag(i.pay)}</span><span class="pay ${i.paid?"yes":i.date>=t?"up":"no"}">${i.paid?`✓ Πληρώθηκε${i.paidDate?" "+fmtDate(i.paidDate).slice(0,5):""}`:i.date>=t?"Προσεχής":"● Εκκρεμεί"}</span></div>
   </article>`;
   /* finished assignments in two groups, closed until tapped (the choice stays while the app is open) */
@@ -3455,7 +3453,6 @@ function renderUser(){
     ${pastSec}
   </div>`}`;
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
-  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>shareMatch(items.find(x=>x.id===b.dataset.share)));
   bindKits(new Set(upcoming.map(i=>i.id)), items);
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
