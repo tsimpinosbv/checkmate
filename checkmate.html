@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="118">
-<meta name="app-date" content="2026-11-25T15:00">
-<meta name="app-build" content="8d7462a61ce6">
+<meta name="app-version" content="120">
+<meta name="app-date" content="2026-12-07T09:42">
+<meta name="app-build" content="df3e402a002b">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -295,6 +295,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 <template id="tpl-assign"><style>
 /* Supervisor: schedule table + people panel + import dialog. User: own assignment cards (read-only). */
 :root{
+  --bgimg:linear-gradient(180deg,#e9eff8 0,#eef2f9 420px,#f3f5f9 900px);
   --ink:#14213a; --bg:#f3f5f9; --surface:#ffffff; --line:#d9dfea; --muted:#5d6b84;
   --accent:#f0821e; --accent-ink:#ffffff; --blue:#2a7fd4; --blue-bg:#e4effb;
   --good:#1d8a52; --good-bg:#e3f4ea; --warn:#b4530b; --warn-bg:#fdeedd; --bad:#c43a2c;
@@ -304,16 +305,16 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
   --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0; --blue-bg:#16283f;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --bad:#ff7b6b; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0; --blue-bg:#16283f;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --bad:#ff7b6b; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -321,6 +322,10 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 
 html,body{overflow-x:clip}
+/* dark theme: every team logo sits on a small white disc, so dark or transparent logos stay visible */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) img.tlg{background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}}
+:root[data-theme="dark"] img.tlg{background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
+
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--head);color:var(--head-ink);
   margin:-20px calc(50% - 50vw) 0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(50vw - 50% + 16px) 14px}
 header .sub{color:color-mix(in srgb,var(--head-ink) 72%,transparent)}
