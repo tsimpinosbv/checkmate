@@ -460,7 +460,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .kg{padding:0 12px 8px}.kh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
 .ki{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;border-top:1px solid var(--line);cursor:pointer}.ki input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--good)}.ki input:checked+span{color:var(--muted);text-decoration:line-through}
 .kitrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line)}.kitrow b{width:56px;font-family:var(--f-mono)}.kitrow input[type=number]{width:70px}
-.kitchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}.kitchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px var(--f-body);cursor:pointer}.kitchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kitchip i{font-style:normal;color:var(--accent)}.kitinfo{background:var(--sq)}.kitinfo .note{flex:1}.kitopt{cursor:pointer;font-size:14px}.kitopt input{width:18px;height:18px;accent-color:var(--good)}.kitopt input:not(:checked)+span{text-decoration:line-through;color:var(--muted)}.kitopt.na span{color:var(--muted)}.kitopt small{font-size:12px}.kgh{border-top:2px solid var(--line);padding-top:10px}.kgn{width:auto!important;font-family:var(--f-body)!important}.kxrow .kx-t{flex:1;min-width:180px}
+.kitchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}.kitchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px var(--f-body);cursor:pointer}.kitchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kitchip i{font-style:normal;color:var(--accent)}.kitinfo{background:var(--sq)}.kitinfo .note{flex:1}.kitopt{cursor:pointer;font-size:14px}.kitopt input{width:18px;height:18px;accent-color:var(--good)}.kitopt input:not(:checked)+span{text-decoration:line-through;color:var(--muted)}.kitopt.na span{color:var(--muted)}.kitopt small{font-size:12px}.kgh{border-top:2px solid var(--line);padding-top:10px}.kgn{width:auto!important;font-family:var(--f-body)!important}.kxrow .kx-t{flex:1;min-width:180px}.kmv{display:inline-flex;gap:2px}.kmv .btn{padding:4px 8px;min-width:0}.kmv .btn:disabled{opacity:.35}
 .kitgrp{border-top:2px solid var(--line)}.kitgrp .kgname{flex:1;min-width:180px;font-weight:700}.kitit{padding-left:36px;border-top:1px dashed var(--line)}.kitit .kit-t{flex:1;min-width:180px}
 .arrive{display:flex;align-items:center;gap:6px;margin-top:-2px;font-size:13.5px;color:var(--muted)}.arrive b{color:var(--ink);font-family:var(--f-mono);font-weight:600}.arrive .ic{width:15px;height:15px;flex:none}
 .card.past .tpill{background:var(--sq);color:var(--muted)}
@@ -893,7 +893,7 @@ const KIT_DEFAULT = [
   {name:"Εργαλεία", items:[{t:"Πένσα"},{t:"Μπουλονόκλειδο"},{t:"2 κατσαβίδια"},{t:"Γερμανικό κλειδί"},{t:"Κόφτης"},{t:"6 σκρατς μεγάλα"}]}
 ];
 let kitCfg = (()=>{ try{ return JSON.parse(localStorage.getItem("cm.kitCfg")||"null"); }catch{ return null; } })(), kitWork = null, kitSel = "";   // the last list seen is kept on the device, so it opens without internet too
-const kitKeep = c => { try{ c ? localStorage.setItem("cm.kitCfg", JSON.stringify({systems:c.systems||{}, groups:c.groups||[]})) : localStorage.removeItem("cm.kitCfg"); }catch{} };
+const kitKeep = c => { try{ c ? localStorage.setItem("cm.kitCfg", JSON.stringify({systems:c.systems||{}, groups:c.groups||[], gone:c.gone||[]})) : localStorage.removeItem("cm.kitCfg"); }catch{} };
 /* a system = code + owner, because the same code exists twice (VC21 ΖΑΟΝ / VC21 ΟΣΦΠ). The programme is written by hand,
    so «VC23 (PAO)», «VC23(ΠΑΟ)» and «vc23 παο» all become «VC23 ΠΑΟ»: spaces, brackets, accents and case are ignored,
    Latin letters are read as Greek. Settings saved for the bare code (VC21) apply to every VC21 without its own. */
@@ -1773,11 +1773,12 @@ async function exportStats(){
 const kitClone = x => JSON.parse(JSON.stringify(x));
 const kitUntidy = () => sched.filter(m=>m.vc && kitTidy(m.vc)!==m.vc);   // programme cells written differently from «VC23 (ΠΑΟ)»
 const kitInSched = () => new Set(sched.map(m=>kitCode(m.vc)).filter(Boolean));
-function kitSystems(){ const set=new Set([...kitInSched(), ...(kitWork ? Object.keys(kitWork.systems) : kitCfg?.systems ? Object.keys(kitCfg.systems) : KIT_NOBOX)]); return [...set].sort((a,b)=>kitNum(a)-kitNum(b) || a.localeCompare(b,"el")); }
+function kitSystems(){ const gone=new Set(kitWork ? kitWork.gone : kitCfg?.gone||[]);   // systems the administrator removed stay out, even if the programme names them
+  const set=new Set([...kitInSched(), ...(kitWork ? Object.keys(kitWork.systems) : kitCfg?.systems ? Object.keys(kitCfg.systems) : KIT_NOBOX)].filter(c=>!gone.has(c))); return [...set].sort((a,b)=>kitNum(a)-kitNum(b) || a.localeCompare(b,"el")); }
 function kitWorkInit(){
   if(kitWork) return kitWork;
   const list = kitSystems();   // before kitWork exists: programme + no-box defaults + saved systems
-  kitWork = {groups: kitClone(kitGroups()), systems:{}};
+  kitWork = {groups: kitClone(kitGroups()), systems:{}, gone:[...(kitCfg?.gone||[])]};
   list.forEach(c=>{ const k=kitSys(c), own=kitOwn(c); kitWork.systems[c]={cams:k.cams, box:k.box, home:k.home, off:[...(own?.off||[])], extra:kitClone(own?.extra||[])}; });
   return kitWork;
 }
@@ -1795,9 +1796,12 @@ function kitCollect(){
   const groups=[...ed.querySelectorAll(".kitgrp")].map(g=>({name:g.querySelector(".kgname").value, items:[...g.querySelectorAll(".kitit")].filter(r=>r.querySelector(".kit-t")).map(r=>({t:r.querySelector(".kit-t").value, w:r.querySelector(".kit-w").value}))}));
   kitWork.groups=groups;
 }
+/* ↑ ↓ to change the order (fields in a group, groups, a system's extra fields) */
+const kitMv = (act, n, i, extra="") => `<span class="kmv"><button type="button" class="btn small" data-act="${act}" data-d="-1" ${extra} data-i="${i}" ${i===0?"disabled":""} title="Πάνω" aria-label="Μετακίνηση πάνω">↑</button><button type="button" class="btn small" data-act="${act}" data-d="1" ${extra} data-i="${i}" ${i===n-1?"disabled":""} title="Κάτω" aria-label="Μετακίνηση κάτω">↓</button></span>`;
+const kitSwap = (a, i, d) => { const j=i+d; if(!a || j<0 || j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; };
 function kitEditor(list){
-  return `<div class="kited">${list.map((g,gi)=>`<div class="kitgrp" data-kg="${gi}"><div class="kitrow"><input class="kgname" value="${esc(g.name||"")}" placeholder="Ομάδα πεδίων (π.χ. Εργαλεία)" aria-label="Όνομα ομάδας"><button type="button" class="btn small danger" data-act="kitdelg" data-g="${gi}" title="Διαγραφή ομάδας" aria-label="Διαγραφή ομάδας ${esc(g.name||"")}">✕</button></div>
-    ${(g.items||[]).map((it,ii)=>`<div class="kitrow kitit"><input class="kit-t" value="${esc(it.t||"")}" placeholder="Πεδίο" aria-label="Πεδίο"><select class="kit-w" aria-label="Πότε φαίνεται">${kitWOpts(it.w)}</select><button type="button" class="btn small danger" data-act="kitdeli" data-g="${gi}" data-i="${ii}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
+  return `<div class="kited">${list.map((g,gi)=>`<div class="kitgrp" data-kg="${gi}"><div class="kitrow"><input class="kgname" value="${esc(g.name||"")}" placeholder="Ομάδα πεδίων (π.χ. Εργαλεία)" aria-label="Όνομα ομάδας">${kitMv("kitmvg", list.length, gi)}<button type="button" class="btn small danger" data-act="kitdelg" data-g="${gi}" title="Διαγραφή ομάδας" aria-label="Διαγραφή ομάδας ${esc(g.name||"")}">✕</button></div>
+    ${(g.items||[]).map((it,ii)=>`<div class="kitrow kitit"><input class="kit-t" value="${esc(it.t||"")}" placeholder="Πεδίο" aria-label="Πεδίο"><select class="kit-w" aria-label="Πότε φαίνεται">${kitWOpts(it.w)}</select>${kitMv("kitmvi", (g.items||[]).length, ii, `data-g="${gi}"`)}<button type="button" class="btn small danger" data-act="kitdeli" data-g="${gi}" data-i="${ii}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
     <div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddi" data-g="${gi}">+ Πεδίο</button></div></div>`).join("")}
     <div class="kitrow"><button class="btn small" type="button" data-act="kitaddg">+ Ομάδα πεδίων</button></div></div>`;
 }
@@ -1816,10 +1820,10 @@ function kitPanelHtml(){
         <div class="kh" style="padding:8px 16px 0">Από τη βασική λίστα · ξετσέκαρε ό,τι δεν έχει το ${kitSel}</div>
         ${W.groups.map(g=>`<div class="kitrow kgh"><b class="kgn">${esc(g.name||"—")}</b></div>${(g.items||[]).filter(it=>it.t).map(it=>{ const na = (it.w==="box" || it.w==="nobox") && (it.w==="box")!==!!S.box; return `<label class="kitrow kitit kitopt${na?" na":""}"><input type="checkbox" data-kiton="${esc(it.t)}"${off.has(it.t)?"":" checked"}><span>${esc(fill(it.t))}${na?` <small>(δεν φαίνεται: μόνο ${it.w==="box"?"με":"χωρίς"} Box)</small>`:it.w==="home"||it.w==="away"?` <small>(${it.w==="home"?"μόνο στην έδρα":"μόνο εκτός έδρας"})</small>`:""}</span></label>`; }).join("")}`).join("")}
         <div class="kh" style="padding:12px 16px 0">Επιπλέον πεδία μόνο για το ${kitSel}</div>
-        ${(S.extra||[]).map((x,xi)=>`<div class="kitrow kitit kxrow"><input class="kx-t" value="${esc(x.t||"")}" placeholder="Πεδίο" aria-label="Επιπλέον πεδίο"><select class="kx-g" aria-label="Ομάδα">${[...new Set([...gnames, x.g||"Επιπλέον"])].map(nm=>`<option${nm===(x.g||"Επιπλέον")?" selected":""}>${esc(nm)}</option>`).join("")}</select><select class="kx-w" aria-label="Πότε φαίνεται">${kitWOpts(x.w)}</select><button type="button" class="btn small danger" data-act="kitdelx" data-i="${xi}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
+        ${(S.extra||[]).map((x,xi)=>`<div class="kitrow kitit kxrow"><input class="kx-t" value="${esc(x.t||"")}" placeholder="Πεδίο" aria-label="Επιπλέον πεδίο"><select class="kx-g" aria-label="Ομάδα">${[...new Set([...gnames, x.g||"Επιπλέον"])].map(nm=>`<option${nm===(x.g||"Επιπλέον")?" selected":""}>${esc(nm)}</option>`).join("")}</select><select class="kx-w" aria-label="Πότε φαίνεται">${kitWOpts(x.w)}</select>${kitMv("kitmvx", S.extra.length, xi)}<button type="button" class="btn small danger" data-act="kitdelx" data-i="${xi}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
         <div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddx">+ Πεδίο</button></div>`; })()
       : `<div class="kh" style="padding:4px 16px 0">Κάμερες και Box ανά σύστημα</div>
-        ${(()=>{ const used=kitInSched(); return sys.map(c=>{ const k=W.systems[c]; return `<div class="kitrow"><b>${c}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${c}" value="${k.cams}"></label><label><input type="checkbox" data-kitbox="${c}"${k.box?" checked":""}> Box</label>${!c.includes(" ") && sys.some(x=>x!==c && kitBase(x)===c)?`<span class="note" title="Ισχύει για κάθε ${c} χωρίς δικές του ρυθμίσεις">κοινό για όλα τα ${c}</span>`:""}${(k.off?.length||k.extra?.length)?`<span class="note">● με αλλαγές</span>`:""}${k.home?`<span class="note">έδρα: ${esc(k.home)}</span>`:""}<span style="flex:1"></span>${used.has(c)?`<span class="note" title="Υπάρχει σε αγώνες του προγράμματος">στο πρόγραμμα</span>`:`<button type="button" class="btn small danger" data-act="kitdelsys" data-sys="${c}" aria-label="Αφαίρεση ${c}">✕</button>`}</div>`; }).join(""); })()}
+        ${(()=>{ const used=kitInSched(); return sys.map(c=>{ const k=W.systems[c]; return `<div class="kitrow"><b>${c}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${c}" value="${k.cams}"></label><label><input type="checkbox" data-kitbox="${c}"${k.box?" checked":""}> Box</label>${!c.includes(" ") && sys.some(x=>x!==c && kitBase(x)===c)?`<span class="note" title="Ισχύει για κάθε ${c} χωρίς δικές του ρυθμίσεις">κοινό για όλα τα ${c}</span>`:""}${(k.off?.length||k.extra?.length)?`<span class="note">● με αλλαγές</span>`:""}${k.home?`<span class="note">έδρα: ${esc(k.home)}</span>`:""}<span style="flex:1"></span>${used.has(c)?`<span class="note" title="Υπάρχει σε αγώνες του προγράμματος">στο πρόγραμμα</span>`:""}<button type="button" class="btn small danger" data-act="kitdelsys" data-sys="${c}" title="Αφαίρεση ${c}" aria-label="Αφαίρεση ${c}">✕</button></div>`; }).join(""); })()}
         <div class="kitrow"><input id="kitNewSys" placeholder="Νέο σύστημα, π.χ. VC5" style="width:190px" aria-label="Κωδικός νέου συστήματος"><button type="button" class="btn small" data-act="kitaddsys">+ Σύστημα</button></div>
         ${(()=>{ const u=kitUntidy(); return u.length ? `<div class="kitrow kitinfo"><span class="note">Το VAR είναι γραμμένο με διαφορετικούς τρόπους σε ${u.length} αγώνες (π.χ. «${esc(u[0].vc)}»). Η εφαρμογή τα αναγνωρίζει, αλλά μπορείς να τα ενοποιήσεις.</span><button type="button" class="btn small" data-act="kittidy">Ενοποίηση</button></div>` : ""; })()}
         <div class="kh" style="padding:8px 16px 0">Πεδία της βασικής λίστας</div>${kitEditor(W.groups)}`}
@@ -2454,8 +2458,13 @@ document.addEventListener("click", async e => {
       b.disabled=true; let k=0; muteNotes++;
       try{ for(const m of list){ try{ await syncAndSave({...m, vc:kitTidy(m.vc)}, m); k++; }catch{} } } finally { muteNotes--; }
       toast(`Διορθώθηκαν ${k} αγώνες`); }
-    if(act==="kitaddsys"){ const c=kitCode($("kitNewSys")?.value); if(!c){ toast("Γράψε κωδικό της μορφής VC5"); return; } if(kitWork.systems[c]){ toast(`Το ${c} υπάρχει ήδη`); return; } kitWork.systems[c]={cams:kitNum(c)||1, box:!KIT_NOBOX.includes(kitBase(c))}; toast(`Προστέθηκε το ${c} · πάτησε Αποθήκευση`); }
-    if(act==="kitdelsys"){ const c=b.dataset.sys; if(!confirm(`Αφαίρεση του ${c}; (ισχύει μόλις πατήσεις Αποθήκευση)`)) return; delete kitWork.systems[c]; }
+    if(act==="kitaddsys"){ const c=kitCode($("kitNewSys")?.value); if(!c){ toast("Γράψε κωδικό της μορφής VC5"); return; } if(kitWork.systems[c]){ toast(`Το ${c} υπάρχει ήδη`); return; } kitWork.systems[c]={cams:kitNum(c)||1, box:!KIT_NOBOX.includes(kitBase(c))}; kitWork.gone=kitWork.gone.filter(x=>x!==c); toast(`Προστέθηκε το ${c} · πάτησε Αποθήκευση`); }
+    if(act==="kitdelsys"){ const c=b.dataset.sys, n=sched.filter(m=>kitCode(m.vc)===c).length, base=kitBase(c), fb=(base!==c && kitWork.systems[base]) ? `τη λίστα του ${base}` : "τη βασική λίστα";
+      if(!confirm(n ? `Το ${c} υπάρχει σε ${n===1?"1 αγώνα":n+" αγώνες"} του προγράμματος. Αν το αφαιρέσεις, σε αυτούς τους αγώνες ο χρήστης θα βλέπει ${fb}.\n\nΑφαίρεση; (ισχύει μόλις πατήσεις Αποθήκευση)` : `Αφαίρεση του ${c}; (ισχύει μόλις πατήσεις Αποθήκευση)`)) return;
+      delete kitWork.systems[c]; if(!kitWork.gone.includes(c)) kitWork.gone.push(c); if(kitSel===c) kitSel=""; }
+    if(act==="kitmvg"){ kitSwap(kitWork.groups, +b.dataset.i, +b.dataset.d); }
+    if(act==="kitmvi"){ kitSwap(kitWork.groups[+b.dataset.g]?.items, +b.dataset.i, +b.dataset.d); }
+    if(act==="kitmvx"){ kitSwap(kitWork.systems[kitSel]?.extra, +b.dataset.i, +b.dataset.d); }
     if(act==="kitaddi" && cur) cur[gi].items.push({t:"", w:"all"});
     if(act==="kitdeli" && cur) cur[gi].items.splice(+b.dataset.i,1);
     if(act==="kitaddg" && cur) cur.push({name:"", items:[{t:"", w:"all"}]});
@@ -2468,7 +2477,7 @@ document.addEventListener("click", async e => {
       const clean = l => l.map(g=>({name:(g.name||"").trim(), items:(g.items||[]).map(it=>({t:(it.t||"").trim(), w:it.w||"all"})).filter(it=>it.t)})).filter(g=>g.name || g.items.length);
       const systems={}; Object.entries(kitWork.systems).forEach(([c,v])=>{ const extra=(v.extra||[]).map(x=>({t:(x.t||"").trim(), g:x.g||"Επιπλέον", w:x.w||"all"})).filter(x=>x.t);
         systems[c]={cams:+v.cams||0, box:!!v.box, ...(v.home?{home:v.home}:{}), ...(v.off?.length?{off:v.off}:{}), ...(extra.length?{extra}:{})}; });
-      const doc={systems, groups:clean(kitWork.groups), at:Date.now()};
+      const doc={systems, groups:clean(kitWork.groups), ...(kitWork.gone.length?{gone:kitWork.gone}:{}), at:Date.now()};
       try{ await db.doc("vct_tips/_kit").set(doc); kitCfg=doc; kitKeep(doc); kitWork=null; renderLists(); toast("Η λίστα ελέγχου αποθηκεύτηκε"); }catch{ toast("Η αποθήκευση απέτυχε"); }
       return;
     }
