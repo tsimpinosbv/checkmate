@@ -4,7 +4,7 @@
 <style>
 /* Supervisor: schedule table + people panel + import dialog. User: own assignment cards (read-only). */
 :root{
-  --bgimg:linear-gradient(180deg,#e9eff8 0,#eef2f9 420px,#f3f5f9 900px);
+  --bgimg:linear-gradient(180deg,#e9eff8 0,#eef2f9 420px,#f3f5f9 900px); --shadow:0 1px 2px rgba(20,33,58,.05),0 3px 10px rgba(20,33,58,.06);
   --ink:#14213a; --bg:#f3f5f9; --surface:#ffffff; --line:#d9dfea; --muted:#5d6b84;
   --accent:#f0821e; --accent-ink:#ffffff; --blue:#2a7fd4; --blue-bg:#e4effb;
   --good:#1d8a52; --good-bg:#e3f4ea; --warn:#b4530b; --warn-bg:#fdeedd; --bad:#c43a2c;
@@ -14,11 +14,11 @@
   --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bgimg:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --shadow:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0; --blue-bg:#16283f;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --bad:#ff7b6b; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bgimg:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --shadow:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0; --blue-bg:#16283f;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --bad:#ff7b6b; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
@@ -78,7 +78,7 @@ h2.sec{font-family:var(--f-display);font-weight:800;text-transform:uppercase;fon
 .f input,.f select,.f textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
 .f.grow{flex:1 1 180px}
 
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
 .row{display:grid;grid-template-columns:100px minmax(0,1fr) 240px 240px 40px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
 .row.head{border-top:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-block:10px;background:var(--sq)}
 .viewsw{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-top:12px}
@@ -205,7 +205,8 @@ table.grid tr.due td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .tlg.ph{display:inline-block;border-radius:50%;background:var(--sq)}
 .vis:hover{border-color:currentColor}
 .row.is-hidden>.c-match,.row.is-hidden>.slot{opacity:.5}
-.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:12px}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:12px}.bulk:empty{display:none}
+.eyeall{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:3px;min-width:40px;padding:0 8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}.eyeall .ic{width:17px;height:17px}.eyeall:hover{border-color:var(--blue);color:var(--ink)}
 .bulk .confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (max-width:820px){
   .row.head{display:none}
@@ -246,7 +247,7 @@ table.grid tr.due td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 
 /* user cards */
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-left:5px solid var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-left:5px solid var(--blue)}
 .card.op{border-left-color:var(--accent)}.card.x{border-left-color:var(--good)}
 .card.past{opacity:.85}
 /* finished assignments: waiting for payment (stand out) / paid (quiet) */
@@ -417,13 +418,15 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .ugrid .ok{color:var(--good);font-size:13px}
 .ugrid .na{color:var(--muted);font-size:12px}
 .uscroll{overflow-x:auto}
-.wkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.wkbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.wkbar .sm{display:none}.wkbar .kc::before{content:" · "}
 .wkbar .wkcur{display:flex;flex-direction:column;align-items:center;flex:0 1 auto;min-width:0;text-align:center;padding-inline:6px}
 .wkbar .wkcur .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .wkbar .wkcur b{font-family:var(--f-mono);font-size:18px;font-weight:500}
 .wkbar .wkarrow{padding:8px 14px}
 .wkbar .wkgap{flex:1}
-@media (max-width:560px){.wkbar .wkcur{flex:1 1 0}.wkbar .wkgap{flex-basis:100%;height:0}.wkbar>.btn.small{flex:1;justify-content:center}}
+@media (max-width:560px){.wkbar .wkcur{flex:1 1 0}.wkbar:not(.on) .wkgap{flex-basis:100%;height:0}.wkbar:not(.on)>.btn.small{flex:1;justify-content:center}
+  .wkbar.on{flex-wrap:nowrap;gap:6px;padding:6px 8px}.wkbar.on .wkgap{display:none}.wkbar.on .kl{display:none}.wkbar.on .kc::before{content:""}.wkbar.on .wkcur{padding-inline:0;flex:1 1 auto}.wkbar.on .wkcur b{font-size:15px;white-space:nowrap}.wkbar.on .sm .ic{width:16px;height:16px;vertical-align:-3px}.wkbar.on .wkarrow{padding:6px 10px}.wkbar.on>.btn.small{flex:none;padding-inline:8px}.wkbar.on .lg{display:none}.wkbar.on .sm{display:inline}}
 .tabs{overflow-x:auto;scrollbar-width:none}
 /* ---------- calendar, changed badge, backup banner ---------- */
 .card.changed{border-left-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -755,6 +758,7 @@ const weekDays = wk => [0,1,2,3,4,5,6].map(i=>addDays(wk,i));
 const nextWeeks = n => { const w0=weekOf(today()); return Array.from({length:n},(_,i)=>addDays(w0,7*i)); };
 const ddmm = d => { const [,m,dd]=d.split("-"); return `${+dd}/${+m}`; };
 const weekLabel = wk => `${ddmm(wk)} – ${ddmm(addDays(wk,6))}`;
+const weekShort = wk => { const a=ddmm(wk), b=ddmm(addDays(wk,6)), [ad,am]=a.split("/"), bm=b.split("/")[1]; return am===bm ? `${ad}–${b}` : `${a}–${b}`; };   // phone: 14–20/12
 /* profiles/{uid}.unavail[weekMonday] = {days:[YYYY-MM-DD…], note, at}; days:[] means "available all week" */
 const UNAV_WEEKS = 5;   // this week + the next 4 (about one month)
 const monthLabel = ym => ym ? `${MONTHS_FULL[+ym.slice(5)-1]} ${ym.slice(0,4)}` : "";
@@ -976,7 +980,7 @@ function startAdmin(){
   db.doc("config/notify").onSnapshot(s=>{ notify={email:false, endpoint:"", ...(s.exists?s.data():{})}; if(tab==="people") renderAdmin(); }, ()=>{});
   syncPublic();
   db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; if(tab==="db") renderAdmin(); }, ()=>{});
-  db.doc("config/backup").onSnapshot(s=>{ backupInfo = s.exists ? s.data() : null; if(tab==="db" && !document.querySelector("#seasonForm :focus")) renderAdmin(); }, ()=>{});
+  db.doc("config/backup").onSnapshot(s=>{ const was=backupDue(); backupInfo = s.exists ? s.data() : null; if((tab==="db" || was!==backupDue()) && !document.querySelector("#seasonForm :focus, #app input:focus, #app textarea:focus")) renderAdmin(); }, ()=>{ if(backupInfo===undefined) backupInfo=null; });
   db.doc("config/season").onSnapshot(s=>{ seasonCfg = s.exists ? s.data() : null; if(tab==="db" && !document.querySelector("#seasonForm :focus")) renderAdmin(); }, ()=>{});
   claude.use("mail").then(x=>{ mail=x; if(Object.keys(outbox).length) outboxTimer = setTimeout(flushNotes, 4000); }).catch(()=>{});
   db.doc("config/fees").onSnapshot(s=>{ if(s.exists) fees={op:80,as:40,...s.data()}; }, ()=>{});
@@ -1027,7 +1031,7 @@ function renderAdmin(){
   let sel = null; try{ if(typed!==null && ae.type==="text") sel = [ae.selectionStart, ae.selectionEnd]; }catch{}
   $("app").innerHTML = `
   <div style="display:flex;flex-direction:column;gap:18px">
-    ${backupDue() ? `<div class="banner" role="status">${cmIcon("save")}<span class="grow">${ls.get("cm.lastBackup",0) ? "Πέρασε πάνω από μία εβδομάδα από το τελευταίο αντίγραφο ασφαλείας." : "Κράτα ένα αντίγραφο ασφαλείας με όλο το πρόγραμμα και τις πληρωμές."}</span>
+    ${backupDue() ? `<div class="banner" role="status">${cmIcon("save")}<span class="grow">${backupInfo ? "Το αυτόματο αντίγραφο ασφαλείας δεν έγινε αυτή την εβδομάδα. Κράτα ένα αντίγραφο σε Excel." : "Κράτα ένα αντίγραφο ασφαλείας με όλο το πρόγραμμα και τις πληρωμές."}</span>
       <button class="btn small primary" type="button" data-act="backup">${cmIcon("dl")} Αντίγραφο σε Excel</button><button class="btn small" type="button" data-act="backuplater">Αργότερα</button></div>` : ""}
     ${(()=>{ const u=dbUsage(); return u.pct>=75 && tab!=="db" ? `<div class="banner dbwarn" role="status">${cmIcon("warn")}<span class="grow">Η βάση έχει γεμίσει κατά <b>${u.pct}%</b>. Κράτα αντίγραφο μιας παλιάς σεζόν στο Drive και αφαίρεσέ την από τη βάση.</span><button class="btn small primary" type="button" data-tab="db">Βάση</button></div>` : ""; })()}
     ${(()=>{ const L=cantList(); return L.length ? `<div class="banner cantban" role="alert">${IC.hand}<div class="grow"><b>${L.length===1?"Ένα άτομο δηλώνει":"Άτομα δηλώνουν"} ότι δεν μπορούν:</b><ul>${L.map(({m,r,c})=>`<li><span><b>${esc(m[r])}</b> (${ROLE[r]}) · ${esc(niceDate(m.date))} ${esc(m.time||"")} · ${esc(m.home)}${m.away?" – "+esc(m.away):""}${c.note?` · «${esc(c.note)}»`:""}</span>
@@ -1062,17 +1066,17 @@ function renderSched(months, people, seasons=[]){
   <section class="board" aria-label="Σύνολα">
     <div class="cell"><div class="k">Αγώνες</div><div class="v">${list.length}</div></div>
     <div class="cell"><div class="k">Αναθέσεις</div><div class="v">${slots.length}</div></div>
-    <div class="cell"><div class="k">Σύνολο αμοιβών</div><div class="v">${eur(total)}</div></div>
+    <div class="cell"><div class="k">Σύνολο</div><div class="v">${eur(total)}</div></div>
     <div class="cell"><div class="k">Πληρώθηκαν</div><div class="v">${eur(paid)}</div></div>
     <div class="cell"><div class="k">Εκκρεμούν</div><div class="v or">${eur(due)}</div></div>
   </section>
-  <section class="wkbar" aria-label="Αγωνιστική">
+  <section class="wkbar${st.week?" on":""}" aria-label="Αγωνιστική">
     ${st.week?`<button type="button" class="btn wkarrow" data-act="wk" data-d="-7" aria-label="Προηγούμενη εβδομάδα">◀</button>
-      <div class="wkcur"><span class="k">Αγωνιστική εβδομάδα${st.week===weekOf(today())?" · τρέχουσα":""}</span><b>${weekLabel(st.week)}</b></div>
+      <div class="wkcur"><span class="k"><span class="kl">Αγωνιστική εβδομάδα</span>${st.week===weekOf(today())?`<span class="kc">τρέχουσα</span>`:""}</span><b><span class="lg">${weekLabel(st.week)}</span><span class="sm">${weekShort(st.week)}</span></b></div>
       <button type="button" class="btn wkarrow" data-act="wk" data-d="7" aria-label="Επόμενη εβδομάδα">▶</button>
       <span class="wkgap"></span>
-      ${st.week!==weekOf(today())?`<button type="button" class="btn small" data-act="wknow">Τρέχουσα</button>`:""}
-      <button type="button" class="btn small" data-act="wkall">Όλοι οι αγώνες</button>`
+      ${st.week!==weekOf(today())?`<button type="button" class="btn small" data-act="wknow" title="Τρέχουσα εβδομάδα"><span class="lg">Τρέχουσα</span><span class="sm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></span></button>`:""}
+      <button type="button" class="btn small" data-act="wkall" title="Όλοι οι αγώνες"><span class="lg">Όλοι οι αγώνες</span><span class="sm">Όλοι</span></button>`
     :`<div class="wkcur"><span class="k">Προβολή</span><b>Όλοι οι αγώνες</b></div><span class="wkgap"></span>
       <button type="button" class="btn small primary" data-act="wknow">Ανά αγωνιστική εβδομάδα</button>`}
   </section>
@@ -1082,10 +1086,10 @@ function renderSched(months, people, seasons=[]){
     <div class="f"><label for="fPerson">Άτομο</label><select id="fPerson">${opt(people.map(p=>[p,p]),st.person,"Όλα")}</select></div>
     <div class="f"><label for="fPaid">Πληρωμή</label><select id="fPaid">${opt([["no","Εκκρεμεί"],["yes","Πληρώθηκε"]],st.paid,"Όλα")}</select></div>
     <div class="f"><label for="fVis">Στους χρήστες</label><select id="fVis">${opt([["shown","Ορατές"],["hidden","Κρυφές"]],st.vis,"Όλες")}</select></div>
-    <div class="f grow"><label for="fSearch">Αναζήτηση</label><div class="srow"><input id="fSearch" type="search" value="${esc(st.q)}" placeholder="Ομάδα, γήπεδο, VC…"><button type="button" class="ftog" data-act="ftog" aria-expanded="${filtOpen}" aria-label="Φίλτρα${nf?" ("+nf+" ενεργά)":""}" title="Φίλτρα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>${nf?`<i class="n">${nf}</i>`:""}</button></div></div>
+    <div class="f grow"><label for="fSearch">Αναζήτηση</label><div class="srow"><input id="fSearch" type="search" value="${esc(st.q)}" placeholder="Ομάδα, γήπεδο, VC…"><button type="button" class="ftog" data-act="ftog" aria-expanded="${filtOpen}" aria-label="Φίλτρα${nf?" ("+nf+" ενεργά)":""}" title="Φίλτρα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>${nf?`<i class="n">${nf}</i>`:""}</button>${eyeAll(list)}</div></div>
   </section>
   ${WIDE.matches?`<div class="viewsw" role="group" aria-label="Προβολή"><button type="button" data-act="view" data-v="cards" aria-pressed="${view==="cards"}">Κάρτες</button><button type="button" data-act="view" data-v="grid" aria-pressed="${view==="grid"}">Πίνακας</button>${view==="grid"?`<span class="vhint">Αλλάξτε ένα κελί και αποθηκεύεται μόλις φύγετε από αυτό. Enter: κάτω γραμμή.</span>`:""}</div>`:""}
-  ${list.length?`<div class="bulk" id="bulk">${bulkIdle(list)}</div>`:""}
+  <div class="bulk" id="bulk">${bulkIdle(list)}</div>
   <section class="panel sched" style="margin-top:12px">`;
   if(!sched.length){
     html += `<div class="empty"><div class="board-art"></div><strong>Δεν υπάρχουν αναθέσεις ακόμα</strong><div>Πρόσθεσε μία χειροκίνητα ή φέρε το πρόγραμμα από Excel.</div>
@@ -1242,9 +1246,15 @@ function bulkIdle(list){
   const shown=list.filter(m=>!m.hidden).length, hid=list.length-shown;
   const up=unpaidOf(list), upSum=up.reduce((a,x)=>a+(+x.m["fee_"+x.r]||0),0);
   return (up.length?`<button type="button" class="btn small primary" data-act="paybulk">✓ Πληρωμή όλων · ${esc(st.person)} (${up.length} · ${eur(upSum)})</button>`:"")+
-    `<span>Στη λίστα: ${shown} ορατές, ${hid} κρυφές στους χρήστες.</span>`+
-    (hid?`<button type="button" class="btn small" data-act="bulk" data-to="show">Εμφάνιση όλων (${hid})</button>`:"")+
-    (shown?`<button type="button" class="btn small" data-act="bulk" data-to="hide">${!st.week&&st.season&&!st.month&&!st.person&&!st.paid&&!st.vis&&!st.q?`Απόκρυψη όλης της σεζόν ${esc(st.season)}`:"Απόκρυψη όλων"} (${shown})</button>`:"");
+    "";
+}
+/* hide / show every assignment in the list: two small eye buttons beside the search (count = how many each one changes) */
+function eyeAll(list){
+  if(!list.length) return "";
+  const shown=list.filter(m=>!m.hidden).length, hid=list.length-shown;
+  const all = !st.week&&st.season&&!st.month&&!st.person&&!st.paid&&!st.vis&&!st.q;
+  return (shown?`<button type="button" class="eyeall" data-act="bulk" data-to="hide" title="${all?`Απόκρυψη όλης της σεζόν ${esc(st.season)}`:"Απόκρυψη όλων"} από τους χρήστες (${shown})" aria-label="Απόκρυψη όλων από τους χρήστες (${shown})">${IC.eyeOff}${shown}</button>`:"")+
+    (hid?`<button type="button" class="eyeall" data-act="bulk" data-to="show" title="Εμφάνιση όλων στους χρήστες (${hid})" aria-label="Εμφάνιση όλων στους χρήστες (${hid})">${IC.eye}${hid}</button>`:"");
 }
 /* has the person seen this (upcoming, visible) assignment in the app? */
 function seenTag(m, r){   // → {cls, tip} for the dot before the name, or null when not tracked
@@ -1299,7 +1309,9 @@ function slotHtml(m, r){
 
 /* ---------- weekly backup reminder (admin) ---------- */
 const DAY_MS = 864e5;
-function backupDue(){ const now=Date.now(); return sched.length>0 && now - ls.get("cm.lastBackup",0) > 7*DAY_MS && now > ls.get("cm.backupSnooze",0); }
+/* the weekly automatic backup (Apps Script → config/backup) normally covers it: the reminder appears only when that one is missing, failed or late */
+const autoBackupOk = () => !!(backupInfo && backupInfo.ok && Date.now() - (+backupInfo.at||0) < 8*DAY_MS);
+function backupDue(){ if(backupInfo===undefined) return false; const now=Date.now(); return sched.length>0 && !autoBackupOk() && now - ls.get("cm.lastBackup",0) > 7*DAY_MS && now > ls.get("cm.backupSnooze",0); }
 async function backupAll(){
   const saved = {...st};
   Object.assign(st, {season:"", month:"", person:"", paid:"", vis:"", q:"", week:""});
@@ -1381,7 +1393,7 @@ function personStats(slots){
   return [...groupBy(slots,x=>norm(x.name)).values()].map(v=>({name:v[0].name, ...statTotals(v)}));
 }
 /* ---------- tab: «Βάση» (space used, season archive, active / inactive people) ---------- */
-let archNotice = null, seasonCfg = null, backupInfo = null;   // config/backup = {at, ok, info}: written by the Apps Script after each automatic backup   // config/season = {end, to}: the Apps Script emails a reminder on that day   // config/archive = {season, until, at}: users are told this season will be removed
+let archNotice = null, seasonCfg = null, backupInfo = undefined;   // config/backup = {at, ok, info}: written by the Apps Script after each automatic backup   // config/season = {end, to}: the Apps Script emails a reminder on that day   // config/archive = {season, until, at}: users are told this season will be removed
 const DB_MAX_MATCHES = 2000;   // the programme loads at most this many matches
 const DB_BYTES = 1024**3;      // free Firestore storage
 const fmtMB = b => b < 1048576 ? Math.max(1,Math.round(b/1024))+" KB" : (b/1048576).toFixed(1).replace(".",",")+" MB";
@@ -1547,7 +1559,7 @@ function renderStats(seasons){
     <section class="board" aria-label="Σύνολα">
       <div class="cell"><div class="k">Αναθέσεις</div><div class="v">${all.n}</div></div>
       <div class="cell"><div class="k">Χειριστής / Βοηθός</div><div class="v">${all.op} / ${all.as}</div></div>
-      <div class="cell"><div class="k">Σύνολο αμοιβών</div><div class="v">${eur(all.fee)}</div></div>
+      <div class="cell"><div class="k">Σύνολο</div><div class="v">${eur(all.fee)}</div></div>
       <div class="cell"><div class="k">Πληρώθηκαν</div><div class="v">${eur(all.paid)}</div></div>
       <div class="cell"><div class="k">Εκκρεμούν</div><div class="v or">${eur(all.due)}</div></div>
     </section>
