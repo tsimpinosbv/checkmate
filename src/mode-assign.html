@@ -888,14 +888,14 @@ const longDate = d => { const t=new Date(d+"T12:00"); return `${DAYS_LONG[t.getD
    Stored in vct_tips/_kit {systems:{VC21:{cams,box}}, groups:[{name, items:[{t, w:"all"|"box"|"nobox"}]}]}. */
 const KIT_NOBOX = ["VC1","VC23"];
 const KIT_DEFAULT = [
-  {name:"Κάμερες", items:[{t:"{κάμερες} κάμερες"},{t:"{τρίποδα} τρίποδα"},{t:"{καπάκια} καπάκια"},{t:"{plexiglass} βάσεις plexiglass"},{t:"{μεταλλικές} μεταλλικές βάσεις"},{t:"{Γ} βάσεις Γ (φιλέ και κεντρική)"}]},
+  {name:"Κάμερες", items:[{t:"{κάμερες} κάμερες"},{t:"{τρίποδα} τρίποδα"},{t:"{καπάκια} καπάκια"},{t:"6 καλώδια για τις κάμερες του μπλοκ"},{t:"{καλώδια} καλώδια για τις υπόλοιπες κάμερες",w:"away"},{t:"{plexiglass} βάσεις plexiglass"},{t:"{μεταλλικές} μεταλλικές βάσεις"},{t:"{Γ} βάσεις Γ (φιλέ και κεντρική)"}]},
   {name:"Servers και δίκτυο", items:[{t:"Box (main server, router, switch, converter, πολύπριζο, τροφοδοσία main)",w:"box"},{t:"Main server + καλώδιο τροφοδοσίας",w:"nobox"},
     {t:"Server 1 + καλώδιο τροφοδοσίας"},{t:"Server 2 + καλώδιο τροφοδοσίας"},{t:"Router + τροφοδοσία",w:"nobox"},{t:"Switch + τροφοδοσία",w:"nobox"},{t:"Converter + τροφοδοσία",w:"nobox"},{t:"Πολύπριζο",w:"nobox"}]},
   {name:"Οθόνη", items:[{t:"Οθόνη + βάση οθόνης",w:"nobox"},{t:"Τροφοδοσία οθόνης",w:"nobox"},{t:"Καλώδιο HDMI + αντάπτορας DisplayPort → HDMI",w:"nobox"},{t:"Πληκτρολόγιο και ποντίκι",w:"nobox"}]},
   {name:"Εργαλεία", items:[{t:"Πένσα"},{t:"Μπουλονόκλειδο"},{t:"2 κατσαβίδια"},{t:"Γερμανικό κλειδί"},{t:"Κόφτης"},{t:"6 σκρατς μεγάλα"}]}
 ];
 let kitCfg = (()=>{ try{ return JSON.parse(localStorage.getItem("cm.kitCfg")||"null"); }catch{ return null; } })(), kitWork = null, kitSel = "";   // the last list seen is kept on the device, so it opens without internet too
-const kitKeep = c => { try{ c ? localStorage.setItem("cm.kitCfg", JSON.stringify({systems:c.systems||{}, groups:c.groups||[], gone:c.gone||[], caps:c.caps||0})) : localStorage.removeItem("cm.kitCfg"); }catch{} };
+const kitKeep = c => { try{ c ? localStorage.setItem("cm.kitCfg", JSON.stringify({systems:c.systems||{}, groups:c.groups||[], gone:c.gone||[], caps:c.caps||0, cables:c.cables||0})) : localStorage.removeItem("cm.kitCfg"); }catch{} };
 /* a system = code + owner, because the same code exists twice (VC21 ΖΑΟΝ / VC21 ΟΣΦΠ). The programme is written by hand,
    so «VC23 (PAO)», «VC23(ΠΑΟ)» and «vc23 παο» all become «VC23 ΠΑΟ»: spaces, brackets, accents and case are ignored,
    Latin letters are read as Greek. Settings saved for the bare code (VC21) apply to every VC21 without its own. */
@@ -930,10 +930,20 @@ function kitAddCaps(groups){
   items.splice(at<0 ? items.length : at+1, 0, {t:KIT_CAPS, w:"all"});
   return groups.map((g,i)=>i===gi ? {...g, items} : g);
 }
-const kitGroups = () => (kitCfg?.groups?.length ? kitAddCaps(kitCfg.groups.map(g=>({...g, items:kitMigItems(g.items)}))) : KIT_DEFAULT);
+/* cables: 6 for the block cameras (always, laid separately) and cameras − 6 for the rest, only away from a home ground
+   with fixed cabling. Added once to a saved list, after the caps (or the tripods); flag cables:1 after «Αποθήκευση». */
+const KIT_CABLES = [{t:"6 καλώδια για τις κάμερες του μπλοκ", w:"all"}, {t:"{καλώδια} καλώδια για τις υπόλοιπες κάμερες", w:"away"}];
+function kitAddCables(groups){
+  if(kitCfg?.cables || groups.some(g=>(g.items||[]).some(it=>String(it.t||"").includes("{καλώδια}")))) return groups;
+  let gi=groups.findIndex(g=>(g.items||[]).some(it=>it.t===KIT_CAPS || it.t==="{τρίποδα} τρίποδα")); if(gi<0) gi=0; if(!groups[gi]) return groups;
+  const items=[...(groups[gi].items||[])]; let at=items.findIndex(it=>it.t===KIT_CAPS); if(at<0) at=items.findIndex(it=>it.t==="{τρίποδα} τρίποδα");
+  items.splice(at<0 ? items.length : at+1, 0, ...KIT_CABLES.map(x=>({...x})));
+  return groups.map((g,i)=>i===gi ? {...g, items} : g);
+}
+const kitGroups = () => (kitCfg?.groups?.length ? kitAddCables(kitAddCaps(kitCfg.groups.map(g=>({...g, items:kitMigItems(g.items)})))) : KIT_DEFAULT);
 const kitNum0 = v => v===null || v===undefined || v==="" ? null : Math.max(+v||0,0);
 const kitFill = (t, cams, metal, gamma=3, plexi=null) => { const g=Math.max(+gamma||0,0), side=Math.max((+cams||0)-g,0), met=Math.max(+metal||0,0), plx=kitNum0(plexi) ?? Math.max(side-met,0);
-  return String(t||"").replace(/\{κάμερες\}/g,+cams||0).replace(/\{Γ\}/g,g).replace(/\{τρίποδα\}/g,side).replace(/\{καπάκια\}/g,Math.max((+cams||0)-3,0)).replace(/\{μεταλλικές\}/g,met).replace(/\{plexiglass\}/gi,plx).trim(); };
+  return String(t||"").replace(/\{κάμερες\}/g,+cams||0).replace(/\{Γ\}/g,g).replace(/\{τρίποδα\}/g,side).replace(/\{καπάκια\}/g,Math.max((+cams||0)-3,0)).replace(/\{καλώδια\}/g,Math.max((+cams||0)-6,0)).replace(/\{μεταλλικές\}/g,met).replace(/\{plexiglass\}/gi,plx).trim(); };
 function kitSys(code){ const n=kitNum(code), o=kitOwn(code); return {cams: +o.cams || (kitBase(code)==="VC1"?17:n), box: o.box!=null ? !!o.box : !KIT_NOBOX.includes(kitBase(code)), homes: kitHomes(o), metal: Math.max(+o.metal||0,0), plexi: kitNum0(o.plexi), gamma: kitNum0(o.gamma) ?? (KIT_G_DEF[kitBase(code)] ?? 3), note: String(o.note||"").trim()}; }
 const kitHomes = o => [...new Set([...(o?.homes||[]), ...(o?.home?[o.home]:[])].filter(Boolean))];   // a system can have several home grounds (VC1: Ρέθυμνο, ΟΦΗ)
 /* when a field shows: always, with / without Box, or only at / away from the system's home ground (fixed cabling there) */
@@ -1859,7 +1869,7 @@ function kitPanelHtml(){
   const S=kitSel?W.systems[kitSel]:null, n=kitSel ? (()=>{ const save=kitCfg; kitCfg={groups:W.groups, systems:W.systems}; const x=kitList(kitSel).flatMap(g=>g[1]).length; kitCfg=save; return x; })() : 0;
   return `<section class="panel" style="grid-column:1/-1" id="kitPanel">
       <div class="ph"><h2 class="sec">Λίστα ελέγχου συστήματος</h2></div>
-      <div class="pbody note" style="display:block">Ο χρήστης βλέπει τη λίστα του συστήματος του αγώνα (κωδικός VAR, π.χ. VC21). Ο ίδιος κωδικός με άλλο φορέα είναι χωριστό σύστημα (VC21 ΖΑΟΝ, VC21 ΟΣΦΠ)· ό,τι ορίσεις στο σκέτο VC21 ισχύει και για τα δύο, μέχρι να αλλάξεις κάποιο. Η <b>Βασική λίστα</b> ισχύει για όλα τα συστήματα. Πατώντας ένα σύστημα κάνεις μόνο τις μικροαλλαγές του: ξετσεκάρεις ό,τι δεν έχει και προσθέτεις ό,τι έχει επιπλέον (σημειώνεται με ●). Οι λέξεις μέσα σε αγκύλες συμπληρώνονται μόνες τους για κάθε σύστημα: το <b>{κάμερες}</b> γίνεται ο αριθμός των καμερών του (π.χ. «{κάμερες} κάμερες» → «21 κάμερες») , το <b>{Γ}</b> οι κάμερες σε βάσεις Γ, φιλέ και κεντρική (3· στα VC23 5), το <b>{τρίποδα}</b> οι υπόλοιπες κάμερες (κάμερες − Γ, → «18 τρίποδα»), το <b>{καπάκια}</b> οι κάμερες − 3 σε όλα τα συστήματα, το <b>{plexiglass}</b> και το <b>{μεταλλικές}</b> οι βάσεις που ορίζεις στο σύστημα (αν αφήσεις κενό το plexiglass: τρίποδα − μεταλλικές)· αν βγει 0, το πεδίο δεν εμφανίζεται. Κάθε πεδίο φαίνεται <b>πάντα</b>, μόνο <b>με Box</b> / <b>χωρίς Box</b>, ή μόνο <b>στην έδρα</b> / <b>εκτός έδρας</b> του συστήματος (το γήπεδο με σταθερή καλωδίωση, π.χ. VC23 ΠΓΣΣ στο γήπεδο του Πανιωνίου).</div>
+      <div class="pbody note" style="display:block">Ο χρήστης βλέπει τη λίστα του συστήματος του αγώνα (κωδικός VAR, π.χ. VC21). Ο ίδιος κωδικός με άλλο φορέα είναι χωριστό σύστημα (VC21 ΖΑΟΝ, VC21 ΟΣΦΠ)· ό,τι ορίσεις στο σκέτο VC21 ισχύει και για τα δύο, μέχρι να αλλάξεις κάποιο. Η <b>Βασική λίστα</b> ισχύει για όλα τα συστήματα. Πατώντας ένα σύστημα κάνεις μόνο τις μικροαλλαγές του: ξετσεκάρεις ό,τι δεν έχει και προσθέτεις ό,τι έχει επιπλέον (σημειώνεται με ●). Οι λέξεις μέσα σε αγκύλες συμπληρώνονται μόνες τους για κάθε σύστημα: το <b>{κάμερες}</b> γίνεται ο αριθμός των καμερών του (π.χ. «{κάμερες} κάμερες» → «21 κάμερες») , το <b>{Γ}</b> οι κάμερες σε βάσεις Γ, φιλέ και κεντρική (3· στα VC23 5), το <b>{τρίποδα}</b> οι υπόλοιπες κάμερες (κάμερες − Γ, → «18 τρίποδα»), το <b>{καπάκια}</b> οι κάμερες − 3 σε όλα τα συστήματα, το <b>{καλώδια}</b> οι κάμερες − 6 (τα καλώδια πέρα από τα 6 του μπλοκ), το <b>{plexiglass}</b> και το <b>{μεταλλικές}</b> οι βάσεις που ορίζεις στο σύστημα (αν αφήσεις κενό το plexiglass: τρίποδα − μεταλλικές)· αν βγει 0, το πεδίο δεν εμφανίζεται. Κάθε πεδίο φαίνεται <b>πάντα</b>, μόνο <b>με Box</b> / <b>χωρίς Box</b>, ή μόνο <b>στην έδρα</b> / <b>εκτός έδρας</b> του συστήματος (το γήπεδο με σταθερή καλωδίωση, π.χ. VC23 ΠΓΣΣ στο γήπεδο του Πανιωνίου).</div>
       <div class="kitchips">${chip("","Βασική λίστα")}${sys.map(c=>chip(c,c,!!(W.systems[c]?.off?.length||W.systems[c]?.extra?.length))).join("")}</div>
       ${kitSel ? (()=>{ const off=new Set(S.off||[]), fill=t=>kitFill(t, S.cams, S.metal, S.gamma??3, S.plexi), gnames=[...new Set([...W.groups.map(g=>g.name).filter(Boolean),"Επιπλέον"])];
         return `<div class="kitrow"><b>${kitSel}</b><label>Κάμερες <input type="number" min="1" max="40" data-kitcams="${kitSel}" value="${S.cams}"></label><label title="Κάμερες σε βάσεις Γ: φιλέ και κεντρική (3· στα VC23 5)· τα τρίποδα είναι οι υπόλοιπες">Βάσεις Γ <input type="number" min="0" max="10" data-kitgamma="${kitSel}" value="${S.gamma??3}"></label><label title="Κενό = τρίποδα − μεταλλικές">Plexiglass <input type="number" min="0" max="40" data-kitplexi="${kitSel}" value="${S.plexi??""}" placeholder="αυτόμ."></label><label>Μεταλλικές <input type="number" min="0" max="40" data-kitmetal="${kitSel}" value="${+S.metal||0}"></label><label><input type="checkbox" data-kitbox="${kitSel}"${S.box?" checked":""}> Box</label><span class="note">Ο χρήστης βλέπει ${n} πεδία</span></div>
@@ -2532,7 +2542,7 @@ document.addEventListener("click", async e => {
       const clean = l => l.map(g=>({name:(g.name||"").trim(), items:(g.items||[]).map(it=>({t:(it.t||"").trim(), w:it.w||"all"})).filter(it=>it.t)})).filter(g=>g.name || g.items.length);
       const systems={}; Object.entries(kitWork.systems).forEach(([c,v])=>{ const extra=(v.extra||[]).map(x=>({t:(x.t||"").trim(), g:x.g||"Επιπλέον", w:x.w||"all"})).filter(x=>x.t);
         systems[c]={cams:+v.cams||0, box:!!v.box, ...(+v.metal>0?{metal:+v.metal}:{}), ...(v.gamma!=null?{gamma:Math.max(+v.gamma||0,0)}:{}), ...(kitNum0(v.plexi)!=null?{plexi:kitNum0(v.plexi)}:{}), ...(String(v.note||"").trim()?{note:String(v.note).trim().slice(0,1500)}:{}), ...(v.homes?.length?{homes:v.homes}:{}), ...(v.off?.length?{off:v.off}:{}), ...(extra.length?{extra}:{})}; });
-      const doc={systems, groups:clean(kitWork.groups), ...(kitWork.gone.length?{gone:kitWork.gone}:{}), caps:1, at:Date.now()};
+      const doc={systems, groups:clean(kitWork.groups), ...(kitWork.gone.length?{gone:kitWork.gone}:{}), caps:1, cables:1, at:Date.now()};
       try{ await db.doc("vct_tips/_kit").set(doc); kitCfg=doc; kitKeep(doc); kitWork=null; renderLists(); toast("Η λίστα ελέγχου αποθηκεύτηκε"); }catch{ toast("Η αποθήκευση απέτυχε"); }
       return;
     }
