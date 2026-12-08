@@ -970,8 +970,10 @@ function kitList(code, venue){
 const KIT_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20V6a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 13.5l2.3 2.3 4.7-4.8"/></svg>';   // clipboard with a tick
 const kitDone = id => new Set((ls.get("cm.kit",{})[id])||[]);
 /* on the card: a small button with the count; the list itself opens in a pop-up */
+/* the checklist is filled by the operator only (there is always one), so the admin sees one list per match */
+const kitMine = i => i?.role === "op";
 function kitBtn(i){
-  const code=kitCode(i.vc); if(!code) return "";
+  const code=kitCode(i.vc); if(!code || !kitMine(i)) return "";
   const all=kitList(code, i.venue).flatMap(x=>x[1]), done=kitDone(i.id), n=all.filter(k=>done.has(k)).length;
   return `<button type="button" class="kitbtn${n===all.length?" ok":""}" data-kitopen="${esc(i.id)}" title="Λίστα ελέγχου συστήματος ${code}" aria-label="Λίστα ελέγχου συστήματος ${code}, ${n} από ${all.length}">${KIT_IC}<span>Λίστα</span><span class="kn">${n}/${all.length}</span></button>`;
 }
@@ -1016,7 +1018,7 @@ let kitSent="", kitTimer=0, kitNow=()=>{};
 function kitSync(items){
   clearTimeout(kitTimer); kitTimer=setTimeout(()=>{
     if(!me || !myUnavLoaded) return;
-    const map={}; items.forEach(i=>{ const code=kitCode(i.vc); if(!code) return; const all=kitList(code, i.venue).flatMap(x=>x[1]), done=kitDone(i.id), n=all.filter(k=>done.has(k)).length; if(n) map[i.id]={n, of:all.length}; });
+    const map={}; items.forEach(i=>{ const code=kitCode(i.vc); if(!code || !kitMine(i)) return; const all=kitList(code, i.venue).flatMap(x=>x[1]), done=kitDone(i.id), n=all.filter(k=>done.has(k)).length; if(n) map[i.id]={n, of:all.length}; });
     const str=JSON.stringify(map); if(str===kitSent || str===JSON.stringify(myKit)) { kitSent=str; return; }
     kitSent=str; const ref=db.doc(`profiles/${me.id}`);
     ref.update({kit:map}).catch(()=>ref.set({kit:map}, {merge:true})).catch(err=>console.warn("kit", err));
@@ -1460,7 +1462,7 @@ const byFree = (names, hint) => names.map(n=>[hintRank(hint(n)), n]).sort((a,b)=
 const hintCls = h => /^[⚠✋]/.test(h) ? "warn" : h.startsWith("✓") ? "ok" : "";
 /* checklist progress of the person in this role (upcoming, visible matches with a VAR system) */
 function kitTag(m, r){
-  const uid=m.sync?.[r], code=kitCode(m.vc); if(!uid || !code || m.hidden || !m.date || m.date < today()) return "";
+  const uid=m.sync?.[r], code=kitCode(m.vc); if(r!=="op" || !uid || !code || m.hidden || !m.date || m.date < today()) return "";
   const k=profilesAll[uid]?.kit?.[`${m.id}_${r}`], n=+k?.n||0, of=+k?.of||0;
   const [cls,txt,tip] = !n ? ["none","0",`Λίστα ελέγχου ${code}: δεν τσέκαρε τίποτα`] : n>=of ? ["all","✓",`Λίστα ελέγχου ${code}: τα τσέκαρε όλα (${n}/${of})`] : ["some",`${n}/${of}`,`Λίστα ελέγχου ${code}: τσέκαρε ${n} από ${of}`];
   return `<span class="kittag ${cls}" title="${tip}" role="img" aria-label="${tip}">${KIT_IC}${txt}</span>`;
