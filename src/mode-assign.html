@@ -258,6 +258,7 @@ table.grid tr.due td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .card.done .stchip{background:var(--good-bg);color:var(--good)}
 details.pastsec{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 details.pastsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:600}
+details.pastsec.unav>summary{padding:14px 44px 14px 16px}
 details.pastsec>summary .ttl{flex:1 1 auto;min-width:0}
 details.pastsec>summary::-webkit-details-marker{display:none}
 details.pastsec>summary .sum{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--warn)}
@@ -506,8 +507,10 @@ table.grid select.gsel{width:100%;border:0;background:transparent;font:inherit;c
 @keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
 @media (max-width:600px){
-  #adminActions .hl{display:none}
-  #adminActions .btn:not(.primary){padding:8px 10px}
+  #adminActions .btn:not(.primary){flex-direction:column;gap:2px;padding:6px 10px;font-size:11px;line-height:1.1;min-width:64px}
+  #adminActions .btn:not(.primary) .hl{display:block}
+  #adminActions .hx{display:none}
+  #adminActions #btnAdd .hl{display:none}
   #btnAdd{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;border-radius:50%;padding:0;justify-content:center;box-shadow:0 6px 18px rgba(240,130,30,.45)}
   #btnAdd .plus{font-size:30px;line-height:1;font-weight:400}
   #btnAdd{transition:transform .2s ease, opacity .2s ease}
@@ -624,6 +627,15 @@ details.unav .pbody{padding-top:0}
 .usum{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
 .conf{padding:10px 16px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .conf .date{min-width:90px}
+/* phone: the admin tabs as a 3×2 grid of tiles, so all six are visible */
+@media (max-width:600px){
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
+  .tabs button,.tabs button[aria-selected="true"]{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:12px;font-size:12.5px;line-height:1.15;white-space:normal;text-align:center;}
+  .tabs button:not([aria-selected="true"]){background:var(--surface);border-color:var(--line)}
+  .tabs button .ti{width:19px;height:19px}
+  .tabs .badge{position:absolute;top:4px;right:6px;margin:0}
+  .tabs button{position:relative}
+}
 </style>
 
 <div class="wrap" lang="el">
@@ -645,7 +657,7 @@ details.unav .pbody{padding-top:0}
     </div>
     <div class="actions" id="adminActions" hidden>
       <button class="btn" id="btnXlsx" type="button" title="Αναθέσεις και στατιστικά σε Excel, με τα τρέχοντα φίλτρα"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="hl"> Excel</span></button>
-      <button class="btn" id="btnImport" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span class="hl"> Εισαγωγή Excel</span></button>
+      <button class="btn" id="btnImport" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span class="hl"> Εισαγωγή<span class="hx"> Excel</span></span></button>
       <button class="btn primary" id="btnAdd" type="button" aria-label="Νέα ανάθεση"><span class="plus">+</span><span class="hl"> Νέα ανάθεση</span></button>
     </div>
   </header>
@@ -1442,8 +1454,9 @@ function otherGames(name, date, exceptId){ const k=norm(name); if(!k || !date) r
 function clashIn(games, time){ const a=tmin(time); return a==null ? null : games.find(x=>{ const b=tmin(x.time); return b!=null && Math.abs(a-b)<CLASH_MIN; }) || null; }
 function clashOf(m, r){ if(!m[r] || !m.date || m.date<today()) return null; return clashIn(otherGames(m[r], m.date, m.id), m.time); }
 function clashFlag(m, r){ const x=clashOf(m, r); if(!x) return "";
-  const tip=`Την ίδια ώρα έχει και: ${x.time} ${x.home||""}${x.away?" – "+x.away:""}${x.venue?" ("+x.venue+")":""}`;
-  return `<div class="cant-flag clash" title="${esc(tip)}">${cmIcon("warn")} Ίδια ώρα: ${esc(x.time)} ${teams(x)}</div>`; }
+  const tip=`Κοντινή ώρα, έχει και: ${x.time} ${x.home||""}${x.away?" – "+x.away:""}${x.venue?" ("+x.venue+")":""}`;
+  const same = tmin(x.time)===tmin(m.time);
+  return `<div class="cant-flag clash" title="${esc(tip)}">${cmIcon("warn")} ${same?"Ίδια ώρα και":"Έχει και"} ${esc(x.time)} ${teams(x)}</div>`; }
 /* hint next to a name in the person pickers; c = {date, time, id, other (name in the other role), m (the match)} */
 function personHint(n, r, c){
   const k=norm(n); if(!k) return "";
@@ -1480,9 +1493,10 @@ function slotHtml(m, r){
   if(!m[r]) return `<div class="slot"><button type="button" class="add-slot" data-act="edit" data-id="${m.id}" title="Πάτα για να ορίσεις ${esc(rl(m,r))}">${IC.plus} ${esc(rl(m,r))}</button></div>`;
   const linked = !!uidForName(m[r]); const paid=!!m["paid_"+r];
   return `<div class="slot">
-    ${cantFlag(m, r)}${clashFlag(m, r)}<div class="nm">${(()=>{ const cn=cantOf(m, r), sv=cn ? {cls:"seen-cant", tip:`Δεν μπορεί${cn.note?": «"+esc(cn.note)+"»":""}`} : seenTag(m, r), tip = sv ? sv.tip : linked ? "Συνδεδεμένος λογαριασμός – βλέπει την ανάθεση" : "Δεν έχει συνδεθεί λογαριασμός"; return sv ? `<span class="seenic ${sv.cls}" data-tip="${tip}" title="${tip}" role="img" aria-label="${tip}">${sv.cls==="seen-ok"?IC.thumb:sv.cls==="seen-cant"?IC.hand:IC.wait}</span>` : `<span class="dot ${linked?"on":""}" title="${tip}"></span>`; })()}${esc(m[r])}${(()=>{ const u=unavailOn(m[r], m.date); return kitTag(m, r)+(u?`<span class="unav-flag" title="${esc(u.note?"Κώλυμα: "+u.note:"Έχει δηλώσει κώλυμα αυτή τη μέρα")}">${cmIcon("warn")} Κώλυμα</span>`:""); })()}</div>
+    ${cantFlag(m, r)}<div class="nm">${(()=>{ const cn=cantOf(m, r), sv=cn ? {cls:"seen-cant", tip:`Δεν μπορεί${cn.note?": «"+esc(cn.note)+"»":""}`} : seenTag(m, r), tip = sv ? sv.tip : linked ? "Συνδεδεμένος λογαριασμός – βλέπει την ανάθεση" : "Δεν έχει συνδεθεί λογαριασμός"; return sv ? `<span class="seenic ${sv.cls}" data-tip="${tip}" title="${tip}" role="img" aria-label="${tip}">${sv.cls==="seen-ok"?IC.thumb:sv.cls==="seen-cant"?IC.hand:IC.wait}</span>` : `<span class="dot ${linked?"on":""}" title="${tip}"></span>`; })()}${esc(m[r])}${(()=>{ const u=unavailOn(m[r], m.date); return kitTag(m, r)+(u?`<span class="unav-flag" title="${esc(u.note?"Κώλυμα: "+u.note:"Έχει δηλώσει κώλυμα αυτή τη μέρα")}">${cmIcon("warn")} Κώλυμα</span>`:""); })()}</div>
     <div class="ln"><span class="role ${r}">${esc(rl(m,r))}</span><span class="fee${paid?" paid":""}">${eur(m["fee_"+r])}</span>
     <button class="pay ${paid?"yes mini":(m.date&&m.date>=today())?"up":"no"}" data-act="pay" data-id="${m.id}" data-role="${r}" ${paid?`aria-label="Πληρώθηκε" title="Πληρώθηκε${m["paidDate_"+r]?" "+fmtDate(m["paidDate_"+r]).slice(0,5):""} · πάτα για αλλαγή"`:`title="${(m.date&&m.date>=today())?"Δεν έχει γίνει ακόμα · πάτα αν πληρώθηκε προκαταβολικά":"Αλλαγή κατάστασης πληρωμής"}"`}>${paid?"✓":(m.date&&m.date>=today())?"Προσεχής":"● Εκκρεμεί"}</button></div>
+    ${clashFlag(m, r)}
   </div>`;
 }
 
@@ -3470,7 +3484,7 @@ function renderUser(){
      unpaid ones stand out by colour. Closed until tapped (the choice stays while the app is open). */
   const pastList = pastAsc ? past : past.slice().reverse();
   const dueSum = past.filter(i=>!i.paid).reduce((a,i)=>a+(+i.fee||0),0);
-  const pastSec = past.length ? `<details class="pastsec" id="past_all"${pastOpen?" open":""}><summary><span class="ttl">Αγώνες που έγιναν (${past.length})</span>${dueSum?`<span class="sum">Εκκρεμούν ${eur(dueSum)}</span>`:""}<span class="chev" aria-hidden="true">▾</span></summary>
+  const pastSec = past.length ? `<details class="pastsec unav" id="past_all"${pastOpen?" open":""}><summary><span class="unav-t"><svg class="unav-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="var(--sq)"/><circle cx="20" cy="20" r="11" fill="var(--good)"/><path d="M14.5 20.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><h2 class="sec">Αγώνες που έγιναν</h2><span class="unav-sub">${past.length} ${past.length===1?"αγώνας":"αγώνες"} · ${dueSum?`<span class="sum">Εκκρεμούν ${eur(dueSum)}</span>`:"όλοι πληρώθηκαν"}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
     <div class="pastbar"><span class="lg due"><i></i>Εκκρεμεί πληρωμή</span><span class="lg done"><i></i>Πληρώθηκε</span><button type="button" class="sortbtn${pastAsc?" asc":""}" id="pastOrder" title="${pastAsc?"Παλαιότεροι πρώτα (πάτα για νεότερους πρώτα)":"Νεότεροι πρώτα (πάτα για παλαιότερους πρώτα)"}" aria-label="${pastAsc?"Παλαιότεροι πρώτα (πάτα για νεότερους πρώτα)":"Νεότεροι πρώτα (πάτα για παλαιότερους πρώτα)"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6h7M14 11h5M14 16h3"/></svg></button></div>
     ${COMPACT.matches ? `<div class="plist">${pastList.map(i=>`<details class="pastc ${i.paid?"done":"due"}" data-pid="${esc(i.id)}"${pastExp.has(i.id)?" open":""}><summary><span class="pc-when">${whenMain(i)}${(i.time||i.timeText)?" · "+esc(i.time||i.timeText):""}</span><span class="pc-fee">${i.paid?"✓":"●"} ${eur(i.fee)}</span><span class="chev" aria-hidden="true">▾</span><span class="pc-teams">${esc([i.home,i.away].filter(Boolean).join(" – ")||"—")}</span></summary>${card(i,false)}</details>`).join("")}</div>`
       : `<div class="cards">${pastList.map(i=>card(i,false)).join("")}</div>`}</details>` : "";
