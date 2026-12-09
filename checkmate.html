@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="140">
-<meta name="app-date" content="2026-12-09T13:46">
-<meta name="app-build" content="a3e7e8dbd0df">
+<meta name="app-version" content="141">
+<meta name="app-date" content="2026-12-09T14:14">
+<meta name="app-build" content="f14f969f8c17">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -933,6 +933,15 @@ details.unav .pbody{padding-top:0}
   .tabs .badge{position:absolute;top:4px;right:6px;margin:0}
   .tabs button{position:relative}
 }
+/* ---------- lighter look (v141): calmer headings, softer cards, fewer nested boxes ---------- */
+h2.sec{font-family:var(--f-body);font-weight:700;text-transform:none;letter-spacing:-.01em;font-size:18px}
+.panel,.wkbar{border-color:color-mix(in srgb,var(--line) 55%,transparent);border-radius:16px}
+.card{border-top-color:color-mix(in srgb,var(--line) 55%,transparent);border-right-color:color-mix(in srgb,var(--line) 55%,transparent);border-bottom-color:color-mix(in srgb,var(--line) 55%,transparent);border-radius:16px}
+:root:not([data-theme="dark"]){--shadow:0 1px 2px rgba(20,33,58,.04),0 6px 18px rgba(20,33,58,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shadow:none}}
+.wk{border:0;background:color-mix(in srgb,var(--sq) 55%,var(--surface));border-radius:12px}
+details.unav>summary .unav-sub{font-size:13px}
+.card .bottom .pay.up{display:none}   /* «Προσεχής» says nothing on a match not played yet */
 </style>
 
 <div class="wrap" lang="el">
