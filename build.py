@@ -22,7 +22,7 @@ out=f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){{var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -148,7 +148,7 @@ diary=f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){{var used=false,sw=navigator.serviceWorker;if(!sw)return;
