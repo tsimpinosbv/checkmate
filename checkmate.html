@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="139">
-<meta name="app-date" content="2026-12-09T10:53">
-<meta name="app-build" content="be56f33a92d1">
+<meta name="app-version" content="140">
+<meta name="app-date" content="2026-12-09T13:46">
+<meta name="app-build" content="a3e7e8dbd0df">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -315,6 +315,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 
 *{box-sizing:border-box}
 body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body.gridview .wrap{max-width:1880px}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -386,6 +387,7 @@ table.grid td{border-bottom:1px solid var(--line);border-right:1px solid color-m
 table.grid td input:not([type=checkbox]){width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 6px;min-width:0}
 table.grid td input:focus{outline:2px solid var(--blue);outline-offset:-2px;background:var(--blue-bg)}
 table.grid td input.unav{color:var(--bad);font-weight:600}
+table.grid td.gw{position:relative}table.grid td.gw::before{content:"⚠";position:absolute;left:5px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--bad);pointer-events:none}table.grid td.gw input{padding-left:21px!important}
 table.grid td.ck{text-align:center}
 table.grid td.dd{position:relative}
 table.grid td.dd input{padding-right:24px!important}
@@ -953,7 +955,7 @@ details.unav .pbody{padding-top:0}
     <div class="actions" id="adminActions" hidden>
       <button class="btn" id="btnXlsx" type="button" title="Αναθέσεις και στατιστικά σε Excel, με τα τρέχοντα φίλτρα"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="hl"> Excel</span></button>
       <button class="btn" id="btnImport" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span class="hl"> Εισαγωγή<span class="hx"> Excel</span></span></button>
-      <button class="btn primary" id="btnAdd" type="button" aria-label="Νέα ανάθεση"><span class="plus">+</span><span class="hl"> Νέα ανάθεση</span></button>
+      <button class="btn primary" id="btnAdd" type="button" aria-label="Νέα ανάθεση" title="Νέα ανάθεση (N)"><span class="plus">+</span><span class="hl"> Νέα ανάθεση</span></button>
     </div>
   </header>
 
@@ -2299,6 +2301,7 @@ function renderAdmin(){
   const typed = ae && ae.dataset && ae.dataset.g && ae.type!=="checkbox" ? ae.value : null, gx = $("gwrap")?.scrollLeft || 0;
   let sel = null; try{ if(typed!==null && ae.type==="text") sel = [ae.selectionStart, ae.selectionEnd]; }catch{}
   document.body.dataset.curtab = tab;   // (not data-tab: clicks look for [data-tab]) the round «+» shows on the Πρόγραμμα tab only
+  document.body.classList.toggle("gridview", tab==="sched" && viewNow()==="grid");   // the sheet uses the whole screen width
   $("app").innerHTML = `
   <div style="display:flex;flex-direction:column;gap:18px">
     ${backupDue() ? `<div class="banner" role="status">${cmIcon("save")}<span class="grow">${backupInfo ? "Το αυτόματο αντίγραφο ασφαλείας δεν έγινε αυτή την εβδομάδα. Κράτα ένα αντίγραφο σε Excel." : "Κράτα ένα αντίγραφο ασφαλείας με όλο το πρόγραμμα και τις πληρωμές."}</span>
@@ -2341,9 +2344,9 @@ function renderSched(months, people, seasons=[]){
     <div class="cell"><div class="k">Εκκρεμούν</div><div class="v or">${eur(due)}</div></div>
   </section>
   <section class="wkbar${st.week?" on":""}" aria-label="Αγωνιστική">
-    ${st.week?`<button type="button" class="btn wkarrow" data-act="wk" data-d="-7" aria-label="Προηγούμενη εβδομάδα">◀</button>
+    ${st.week?`<button type="button" class="btn wkarrow" data-act="wk" data-d="-7" aria-label="Προηγούμενη εβδομάδα" title="Προηγούμενη εβδομάδα (←)">◀</button>
       <div class="wkcur"><span class="k"><span class="kl">Αγωνιστική εβδομάδα</span>${st.week===weekOf(today())?`<span class="kc">τρέχουσα</span>`:""}</span><b><span class="lg">${weekLabel(st.week)}</span><span class="sm">${weekShort(st.week)}</span></b></div>
-      <button type="button" class="btn wkarrow" data-act="wk" data-d="7" aria-label="Επόμενη εβδομάδα">▶</button>
+      <button type="button" class="btn wkarrow" data-act="wk" data-d="7" aria-label="Επόμενη εβδομάδα" title="Επόμενη εβδομάδα (→)">▶</button>
       <span class="wkgap"></span>
       ${st.week!==weekOf(today())?`<button type="button" class="btn small" data-act="wknow" title="Τρέχουσα εβδομάδα"><span class="lg">Τρέχουσα</span><span class="sm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></span></button>`:""}
       <button type="button" class="btn small" data-act="wkall" title="Όλοι οι αγώνες"><span class="lg">Όλοι οι αγώνες</span><span class="sm">Όλοι</span></button>`
@@ -2356,7 +2359,7 @@ function renderSched(months, people, seasons=[]){
     <div class="f"><label for="fPerson">Άτομο</label><select id="fPerson">${opt(people.map(p=>[p,p]),st.person,"Όλα")}</select></div>
     <div class="f"><label for="fPaid">Πληρωμή</label><select id="fPaid">${opt([["no","Εκκρεμεί"],["yes","Πληρώθηκε"]],st.paid,"Όλα")}</select></div>
     <div class="f"><label for="fVis">Στους χρήστες</label><select id="fVis">${opt([["shown","Ορατές"],["hidden","Κρυφές"]],st.vis,"Όλες")}</select></div>
-    <div class="f grow"><label for="fSearch">Αναζήτηση</label><div class="srow"><input id="fSearch" type="search" value="${esc(st.q)}" placeholder="Ομάδα, γήπεδο, VC…"><button type="button" class="ftog" data-act="ftog" aria-expanded="${filtOpen}" aria-label="Φίλτρα${nf?" ("+nf+" ενεργά)":""}" title="Φίλτρα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>${nf?`<i class="n">${nf}</i>`:""}</button>${eyeAll(list)}</div></div>
+    <div class="f grow"><label for="fSearch">Αναζήτηση</label><div class="srow"><input id="fSearch" type="search" title="Αναζήτηση (/)" value="${esc(st.q)}" placeholder="Ομάδα, γήπεδο, VC…"><button type="button" class="ftog" data-act="ftog" aria-expanded="${filtOpen}" aria-label="Φίλτρα${nf?" ("+nf+" ενεργά)":""}" title="Φίλτρα"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>${nf?`<i class="n">${nf}</i>`:""}</button>${eyeAll(list)}</div></div>
   </section>
   ${WIDE.matches?`<div class="viewsw" role="group" aria-label="Προβολή"><button type="button" data-act="view" data-v="cards" aria-pressed="${view==="cards"}">Κάρτες</button><button type="button" data-act="view" data-v="grid" aria-pressed="${view==="grid"}">Πίνακας</button>${view==="grid"?`<span class="vhint">Αλλάξτε ένα κελί και αποθηκεύεται μόλις φύγετε από αυτό. Enter: κάτω γραμμή.</span>`:""}</div>`:""}
   <div class="bulk" id="bulk">${bulkIdle(list)}</div>
@@ -2402,25 +2405,27 @@ function renderSched(months, people, seasons=[]){
    Each cell saves itself when you leave it (change event), through the same syncAndSave as the form:
    users' copies, «Άλλαξε», emails and «Το είδε» work exactly the same. */
 const GCOLS = [
-  ["date","Ημ/νία","date",104],["time","Ώρα","text",66],["comp","Διοργάνωση","text",152,1],["home","Γηπεδούχος","text",132,1],["away","Φιλοξενούμενη","text",132,1],
+  ["date","Ημ/νία","date",104],["time","Ώρα","text",66],["comp","Διοργάνωση","text",140,1],["home","Γηπεδούχος","text",132,1],["away","Φιλοξενούμενη","text",132,1],
   ["venue","Γήπεδο","text",118,1],["tv","Κάλυψη","text",74,1],["vc","VAR","text",66,1],
-  ["op","Χειριστής","text",170,1],["fee_op","€","num",58],["paid_op","Πλ.","check",40],
-  ["as","Βοηθός","text",170,1],["fee_as","€","num",58],["paid_as","Πλ.","check",40],
-  ["pay","Πληρωμή","pay",104],["visible","Ορατή","check",52],["notes","Σημειώσεις","text",200]];
+  ["op","Χειριστής","text",172,1],["fee_op","€","num",58],["paid_op","Πλ.","check",40],
+  ["as","Βοηθός","text",172,1],["fee_as","€","num",58],["paid_as","Πλ.","check",40],
+  ["pay","Πληρωμή","pay",104],["visible","Ορατή","check",52],["notes","Σημειώσεις","text",160]];
 function gridHtml(list){
   const cell = (m,[f,l,t,w,dl]) => {
     const id = `g-${m.id}-${f}`, base = `id="${id}" data-g="${f}" data-id="${m.id}" aria-label="${esc(l)}"`;
     if(t==="pay") return `<td><select ${base} class="gsel"><option value="">—</option>${Object.entries(PAYM).map(([k,l])=>`<option value="${k}" ${m.pay===k?"selected":""}>${l}</option>`).join("")}</select></td>`;
     if(t==="check"){ const on = f==="visible" ? !m.hidden : !!m[f]; return `<td class="ck"><input type="checkbox" ${base} ${on?"checked":""} ${f.startsWith("paid_")&&!m[f.slice(5)]?"disabled":""}></td>`; }
     const v = t==="num" ? (m[f]??"") : f==="date" ? (m.date||"") : f==="time" ? (m.time||m.timeText||"") : (m[f]??"");
-    const flag = (f==="op"||f==="as") && m[f] && (unavailOn(m[f], m.date) || clashOf(m, f)) ? " unav" : "";
+    const un = (f==="op"||f==="as") && m[f] ? unavailOn(m[f], m.date) : null, cx = (f==="op"||f==="as") && m[f] ? clashOf(m, f) : null;
+    const flag = un || cx ? " unav" : "";
+    const why = [un ? "Κώλυμα"+(un.note?": "+un.note:" αυτή τη μέρα") : "", cx ? `Έχει και ${cx.time} ${[cx.home,cx.away].filter(Boolean).join(" – ")}` : ""].filter(Boolean).join(" · ");
     /* date as dd/mm/yy (the browser's own date field follows the computer's language, e.g. 11/21/2026); 📅 opens the calendar */
     if(t==="date") return `<td class="dt"><input ${base} type="text" inputmode="numeric" placeholder="ηη/μμ/εε" value="${esc(dmy(m.date))}" autocomplete="off" title="${esc(m.date?dayName(m.date)+" "+fmtDate(m.date):"")}"><button type="button" class="gcal" tabindex="-1" data-cal="${id}" aria-label="Ημερολόγιο"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="gcalpick" tabindex="-1" aria-hidden="true" data-pick="${id}" value="${esc(m.date||"")}"></td>`;
-    return `<td${dl?' class="dd"':""}><input ${base} class="${flag.trim()}" type="${t==="date"?"date":t==="num"?"number":"text"}" ${t==="num"?'inputmode="decimal" min="0" step="1"':""} value="${esc(v)}" autocomplete="off"${dl?' role="combobox" aria-autocomplete="list" aria-expanded="false"':""}>${dl?`<button type="button" class="gdd" tabindex="-1" data-dd="${id}" aria-label="Όλες οι επιλογές">▾</button>`:""}</td>`;
+    return `<td class="${dl?"dd":""}${why?" gw":""}"${why?` data-why="${esc(why)}"`:""}><input ${base} class="${flag.trim()}"${why?` title="⚠ ${esc(why)}"`:""} type="${t==="date"?"date":t==="num"?"number":"text"}" ${t==="num"?'inputmode="decimal" min="0" step="1"':""} value="${esc(v)}" autocomplete="off"${dl?' role="combobox" aria-autocomplete="list" aria-expanded="false"':""}>${dl?`<button type="button" class="gdd" tabindex="-1" data-dd="${id}" aria-label="Όλες οι επιλογές">▾</button>`:""}</td>`;
   };
   return `<div class="gwrap" id="gwrap"><table class="grid"><colgroup>${GCOLS.map(c=>`<col style="width:${c[3]}px">`).join("")}<col style="width:40px"></colgroup>
     <thead><tr>${GCOLS.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead>
-    <tbody>${list.map(m=>`<tr class="${m.hidden?"is-hidden":""}${m.date&&m.date<today()?" past":""}${m.date&&m.date<today()&&isDue(m)?" due":""}">${GCOLS.map(c=>cell(m,c)).join("")}<td class="ck"><button class="more" data-act="edit" data-id="${m.id}" aria-label="Άνοιγμα φόρμας" title="Όλα τα στοιχεία και διαγραφή">✎</button></td></tr>`).join("")}</tbody></table></div>
+    <tbody>${list.slice().sort((a,b)=>(a.date||"9").localeCompare(b.date||"9") || (tmin(a.time)??1e4)-(tmin(b.time)??1e4)).map(m=>`<tr class="${m.hidden?"is-hidden":""}${m.date&&m.date<today()?" past":""}${m.date&&m.date<today()&&isDue(m)?" due":""}">${GCOLS.map(c=>cell(m,c)).join("")}<td class="ck"><button class="more" data-act="edit" data-id="${m.id}" aria-label="Άνοιγμα φόρμας" title="Όλα τα στοιχεία και διαγραφή">✎</button></td></tr>`).join("")}</tbody></table></div>
     <div class="actions" style="padding:10px 12px"><button class="btn small" data-act="add">+ Νέα ανάθεση</button></div>`;
 }
 /* one dropdown for the sheet: all choices of the column, filtered as you type */
@@ -3875,6 +3880,16 @@ const combos=[
   setupCombo($("iVenue"), {source:venueNames, noneLabel:"— Κανένα —"})
 ];
 
+/* keyboard shortcuts for the admin on a computer: ← → weeks, N new assignment, / search (never while typing or in a window) */
+document.addEventListener("keydown", e => {
+  if(!isAdmin || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  const t = e.target; if(t && (t.closest?.("input,textarea,select,[contenteditable],dialog") )) return;
+  if(document.querySelector("dialog[open]") || ($("gdrop") && !$("gdrop").hidden)) return;
+  const k = e.key;
+  if(tab==="sched" && (k==="ArrowLeft" || k==="ArrowRight")){ const b = document.querySelector(`[data-act="wk"][data-d="${k==="ArrowLeft"?"-7":"7"}"]`); if(b){ e.preventDefault(); b.click(); } return; }
+  if((k==="n" || k==="N" || k==="ν" || k==="Ν") && !$("adminActions").hidden){ e.preventDefault(); $("btnAdd").click(); return; }
+  if(k==="/" && tab==="sched" && $("fSearch")){ e.preventDefault(); $("fSearch").focus(); $("fSearch").select(); }
+});
 function openForm(m){
   editing=m;
   $("frmTitle").textContent = m?"Επεξεργασία ανάθεσης":"Νέα ανάθεση";
