@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="138">
-<meta name="app-date" content="2026-12-09T10:41">
-<meta name="app-build" content="a6cc279a07ce">
+<meta name="app-version" content="139">
+<meta name="app-date" content="2026-12-09T10:53">
+<meta name="app-build" content="be56f33a92d1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -804,6 +804,7 @@ table.grid select.gsel{width:100%;border:0;background:transparent;font:inherit;c
   #adminActions #btnAdd .hl{display:none}
   #btnAdd{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;border-radius:50%;padding:0;justify-content:center;box-shadow:0 6px 18px rgba(240,130,30,.45)}
   #btnAdd .plus{font-size:30px;line-height:1;font-weight:400}
+  body[data-curtab]:not([data-curtab="sched"]) #btnAdd{display:none}
   #btnAdd{transition:transform .2s ease, opacity .2s ease}
   body.fab-mini #btnAdd{transform:scale(.68) translate(14px,14px);opacity:.8}
   body.filt-open #btnAdd, body:has(.filters input:focus, .filters select:focus) #btnAdd{opacity:0;pointer-events:none;transform:scale(.5)}
@@ -827,7 +828,10 @@ table.grid select.gsel{width:100%;border:0;background:transparent;font:inherit;c
 .stbl tbody tr:hover td{background:var(--sq)}
 .stbl td.or{color:var(--warn)}
 .stbl td.nw{white-space:nowrap}
-@media (max-width:560px){.st-grid .stbl .hm{display:none}.stbl .bar{max-width:24px}.st-grid .stbl th,.st-grid .stbl td{padding-inline:7px}}
+@media (max-width:600px){.board.stb{grid-template-columns:repeat(6,minmax(0,1fr))}.board.stb .cell{grid-column:span 2}.board.stb .cell:nth-child(n+4){grid-column:span 3;border-top:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}.board.stb .cell:nth-child(3){border-right:0}.board.stb .cell .k{font-size:10px}.board.stb .cell .v{font-size:17px}
+  .stbl{font-size:12.5px}.stbl th,.stbl td{padding:7px 3px}.stbl th{font-size:9.5px;letter-spacing:.02em}.stbl .bar{margin-right:5px}.stbl td{font-size:12.5px}.stbl td:first-child,.stbl th:first-child{padding-left:10px;font-size:12.5px}
+  #stPeople th:nth-child(3),#stPeople td:nth-child(3),#stPeople th:nth-child(4),#stPeople td:nth-child(4),#stPeople th:nth-child(6),#stPeople td:nth-child(6),#stPeople th:nth-child(8),#stPeople td:nth-child(8){display:none}}
+@media (max-width:560px){.st-grid .stbl .hm{display:none}.stbl .bar{max-width:24px}.st-grid .stbl th,.st-grid .stbl td{padding-inline:5px}}
 .stbl th[data-sort]{cursor:pointer}
 .stbl th[data-sort]:hover{color:var(--ink)}
 .stbl .bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--blue);vertical-align:middle;margin-right:8px}
@@ -2294,6 +2298,7 @@ function renderAdmin(){
   const focus = document.activeElement?.id, ae = document.activeElement;
   const typed = ae && ae.dataset && ae.dataset.g && ae.type!=="checkbox" ? ae.value : null, gx = $("gwrap")?.scrollLeft || 0;
   let sel = null; try{ if(typed!==null && ae.type==="text") sel = [ae.selectionStart, ae.selectionEnd]; }catch{}
+  document.body.dataset.curtab = tab;   // (not data-tab: clicks look for [data-tab]) the round «+» shows on the Πρόγραμμα tab only
   $("app").innerHTML = `
   <div style="display:flex;flex-direction:column;gap:18px">
     ${backupDue() ? `<div class="banner" role="status">${cmIcon("save")}<span class="grow">${backupInfo ? "Το αυτόματο αντίγραφο ασφαλείας δεν έγινε αυτή την εβδομάδα. Κράτα ένα αντίγραφο σε Excel." : "Κράτα ένα αντίγραφο ασφαλείας με όλο το πρόγραμμα και τις πληρωμές."}</span>
@@ -2830,7 +2835,7 @@ function renderStats(seasons){
       <div class="f"><label for="sEkk">Εκκαθαριστικό για</label><span style="display:flex;gap:6px"><select id="sEkk"><option value="">— Άτομο —</option>${ppl.slice().sort((a,b)=>a.name.localeCompare(b.name,"el")).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("")}</select><button class="btn" type="button" data-act="ekksel">${cmIcon("doc")} Εκκαθαριστικό</button></span></div>
       <div class="f" style="margin-left:auto"><label>&nbsp;</label><button class="btn" type="button" data-act="statxls">${cmIcon("dl")} Excel στατιστικών</button></div>
     </section>
-    <section class="board" aria-label="Σύνολα">
+    <section class="board stb" aria-label="Σύνολα">
       <div class="cell"><div class="k">Αναθέσεις</div><div class="v">${all.n}</div></div>
       <div class="cell"><div class="k">Χειριστής / Βοηθός</div><div class="v">${all.op} / ${all.as}</div></div>
       <div class="cell"><div class="k">Σύνολο</div><div class="v">${eur(all.fee)}</div></div>
@@ -3130,15 +3135,15 @@ async function renderPeople(pending){
             <div class="actions"><button class="btn small primary" data-act="approve" data-uid="${c.uid}">Έγκριση</button><button class="btn small danger" data-act="reject" data-uid="${c.uid}">Απόρριψη</button></div></div>`).join("")
           : `<div class="pbody note">Όταν κάποιος ανοίξει τη σελίδα και επιλέξει το όνομά του, θα εμφανιστεί εδώ για έγκριση.</div>`}
       </section>
-      <section class="panel">
-        <div class="ph"><h2 class="sec">Προεπιλεγμένες αμοιβές</h2></div>
+      <details class="panel unav" data-keep="fees"${admOpen.fees?" open":""}>
+        <summary><span class="unav-t"><span><h2 class="sec">Προεπιλεγμένες αμοιβές</h2><span class="unav-sub">Χειριστής ${eur(fees.op||0)} · Βοηθός ${eur(fees.as||0)}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
         <form class="pbody" id="feesForm">
           <div class="grid2"><div class="f"><label for="feeOp">Χειριστής (€)</label><input id="feeOp" type="number" min="0" step="0.5" value="${fees.op||""}"></div>
           <div class="f"><label for="feeAs">Βοηθός (€)</label><input id="feeAs" type="number" min="0" step="0.5" value="${fees.as||""}"></div></div>
           <div class="actions"><button class="btn small" type="submit">Αποθήκευση</button><span id="applyFeesWrap"><button class="btn small" type="button" id="applyFees">Εφαρμογή στις υπάρχουσες αναθέσεις</button></span></div>
           <div class="note">Μπαίνουν αυτόματα σε κάθε νέα ανάθεση και στην εισαγωγή από Excel. Η «Εφαρμογή» αλλάζει το ποσό σε όλες τις απλήρωτες αναθέσεις που έχουν άτομο· οι πληρωμένες δεν αλλάζουν.</div>
         </form>
-      </section>
+      </details>
       ${notifyPanel()}
       <section class="panel"><div class="pbody note"><div>
         <b style="color:var(--ink)">Πώς βλέπει κάποιος τις αναθέσεις του</b><br>
@@ -3154,7 +3159,7 @@ async function renderPeople(pending){
     if(rosterByNorm()[norm(n)]){ toast("Υπάρχει ήδη"); return; }
     try{ await db.collection("roster").add({name:n}); }catch{ toast("Η προσθήκη απέτυχε"); } };
   $("feesForm").onsubmit = async e => { e.preventDefault(); const f={op:+$("feeOp").value||0, as:+$("feeAs").value||0};
-    try{ await db.doc("config/fees").set(f); fees=f; toast("Οι αμοιβές αποθηκεύτηκαν"); }catch{ toast("Η αποθήκευση απέτυχε"); } };
+    try{ await db.doc("config/fees").set(f); fees=f; toast("Οι αμοιβές αποθηκεύτηκαν"); renderAdmin(); }catch{ toast("Η αποθήκευση απέτυχε"); } };
   bindNotify();
   const needsFee = (m, f) => (m.op && !m.paid_op && +m.fee_op!==f.op) || (m.as && !m.paid_as && +m.fee_as!==f.as);
   $("applyFeesWrap").onclick = async e => {
@@ -3207,9 +3212,13 @@ function registeredPanel(rmap){
 }
 
 /* ---------- email notifications ---------- */
+/* admin sections that fold (Άτομα tab): remember which are open across re-renders */
+var admOpen = {};
+document.addEventListener("click", e => { const d = e.target.closest?.("details[data-keep]>summary")?.parentElement; if(d) admOpen[d.dataset.keep] = !d.open; }, true);   // before any re-render the click may cause
+document.addEventListener("toggle", e => { const k = e.target?.dataset?.keep; if(k && e.target.isConnected) admOpen[k] = e.target.open; }, true);
 function notifyPanel(){
-  return `<section class="panel">
-    <div class="ph"><h2 class="sec">Ειδοποιήσεις email</h2></div>
+  return `<details class="panel unav" data-keep="notify"${admOpen.notify?" open":""}>
+    <summary><span class="unav-t"><span><h2 class="sec">Ειδοποιήσεις email</h2><span class="unav-sub">${notify.email?"Στέλνονται email στα άτομα":"Δεν στέλνονται email στα άτομα"}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
     <form class="pbody" id="notifyForm" style="display:flex;flex-direction:column;gap:10px">
       <label class="check"><input type="checkbox" id="nOn" ${notify.email?"checked":""}> Στέλνε email στα άτομα όταν αλλάζει κάτι στις αναθέσεις τους</label>
       <div class="note">Ένα email ανά άτομο, με όλες τις αλλαγές μαζί: νέα ανάθεση, αλλαγή ημερομηνίας, ώρας, γηπέδου, συνεργάτη ή αμοιβής, ακύρωση, πληρωμή. Πηγαίνει στο email του συνδεδεμένου λογαριασμού ή, αν δεν υπάρχει, στο email που έχεις γράψει στο άτομο (✉). Μόνο για ορατές αναθέσεις.</div>
@@ -3226,7 +3235,7 @@ function notifyPanel(){
       <div class="note">Τα email φεύγουν από τον λογαριασμό Gmail όπου είναι εγκατεστημένη η υπηρεσία${notify.account?`: <b>${esc(notify.account)}</b>`:""}. Για άλλον αποστολέα, εγκατέστησε την υπηρεσία σε εκείνον τον λογαριασμό και βάλε εδώ τη νέα διεύθυνση.</div>
       <div class="actions"><button class="btn small" type="submit">Αποθήκευση</button><button class="btn small" type="button" id="nTest">Δοκιμαστικό email σε εμένα</button></div>
     </form>
-  </section>`;
+  </details>`;
 }
 function bindNotify(){
   const f=$("notifyForm"); if(!f) return;
