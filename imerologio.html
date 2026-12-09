@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="142">
-<meta name="app-date" content="2026-12-09T14:23">
-<meta name="app-build" content="88c7053b760d">
+<meta name="app-version" content="143">
+<meta name="app-date" content="2026-12-09T14:34">
+<meta name="app-build" content="d4ac7440b94d">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -463,7 +463,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
     let d = document.getElementById("cm-dock");
     if(!d){
       d = document.createElement("div"); d.id = "cm-dock";
-      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-theme"></button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
+      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
       document.body.appendChild(d);
       const tip = document.createElement("div"); tip.id = "cm-ios"; tip.hidden = true; tip.setAttribute("role","dialog");
       tip.innerHTML = `<button type="button" aria-label="Κλείσιμο" id="cm-ios-x">×</button><b>Εγκατάσταση στο iPhone</b><br>1. Πάτησε το κουμπί <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος ↑) στο Safari.<br>2. Επίλεξε <b>Προσθήκη στην οικία</b>.<br>3. Πάτησε <b>Προσθήκη</b>.`;
@@ -473,11 +473,6 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
-      /* light by default; the button switches to dark and back (remembered on this device) */
-      const th = document.getElementById("cm-theme");
-      const thSet = () => { const dk = document.documentElement.getAttribute("data-theme")==="dark"; th.textContent = dk ? "☀ Φωτεινό" : "☾ Σκούρο"; th.title = dk ? "Φωτεινό θέμα" : "Σκούρο θέμα"; };
-      th.onclick = () => { const nx = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", nx); try{ localStorage.setItem("cm-theme", nx); }catch{} thSet(); };
-      thSet();
       document.getElementById("cm-signout").onclick = async () => { snapClear(); await auth.signOut(); location.reload(); };
     }
     return d;
