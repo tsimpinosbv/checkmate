@@ -2,11 +2,11 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="121">
-<meta name="app-date" content="2026-12-07T10:03">
-<meta name="app-build" content="51b821aa2be1">
+<meta name="app-version" content="142">
+<meta name="app-date" content="2026-12-09T14:23">
+<meta name="app-build" content="88c7053b760d">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{var t=localStorage.getItem("cm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -53,13 +53,13 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
   --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bgimg:none; --shadow:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0;
-  --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}}
+  --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bgimg:none; --shadow:none; --ink:#e8edf6; --bg:#0e1524; --surface:#162034; --line:#2a3650; --muted:#97a3ba;
+  --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
   --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0;
-  --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#1c2840; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
+  --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
@@ -393,7 +393,12 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
     :root:not([data-theme="light"]) #cm-auth .msg.err{background:#3a1f1f}
     :root:not([data-theme="light"]) #cm-auth .msg.ok{background:#16301f}
     :root:not([data-theme="light"]) #cm-dock button:not(.install){background:#1b2436;color:#eef2f8;border-color:#33405a}
-  }`;
+  }
+  :root[data-theme="dark"] #cm-auth{--ink:#eef2f8;--muted:#c4cbd7;--line:#3d4658;--surface:#1f2633}
+  :root[data-theme="dark"] #cm-auth .tabs button[aria-selected="true"]{background:#eef2f8;color:#14213a}
+  :root[data-theme="dark"] #cm-auth .msg.err{background:#3a1f1f}
+  :root[data-theme="dark"] #cm-auth .msg.ok{background:#16301f}
+  :root[data-theme="dark"] #cm-dock button:not(.install){background:#1f2633;color:#eef2f8;border-color:#3d4658}`;
   const st = document.createElement("style"); st.textContent = css + `
   .ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`; document.head.appendChild(st);
   /* one set of line icons for Check Mate and Ημερολόγιο (instead of emoji, which look different on every phone) */
@@ -458,7 +463,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
     let d = document.getElementById("cm-dock");
     if(!d){
       d = document.createElement("div"); d.id = "cm-dock";
-      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
+      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-theme"></button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
       document.body.appendChild(d);
       const tip = document.createElement("div"); tip.id = "cm-ios"; tip.hidden = true; tip.setAttribute("role","dialog");
       tip.innerHTML = `<button type="button" aria-label="Κλείσιμο" id="cm-ios-x">×</button><b>Εγκατάσταση στο iPhone</b><br>1. Πάτησε το κουμπί <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος ↑) στο Safari.<br>2. Επίλεξε <b>Προσθήκη στην οικία</b>.<br>3. Πάτησε <b>Προσθήκη</b>.`;
@@ -468,6 +473,11 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
+      /* light by default; the button switches to dark and back (remembered on this device) */
+      const th = document.getElementById("cm-theme");
+      const thSet = () => { const dk = document.documentElement.getAttribute("data-theme")==="dark"; th.textContent = dk ? "☀ Φωτεινό" : "☾ Σκούρο"; th.title = dk ? "Φωτεινό θέμα" : "Σκούρο θέμα"; };
+      th.onclick = () => { const nx = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", nx); try{ localStorage.setItem("cm-theme", nx); }catch{} thSet(); };
+      thSet();
       document.getElementById("cm-signout").onclick = async () => { snapClear(); await auth.signOut(); location.reload(); };
     }
     return d;
