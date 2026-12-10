@@ -658,7 +658,7 @@ details.unav>summary .unav-sub{font-size:13px}
 .toast.ok{display:flex;align-items:center;gap:9px}
 .toast.ok::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font-weight:800;font-size:13px;flex:none}
 dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surface);margin:4px -20px -20px;padding:12px 20px 16px;box-shadow:0 -10px 14px -10px rgba(20,33,58,.18)}
-/* ---------- v147: splash, slim top bar, day note, month calendar ---------- */
+/* ---------- v147: splash, slim top bar, month calendar ---------- */
 .splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--head);color:var(--head-ink);transition:opacity .35s ease}
 .splash.gone{opacity:0;pointer-events:none}
 .splash .mark{width:88px;height:88px}.splash .mark .m-chk-o{stroke:var(--head)}
@@ -672,9 +672,6 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 #minibar b{font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em}#minibar b span{color:var(--accent)}
 #minibar button{margin-left:auto;border:0;background:color-mix(in srgb,var(--head-ink) 14%,transparent);color:var(--head-ink);width:32px;height:32px;border-radius:50%;cursor:pointer}
 .mb-on .day-head{top:46px}.mb-on .panel.sched .comp-head{top:84px}
-.daynote{display:flex;align-items:center;gap:8px;margin-top:-6px;padding:9px 14px;border-radius:12px;background:var(--blue-bg);color:var(--ink);font-size:14.5px}
-.daynote .ic{color:var(--blue);flex:none}.daynote b{font-weight:700}
-.daynote.now{background:color-mix(in srgb,var(--accent) 16%,var(--surface));}.daynote.now .ic{color:var(--accent)}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cal-nav b{font-size:15px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .dw{text-align:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-bottom:2px}
@@ -3522,14 +3519,6 @@ function vocative(n){
 }
 function dayGreet(){ const h=new Date().getHours(), n = me?.name ? ", "+esc(vocative(me.name.split(" ")[0])) : "";
   return (h<5 ? "Καλησπέρα" : h<13 ? "Καλημέρα" : "Καλησπέρα") + n; }
-function dayNote(i){
-  if(!i) return "";
-  const t=today(), tm=addDays(t,1), at=i.time||i.timeText||"", arr=arriveAt(i);
-  const txt = i.date===t ? `Σήμερα έχεις αγώνα${at?" στις <b>"+esc(at)+"</b>":""}${arr?` · άφιξη έως <b>${arr}</b>`:""}`
-    : i.date===tm ? `Αύριο έχεις αγώνα${at?" στις <b>"+esc(at)+"</b>":""}`
-    : `Επόμενος αγώνας: <b>${whenMain(i)}${at?" · "+esc(at):""}</b>`;
-  return `<div class="daynote${i.date===t?" now":""}">${cmIcon("cal")}<span>${txt}</span></div>`;
-}
 /* «Ο μήνας μου»: a small month calendar with the matches (by role) and the days declared unavailable */
 let calMonth = null, calOpen = true;
 function monthPanel(items){
@@ -3631,7 +3620,6 @@ function renderUser(){
     <div class="cards">${dueList.map(i=>card(i,false)).join("")}</div>
   </div>` : `
     <div class="sechead"><div><div class="hi">${dayGreet()}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
-    ${dayNote(upcoming[0])}
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
     ${monthPanel(items)}
     ${unavPanel()}
