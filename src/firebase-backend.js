@@ -51,6 +51,15 @@
   #cm-dock button{font:600 12px "Commissioner",system-ui,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid #d9dfea;background:#fff;color:#14213a;cursor:pointer;box-shadow:0 1px 4px rgba(20,33,58,.12)}
   #cm-dock button.install{background:#f0821e;color:#fff;border-color:#f0821e}
   #cm-dock button[hidden]{display:none}
+  #cm-dock #cm-pal{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+  #cm-palbox{position:fixed;bottom:calc(124px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(300px,calc(100vw - 32px));padding:10px;background:#fff;border:1px solid #d9dfea;border-radius:14px;box-shadow:0 8px 28px rgba(20,33,58,.18)}
+  #cm-palbox[hidden]{display:none}
+  #cm-dock #cm-palbox button{display:flex;align-items:center;gap:8px;justify-content:flex-start;box-shadow:none;border-radius:10px;padding:8px 10px;font-size:13px}
+  #cm-dock #cm-palbox button[aria-pressed="true"]{border-color:#2a7fd4;box-shadow:0 0 0 2px #2a7fd4 inset}
+  #cm-palbox i{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  #cm-palbox small{grid-column:1/-1;text-align:center;color:#5d6b84;font:12px system-ui,sans-serif}
+  :root[data-theme="dark"] #cm-palbox{background:#1f2633;border-color:#3d4658}
+  :root[data-theme="dark"] #cm-palbox small{color:#c4cbd7}
   #cm-ios{position:fixed;left:12px;right:12px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:51;max-width:420px;margin:0 auto;background:#14213a;color:#fff;border-radius:14px;padding:14px 16px;font:14px/1.5 "Commissioner",system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   #cm-ios[hidden]{display:none}
   #cm-ios b{color:#f0821e}
@@ -131,7 +140,7 @@
     let d = document.getElementById("cm-dock");
     if(!d){
       d = document.createElement("div"); d.id = "cm-dock";
-      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
+      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-pal" title="Χρώματα εφαρμογής" aria-label="Χρώματα εφαρμογής" aria-expanded="false">🎨</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button><div id="cm-palbox" hidden role="dialog" aria-label="Χρώματα εφαρμογής"></div>`;
       document.body.appendChild(d);
       const tip = document.createElement("div"); tip.id = "cm-ios"; tip.hidden = true; tip.setAttribute("role","dialog");
       tip.innerHTML = `<button type="button" aria-label="Κλείσιμο" id="cm-ios-x">×</button><b>Εγκατάσταση στο iPhone</b><br>1. Πάτησε το κουμπί <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος ↑) στο Safari.<br>2. Επίλεξε <b>Προσθήκη στην οικία</b>.<br>3. Πάτησε <b>Προσθήκη</b>.`;
@@ -141,6 +150,18 @@
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
+      /* colour palette (light theme): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
+      const PALS = [["a","Κλασικό","#14213a","#f0821e"],["b","Γήπεδο","#0f3d3e","#e8890c"],["c","Βόλεϊ","#1d3a8a","#f5b400"],["d","Γραφίτης","#24282f","#e4572e"]];
+      const pb = document.getElementById("cm-palbox"), pbtn = document.getElementById("cm-pal");
+      const palNow = () => document.documentElement.getAttribute("data-palette") || "a";
+      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει στο φωτεινό θέμα</small>`; };
+      pbtn.onclick = e => { e.stopPropagation(); pb.hidden = !pb.hidden; pbtn.setAttribute("aria-expanded", String(!pb.hidden)); if(!pb.hidden) palDraw(); };
+      pb.onclick = e => { const b = e.target.closest("[data-pal]"); if(!b) return; const k = b.dataset.pal;
+        if(k === "a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
+        try{ k === "a" ? localStorage.removeItem("cm-palette") : localStorage.setItem("cm-palette", k); }catch{}
+        palDraw(); };
+      document.addEventListener("click", e => { if(!pb.hidden && !e.target.closest("#cm-palbox,#cm-pal")){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); } });
+      document.addEventListener("keydown", e => { if(e.key === "Escape" && !pb.hidden){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); pbtn.focus(); } });
       document.getElementById("cm-signout").onclick = async () => { snapClear(); await auth.signOut(); location.reload(); };
     }
     return d;
