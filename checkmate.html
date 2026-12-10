@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="147">
-<meta name="app-date" content="2026-12-10T09:51">
-<meta name="app-build" content="6563d1fd2954">
+<meta name="app-version" content="148">
+<meta name="app-date" content="2026-12-10T10:51">
+<meta name="app-build" content="0b6ddba39087">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -39,10 +39,13 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
 <style>
-/* colour palettes (light theme only), chosen from the 🎨 button at the bottom of the page; A = default */
+/* colour palettes (light and dark), chosen from the 🎨 button at the bottom of the page; A = default */
 :root[data-palette="b"][data-theme="light"]{--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
 :root[data-palette="c"][data-theme="light"]{--head:#1d3a8a;--ink:#14214a;--accent:#f5b400;--accent-ink:#1a1206;--blue:#2563eb;--blue-bg:#e3ebfd;--bg:#f3f6fc;--bgimg:linear-gradient(180deg,#e4ebfa 0,#eef2fb 420px,#f3f6fc 900px);--sq:#e4e9f5;--line:#d6deef;--muted:#55627f}
 :root[data-palette="d"][data-theme="light"]{--head:#24282f;--ink:#1f2329;--accent:#e4572e;--blue:#3a6ea5;--blue-bg:#e6eef7;--bg:#f6f6f4;--bgimg:none;--sq:#ebebe7;--line:#dddcd6;--muted:#5d6168}
+:root[data-palette="b"][data-theme="dark"]{--head:#071211;--ink:#eef6f5;--bg:#0e1716;--surface:#1a2827;--line:#34504d;--sq:#233533;--muted:#bfd0cd;--accent:#f5a524;--blue:#3cc4b8;--blue-bg:#15332f}
+:root[data-palette="c"][data-theme="dark"]{--head:#0a0f22;--ink:#f1f4fc;--bg:#0e1326;--surface:#1a2240;--line:#34406a;--sq:#232d50;--muted:#c3cbe3;--accent:#ffc83d;--accent-ink:#1a1206;--blue:#6b9bff;--blue-bg:#1b2a55}
+:root[data-palette="d"][data-theme="dark"]{--head:#0b0b0b;--ink:#f3f3f3;--bg:#121212;--surface:#1e1e1e;--line:#3a3a3a;--sq:#2a2a2a;--muted:#c8c8c8;--accent:#ff6b3d;--blue:#7aa6d6;--blue-bg:#1f2a36}
 /* mode bar (admin only) — the two modes bring their own styles inside their templates */
 #modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 16px;font:13px "Commissioner",system-ui,sans-serif;background:#14213a;color:#f3f5f9}
 #modebar[hidden]{display:none!important}
@@ -953,7 +956,7 @@ details.unav>summary .unav-sub{font-size:13px}
 .toast.ok{display:flex;align-items:center;gap:9px}
 .toast.ok::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font-weight:800;font-size:13px;flex:none}
 dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surface);margin:4px -20px -20px;padding:12px 20px 16px;box-shadow:0 -10px 14px -10px rgba(20,33,58,.18)}
-/* ---------- v147: splash, slim top bar, day note, month calendar ---------- */
+/* ---------- v147: splash, slim top bar, month calendar ---------- */
 .splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--head);color:var(--head-ink);transition:opacity .35s ease}
 .splash.gone{opacity:0;pointer-events:none}
 .splash .mark{width:88px;height:88px}.splash .mark .m-chk-o{stroke:var(--head)}
@@ -967,9 +970,6 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 #minibar b{font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em}#minibar b span{color:var(--accent)}
 #minibar button{margin-left:auto;border:0;background:color-mix(in srgb,var(--head-ink) 14%,transparent);color:var(--head-ink);width:32px;height:32px;border-radius:50%;cursor:pointer}
 .mb-on .day-head{top:46px}.mb-on .panel.sched .comp-head{top:84px}
-.daynote{display:flex;align-items:center;gap:8px;margin-top:-6px;padding:9px 14px;border-radius:12px;background:var(--blue-bg);color:var(--ink);font-size:14.5px}
-.daynote .ic{color:var(--blue);flex:none}.daynote b{font-weight:700}
-.daynote.now{background:color-mix(in srgb,var(--accent) 16%,var(--surface));}.daynote.now .ic{color:var(--accent)}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cal-nav b{font-size:15px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .dw{text-align:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-bottom:2px}
@@ -1274,11 +1274,11 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
-      /* colour palette (light theme): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
+      /* colour palette (light and dark): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
       const PALS = [["a","Κλασικό","#14213a","#f0821e"],["b","Γήπεδο","#0f3d3e","#e8890c"],["c","Βόλεϊ","#1d3a8a","#f5b400"],["d","Γραφίτης","#24282f","#e4572e"]];
       const pb = document.getElementById("cm-palbox"), pbtn = document.getElementById("cm-pal");
       const palNow = () => document.documentElement.getAttribute("data-palette") || "a";
-      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει στο φωτεινό θέμα</small>`; };
+      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει και στο φωτεινό και στο σκούρο (☾)</small>`; };
       pbtn.onclick = e => { e.stopPropagation(); pb.hidden = !pb.hidden; pbtn.setAttribute("aria-expanded", String(!pb.hidden)); if(!pb.hidden) palDraw(); };
       pb.onclick = e => { const b = e.target.closest("[data-pal]"); if(!b) return; const k = b.dataset.pal;
         if(k === "a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
@@ -4633,14 +4633,6 @@ function vocative(n){
 }
 function dayGreet(){ const h=new Date().getHours(), n = me?.name ? ", "+esc(vocative(me.name.split(" ")[0])) : "";
   return (h<5 ? "Καλησπέρα" : h<13 ? "Καλημέρα" : "Καλησπέρα") + n; }
-function dayNote(i){
-  if(!i) return "";
-  const t=today(), tm=addDays(t,1), at=i.time||i.timeText||"", arr=arriveAt(i);
-  const txt = i.date===t ? `Σήμερα έχεις αγώνα${at?" στις <b>"+esc(at)+"</b>":""}${arr?` · άφιξη έως <b>${arr}</b>`:""}`
-    : i.date===tm ? `Αύριο έχεις αγώνα${at?" στις <b>"+esc(at)+"</b>":""}`
-    : `Επόμενος αγώνας: <b>${whenMain(i)}${at?" · "+esc(at):""}</b>`;
-  return `<div class="daynote${i.date===t?" now":""}">${cmIcon("cal")}<span>${txt}</span></div>`;
-}
 /* «Ο μήνας μου»: a small month calendar with the matches (by role) and the days declared unavailable */
 let calMonth = null, calOpen = true;
 function monthPanel(items){
@@ -4742,7 +4734,6 @@ function renderUser(){
     <div class="cards">${dueList.map(i=>card(i,false)).join("")}</div>
   </div>` : `
     <div class="sechead"><div><div class="hi">${dayGreet()}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
-    ${dayNote(upcoming[0])}
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
     ${monthPanel(items)}
     ${unavPanel()}
