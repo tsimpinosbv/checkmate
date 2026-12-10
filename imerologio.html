@@ -2,11 +2,11 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="143">
-<meta name="app-date" content="2026-12-09T14:34">
-<meta name="app-build" content="d4ac7440b94d">
+<meta name="app-version" content="144">
+<meta name="app-date" content="2026-12-10T08:56">
+<meta name="app-build" content="757857bc4c89">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -39,6 +39,10 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
 <style>
+/* colour palettes (light theme only), chosen from the 🎨 button at the bottom of the page; A = default */
+:root[data-palette="b"][data-theme="light"]{--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
+:root[data-palette="c"][data-theme="light"]{--head:#1d3a8a;--ink:#14214a;--accent:#f5b400;--accent-ink:#1a1206;--blue:#2563eb;--blue-bg:#e3ebfd;--bg:#f3f6fc;--bgimg:linear-gradient(180deg,#e4ebfa 0,#eef2fb 420px,#f3f6fc 900px);--sq:#e4e9f5;--line:#d6deef;--muted:#55627f}
+:root[data-palette="d"][data-theme="light"]{--head:#24282f;--ink:#1f2329;--accent:#e4572e;--blue:#3a6ea5;--blue-bg:#e6eef7;--bg:#f6f6f4;--bgimg:none;--sq:#ebebe7;--line:#dddcd6;--muted:#5d6168}
 #boot{padding:60px 16px;text-align:center;font:15px "Commissioner",system-ui,sans-serif;color:#5d6b84}
 
 /* Layout: scoreboard strip of totals, filter bar, match log as rows (cards on phone), slide-in form */
@@ -383,6 +387,15 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
   #cm-dock button{font:600 12px "Commissioner",system-ui,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid #d9dfea;background:#fff;color:#14213a;cursor:pointer;box-shadow:0 1px 4px rgba(20,33,58,.12)}
   #cm-dock button.install{background:#f0821e;color:#fff;border-color:#f0821e}
   #cm-dock button[hidden]{display:none}
+  #cm-dock #cm-pal{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+  #cm-palbox{position:fixed;bottom:calc(124px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(300px,calc(100vw - 32px));padding:10px;background:#fff;border:1px solid #d9dfea;border-radius:14px;box-shadow:0 8px 28px rgba(20,33,58,.18)}
+  #cm-palbox[hidden]{display:none}
+  #cm-dock #cm-palbox button{display:flex;align-items:center;gap:8px;justify-content:flex-start;box-shadow:none;border-radius:10px;padding:8px 10px;font-size:13px}
+  #cm-dock #cm-palbox button[aria-pressed="true"]{border-color:#2a7fd4;box-shadow:0 0 0 2px #2a7fd4 inset}
+  #cm-palbox i{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  #cm-palbox small{grid-column:1/-1;text-align:center;color:#5d6b84;font:12px system-ui,sans-serif}
+  :root[data-theme="dark"] #cm-palbox{background:#1f2633;border-color:#3d4658}
+  :root[data-theme="dark"] #cm-palbox small{color:#c4cbd7}
   #cm-ios{position:fixed;left:12px;right:12px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:51;max-width:420px;margin:0 auto;background:#14213a;color:#fff;border-radius:14px;padding:14px 16px;font:14px/1.5 "Commissioner",system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   #cm-ios[hidden]{display:none}
   #cm-ios b{color:#f0821e}
@@ -463,7 +476,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
     let d = document.getElementById("cm-dock");
     if(!d){
       d = document.createElement("div"); d.id = "cm-dock";
-      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
+      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-pal" title="Χρώματα εφαρμογής" aria-label="Χρώματα εφαρμογής" aria-expanded="false">🎨</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button><div id="cm-palbox" hidden role="dialog" aria-label="Χρώματα εφαρμογής"></div>`;
       document.body.appendChild(d);
       const tip = document.createElement("div"); tip.id = "cm-ios"; tip.hidden = true; tip.setAttribute("role","dialog");
       tip.innerHTML = `<button type="button" aria-label="Κλείσιμο" id="cm-ios-x">×</button><b>Εγκατάσταση στο iPhone</b><br>1. Πάτησε το κουμπί <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος ↑) στο Safari.<br>2. Επίλεξε <b>Προσθήκη στην οικία</b>.<br>3. Πάτησε <b>Προσθήκη</b>.`;
@@ -473,6 +486,18 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
+      /* colour palette (light theme): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
+      const PALS = [["a","Κλασικό","#14213a","#f0821e"],["b","Γήπεδο","#0f3d3e","#e8890c"],["c","Βόλεϊ","#1d3a8a","#f5b400"],["d","Γραφίτης","#24282f","#e4572e"]];
+      const pb = document.getElementById("cm-palbox"), pbtn = document.getElementById("cm-pal");
+      const palNow = () => document.documentElement.getAttribute("data-palette") || "a";
+      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει στο φωτεινό θέμα</small>`; };
+      pbtn.onclick = e => { e.stopPropagation(); pb.hidden = !pb.hidden; pbtn.setAttribute("aria-expanded", String(!pb.hidden)); if(!pb.hidden) palDraw(); };
+      pb.onclick = e => { const b = e.target.closest("[data-pal]"); if(!b) return; const k = b.dataset.pal;
+        if(k === "a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
+        try{ k === "a" ? localStorage.removeItem("cm-palette") : localStorage.setItem("cm-palette", k); }catch{}
+        palDraw(); };
+      document.addEventListener("click", e => { if(!pb.hidden && !e.target.closest("#cm-palbox,#cm-pal")){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); } });
+      document.addEventListener("keydown", e => { if(e.key === "Escape" && !pb.hidden){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); pbtn.focus(); } });
       document.getElementById("cm-signout").onclick = async () => { snapClear(); await auth.signOut(); location.reload(); };
     }
     return d;
