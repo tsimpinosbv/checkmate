@@ -5,7 +5,7 @@
   "lang": "el",
   "id": "./imerologio.html",
   "start_url": "./imerologio.html",
-  "scope": "./imerologio.html",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3f5f9",
