@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="144">
-<meta name="app-date" content="2026-12-10T08:56">
-<meta name="app-build" content="757857bc4c89">
+<meta name="app-version" content="148">
+<meta name="app-date" content="2026-12-10T10:51">
+<meta name="app-build" content="0d6723b4b1f9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -39,10 +39,13 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
 <style>
-/* colour palettes (light theme only), chosen from the 🎨 button at the bottom of the page; A = default */
+/* colour palettes (light and dark), chosen from the 🎨 button at the bottom of the page; A = default */
 :root[data-palette="b"][data-theme="light"]{--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
 :root[data-palette="c"][data-theme="light"]{--head:#1d3a8a;--ink:#14214a;--accent:#f5b400;--accent-ink:#1a1206;--blue:#2563eb;--blue-bg:#e3ebfd;--bg:#f3f6fc;--bgimg:linear-gradient(180deg,#e4ebfa 0,#eef2fb 420px,#f3f6fc 900px);--sq:#e4e9f5;--line:#d6deef;--muted:#55627f}
 :root[data-palette="d"][data-theme="light"]{--head:#24282f;--ink:#1f2329;--accent:#e4572e;--blue:#3a6ea5;--blue-bg:#e6eef7;--bg:#f6f6f4;--bgimg:none;--sq:#ebebe7;--line:#dddcd6;--muted:#5d6168}
+:root[data-palette="b"][data-theme="dark"]{--head:#071211;--ink:#eef6f5;--bg:#0e1716;--surface:#1a2827;--line:#34504d;--sq:#233533;--muted:#bfd0cd;--accent:#f5a524;--blue:#3cc4b8;--blue-bg:#15332f}
+:root[data-palette="c"][data-theme="dark"]{--head:#0a0f22;--ink:#f1f4fc;--bg:#0e1326;--surface:#1a2240;--line:#34406a;--sq:#232d50;--muted:#c3cbe3;--accent:#ffc83d;--accent-ink:#1a1206;--blue:#6b9bff;--blue-bg:#1b2a55}
+:root[data-palette="d"][data-theme="dark"]{--head:#0b0b0b;--ink:#f3f3f3;--bg:#121212;--surface:#1e1e1e;--line:#3a3a3a;--sq:#2a2a2a;--muted:#c8c8c8;--accent:#ff6b3d;--blue:#7aa6d6;--blue-bg:#1f2a36}
 #boot{padding:60px 16px;text-align:center;font:15px "Commissioner",system-ui,sans-serif;color:#5d6b84}
 
 /* Layout: scoreboard strip of totals, filter bar, match log as rows (cards on phone), slide-in form */
@@ -486,11 +489,11 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
-      /* colour palette (light theme): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
+      /* colour palette (light and dark): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
       const PALS = [["a","Κλασικό","#14213a","#f0821e"],["b","Γήπεδο","#0f3d3e","#e8890c"],["c","Βόλεϊ","#1d3a8a","#f5b400"],["d","Γραφίτης","#24282f","#e4572e"]];
       const pb = document.getElementById("cm-palbox"), pbtn = document.getElementById("cm-pal");
       const palNow = () => document.documentElement.getAttribute("data-palette") || "a";
-      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει στο φωτεινό θέμα</small>`; };
+      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει και στο φωτεινό και στο σκούρο (☾)</small>`; };
       pbtn.onclick = e => { e.stopPropagation(); pb.hidden = !pb.hidden; pbtn.setAttribute("aria-expanded", String(!pb.hidden)); if(!pb.hidden) palDraw(); };
       pb.onclick = e => { const b = e.target.closest("[data-pal]"); if(!b) return; const k = b.dataset.pal;
         if(k === "a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
