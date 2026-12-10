@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="145">
-<meta name="app-date" content="2026-12-10T09:19">
-<meta name="app-build" content="5a7ad5e14d9e">
+<meta name="app-version" content="146">
+<meta name="app-date" content="2026-12-10T09:31">
+<meta name="app-build" content="cdfff2edc89b">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -946,12 +946,8 @@ h2.sec{font-family:var(--f-body);font-weight:700;text-transform:none;letter-spac
 .wk{border:0;background:color-mix(in srgb,var(--sq) 55%,var(--surface));border-radius:12px}
 details.unav>summary .unav-sub{font-size:13px}
 .card .bottom .pay.up{display:none}   /* «Προσεχής» says nothing on a match not played yet */
-/* ---------- v145: gentle motion, sticky form buttons ---------- */
+/* ---------- tick on saved messages, sticky form buttons ---------- */
 @media (prefers-reduced-motion:no-preference){
-  .cm-first .cards>.card,.cm-first details.unav,.cm-first .board{animation:cardin .45s cubic-bezier(.2,.7,.2,1) both}
-  .cm-first .cards>.card:nth-child(2){animation-delay:.07s}.cm-first .cards>.card:nth-child(3){animation-delay:.14s}.cm-first .cards>.card:nth-child(n+4){animation-delay:.2s}
-  .cm-first details.unav{animation-delay:.2s}
-  @keyframes cardin{from{opacity:0;transform:translateY(10px)}}
   .toast.ok::before{animation:tick .35s cubic-bezier(.3,1.6,.5,1) both}@keyframes tick{from{transform:scale(0)}}
 }
 .toast.ok{display:flex;align-items:center;gap:9px}
@@ -1911,8 +1907,6 @@ const P = window.CMParse, norm = P.norm;
 const ROLE = {op:"Χειριστής", as:"Βοηθός", x:"Τρίτο άτομο"};
 /* the roles of an assignment: Χειριστής, Βοηθός and, when needed, a third person whose role the admin names */
 const RS = ["op","as","x"];
-/* cards ease in on the first render only (later live updates must not flicker) */
-document.documentElement.classList.add("cm-first"); setTimeout(()=>document.documentElement.classList.remove("cm-first"), 2500);
 const rl = (m, r) => r==="x" ? (String(m?.xr||"").trim() || ROLE.x) : ROLE[r];
 const MONTHS_FULL = ["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
 const DAYS = ["Κυρ","Δευ","Τρι","Τετ","Πεμ","Παρ","Σαβ"];
