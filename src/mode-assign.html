@@ -693,6 +693,10 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 header .cmlogo{width:clamp(180px,46vw,240px)}
 .splash .cmlogo{width:min(320px,74vw)}
 #minibar .cmlogo{width:112px}
+/* v150: quiet role switch — no splash when switching admin ↔ user; logo fades in only if loading takes a moment */
+html.quick .splash{display:none}
+@keyframes spfade{from{opacity:0}}
+.splash .cmlogo{animation:spfade .3s ease .35s both}
 </style>
 
 <div class="wrap" lang="el">
@@ -1177,7 +1181,7 @@ let filtOpen=false;   // phone: the filters under the search are folded until th
    exactly as the users see them; «↩ Διαχειριστής» switches back. */
 const AS_USER = "cm.asUser";
 function roleSwitch(asUser){
-  const go = v => { ls.set(AS_USER, v); location.reload(); };
+  const go = v => { ls.set(AS_USER, v); try{ sessionStorage.setItem("cm.quick","1"); }catch{} location.reload(); };
   if(asUser){
     const bar = document.createElement("div");
     bar.className = "banner asubar"; bar.setAttribute("role","status");
