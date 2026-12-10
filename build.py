@@ -233,10 +233,13 @@ def ver_of(k):
         if e.get(k) == fp[k]: hit = e
         elif hit: break
     return hit or vers[0]
-PAL = """/* colour palettes (light theme only), chosen from the 🎨 button at the bottom of the page; A = default */
+PAL = """/* colour palettes (light and dark), chosen from the 🎨 button at the bottom of the page; A = default */
 :root[data-palette="b"][data-theme="light"]{--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
 :root[data-palette="c"][data-theme="light"]{--head:#1d3a8a;--ink:#14214a;--accent:#f5b400;--accent-ink:#1a1206;--blue:#2563eb;--blue-bg:#e3ebfd;--bg:#f3f6fc;--bgimg:linear-gradient(180deg,#e4ebfa 0,#eef2fb 420px,#f3f6fc 900px);--sq:#e4e9f5;--line:#d6deef;--muted:#55627f}
 :root[data-palette="d"][data-theme="light"]{--head:#24282f;--ink:#1f2329;--accent:#e4572e;--blue:#3a6ea5;--blue-bg:#e6eef7;--bg:#f6f6f4;--bgimg:none;--sq:#ebebe7;--line:#dddcd6;--muted:#5d6168}
+:root[data-palette="b"][data-theme="dark"]{--head:#071211;--ink:#eef6f5;--bg:#0e1716;--surface:#1a2827;--line:#34504d;--sq:#233533;--muted:#bfd0cd;--accent:#f5a524;--blue:#3cc4b8;--blue-bg:#15332f}
+:root[data-palette="c"][data-theme="dark"]{--head:#0a0f22;--ink:#f1f4fc;--bg:#0e1326;--surface:#1a2240;--line:#34406a;--sq:#232d50;--muted:#c3cbe3;--accent:#ffc83d;--accent-ink:#1a1206;--blue:#6b9bff;--blue-bg:#1b2a55}
+:root[data-palette="d"][data-theme="dark"]{--head:#0b0b0b;--ink:#f3f3f3;--bg:#121212;--surface:#1e1e1e;--line:#3a3a3a;--sq:#2a2a2a;--muted:#c8c8c8;--accent:#ff6b3d;--blue:#7aa6d6;--blue-bg:#1f2a36}
 """
 for k, name in (('cm', 'checkmate.html'), ('di', 'imerologio.html')):
     e = ver_of(k)
