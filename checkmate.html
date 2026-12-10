@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="151">
-<meta name="app-date" content="2026-12-10T19:32">
-<meta name="app-build" content="6d8c2d63d043">
+<meta name="app-version" content="152">
+<meta name="app-date" content="2026-12-10T20:54">
+<meta name="app-build" content="393a6ca7b235">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -4738,7 +4738,6 @@ function renderUser(){
   </div>` : `
     <div class="sechead"><div><div class="hi">${dayGreet()}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
-    ${monthPanel(items)}
     ${unavPanel()}
     ${phonePanel()}
     ${myStatsPanel()}
@@ -4746,7 +4745,6 @@ function renderUser(){
   </div>`}`;
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
   bindKits(new Set(upcoming.map(i=>i.id)), items);
-  bindMonth();
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
