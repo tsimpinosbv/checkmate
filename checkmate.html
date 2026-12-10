@@ -2,11 +2,11 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="149">
-<meta name="app-date" content="2026-12-10T16:13">
-<meta name="app-build" content="2586dad47cf7">
+<meta name="app-version" content="150">
+<meta name="app-date" content="2026-12-10T18:43">
+<meta name="app-build" content="3ef4d5ba15d4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -991,6 +991,10 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 header .cmlogo{width:clamp(180px,46vw,240px)}
 .splash .cmlogo{width:min(320px,74vw)}
 #minibar .cmlogo{width:112px}
+/* v150: quiet role switch — no splash when switching admin ↔ user; logo fades in only if loading takes a moment */
+html.quick .splash{display:none}
+@keyframes spfade{from{opacity:0}}
+.splash .cmlogo{animation:spfade .3s ease .35s both}
 </style>
 
 <div class="wrap" lang="el">
@@ -2291,7 +2295,7 @@ let filtOpen=false;   // phone: the filters under the search are folded until th
    exactly as the users see them; «↩ Διαχειριστής» switches back. */
 const AS_USER = "cm.asUser";
 function roleSwitch(asUser){
-  const go = v => { ls.set(AS_USER, v); location.reload(); };
+  const go = v => { ls.set(AS_USER, v); try{ sessionStorage.setItem("cm.quick","1"); }catch{} location.reload(); };
   if(asUser){
     const bar = document.createElement("div");
     bar.className = "banner asubar"; bar.setAttribute("role","status");
