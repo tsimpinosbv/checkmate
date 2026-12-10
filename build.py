@@ -22,7 +22,7 @@ out=f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}}catch(e){{}}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){{var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -148,7 +148,7 @@ diary=f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}}catch(e){{}}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){{var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -233,7 +233,12 @@ def ver_of(k):
         if e.get(k) == fp[k]: hit = e
         elif hit: break
     return hit or vers[0]
+PAL = """/* colour palettes (light theme only), chosen from the 🎨 button at the bottom of the page; A = default */
+:root[data-palette="b"][data-theme="light"]{--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
+:root[data-palette="c"][data-theme="light"]{--head:#1d3a8a;--ink:#14214a;--accent:#f5b400;--accent-ink:#1a1206;--blue:#2563eb;--blue-bg:#e3ebfd;--bg:#f3f6fc;--bgimg:linear-gradient(180deg,#e4ebfa 0,#eef2fb 420px,#f3f6fc 900px);--sq:#e4e9f5;--line:#d6deef;--muted:#55627f}
+:root[data-palette="d"][data-theme="light"]{--head:#24282f;--ink:#1f2329;--accent:#e4572e;--blue:#3a6ea5;--blue-bg:#e6eef7;--bg:#f6f6f4;--bgimg:none;--sq:#ebebe7;--line:#dddcd6;--muted:#5d6168}
+"""
 for k, name in (('cm', 'checkmate.html'), ('di', 'imerologio.html')):
     e = ver_of(k)
-    html = stamp(PAGES[k]).replace('<meta name="app-build"', f'<meta name="app-version" content="{e["n"]}">\n<meta name="app-date" content="{e["date"]}">\n<meta name="app-build"', 1)
+    html = stamp(PAGES[k].replace('<style>\n', '<style>\n' + PAL, 1)).replace('<meta name="app-build"', f'<meta name="app-version" content="{e["n"]}">\n<meta name="app-date" content="{e["date"]}">\n<meta name="app-build"', 1)
     open(name, 'w').write(html)
