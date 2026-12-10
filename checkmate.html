@@ -2,11 +2,11 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="143">
-<meta name="app-date" content="2026-12-09T14:34">
-<meta name="app-build" content="7ffc7761f201">
+<meta name="app-version" content="144">
+<meta name="app-date" content="2026-12-10T08:56">
+<meta name="app-build" content="dfadc46b9a4b">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
    (nothing touched yet, first 20 s), reload at once so the new version is used (at most twice a minute) */
 (function(){var used=false,sw=navigator.serviceWorker;if(!sw)return;
@@ -39,6 +39,10 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
 <style>
+/* colour palettes (light theme only), chosen from the 🎨 button at the bottom of the page; A = default */
+:root[data-palette="b"][data-theme="light"]{--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
+:root[data-palette="c"][data-theme="light"]{--head:#1d3a8a;--ink:#14214a;--accent:#f5b400;--accent-ink:#1a1206;--blue:#2563eb;--blue-bg:#e3ebfd;--bg:#f3f6fc;--bgimg:linear-gradient(180deg,#e4ebfa 0,#eef2fb 420px,#f3f6fc 900px);--sq:#e4e9f5;--line:#d6deef;--muted:#55627f}
+:root[data-palette="d"][data-theme="light"]{--head:#24282f;--ink:#1f2329;--accent:#e4572e;--blue:#3a6ea5;--blue-bg:#e6eef7;--bg:#f6f6f4;--bgimg:none;--sq:#ebebe7;--line:#dddcd6;--muted:#5d6168}
 /* mode bar (admin only) — the two modes bring their own styles inside their templates */
 #modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 16px;font:13px "Commissioner",system-ui,sans-serif;background:#14213a;color:#f3f5f9}
 #modebar[hidden]{display:none!important}
@@ -942,6 +946,27 @@ h2.sec{font-family:var(--f-body);font-weight:700;text-transform:none;letter-spac
 .wk{border:0;background:color-mix(in srgb,var(--sq) 55%,var(--surface));border-radius:12px}
 details.unav>summary .unav-sub{font-size:13px}
 .card .bottom .pay.up{display:none}   /* «Προσεχής» says nothing on a match not played yet */
+/* ---------- v145: hero card, gentle motion, sticky form buttons ---------- */
+.card>.hb{display:flex;flex-direction:column;gap:8px}
+.card.hero{padding:0;border:0;overflow:hidden;box-shadow:0 2px 4px rgba(20,33,58,.06),0 12px 30px rgba(20,33,58,.14)}
+.cards .card.hero{grid-column:1/-1}
+.card.hero>.hb{--ink:var(--head-ink);--bg:var(--head);--muted:color-mix(in srgb,var(--head-ink) 72%,transparent);color:var(--ink);padding:16px 18px 18px;
+  background:radial-gradient(120% 140% at 100% 0,color-mix(in srgb,var(--accent) 28%,transparent) 0,transparent 55%),linear-gradient(135deg,var(--head),color-mix(in srgb,var(--head) 78%,var(--blue)))}
+.card.hero>.hb .teams{font-size:26px}
+.card.hero>.hb .tlg.ph{background:color-mix(in srgb,var(--head-ink) 18%,transparent)}
+.card.hero>:not(.hb){margin-inline:18px}
+.card.hero>:last-child{margin-bottom:14px}
+.card.hero>.hb+*{margin-top:6px}
+@media (prefers-reduced-motion:no-preference){
+  .cm-first .cards>.card,.cm-first details.unav,.cm-first .board{animation:cardin .45s cubic-bezier(.2,.7,.2,1) both}
+  .cm-first .cards>.card:nth-child(2){animation-delay:.07s}.cm-first .cards>.card:nth-child(3){animation-delay:.14s}.cm-first .cards>.card:nth-child(n+4){animation-delay:.2s}
+  .cm-first details.unav{animation-delay:.2s}
+  @keyframes cardin{from{opacity:0;transform:translateY(10px)}}
+  .toast.ok::before{animation:tick .35s cubic-bezier(.3,1.6,.5,1) both}@keyframes tick{from{transform:scale(0)}}
+}
+.toast.ok{display:flex;align-items:center;gap:9px}
+.toast.ok::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font-weight:800;font-size:13px;flex:none}
+dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surface);margin:4px -20px -20px;padding:12px 20px 16px;box-shadow:0 -10px 14px -10px rgba(20,33,58,.18)}
 </style>
 
 <div class="wrap" lang="el">
@@ -1131,6 +1156,15 @@ details.unav>summary .unav-sub{font-size:13px}
   #cm-dock button{font:600 12px "Commissioner",system-ui,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid #d9dfea;background:#fff;color:#14213a;cursor:pointer;box-shadow:0 1px 4px rgba(20,33,58,.12)}
   #cm-dock button.install{background:#f0821e;color:#fff;border-color:#f0821e}
   #cm-dock button[hidden]{display:none}
+  #cm-dock #cm-pal{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+  #cm-palbox{position:fixed;bottom:calc(124px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(300px,calc(100vw - 32px));padding:10px;background:#fff;border:1px solid #d9dfea;border-radius:14px;box-shadow:0 8px 28px rgba(20,33,58,.18)}
+  #cm-palbox[hidden]{display:none}
+  #cm-dock #cm-palbox button{display:flex;align-items:center;gap:8px;justify-content:flex-start;box-shadow:none;border-radius:10px;padding:8px 10px;font-size:13px}
+  #cm-dock #cm-palbox button[aria-pressed="true"]{border-color:#2a7fd4;box-shadow:0 0 0 2px #2a7fd4 inset}
+  #cm-palbox i{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  #cm-palbox small{grid-column:1/-1;text-align:center;color:#5d6b84;font:12px system-ui,sans-serif}
+  :root[data-theme="dark"] #cm-palbox{background:#1f2633;border-color:#3d4658}
+  :root[data-theme="dark"] #cm-palbox small{color:#c4cbd7}
   #cm-ios{position:fixed;left:12px;right:12px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:51;max-width:420px;margin:0 auto;background:#14213a;color:#fff;border-radius:14px;padding:14px 16px;font:14px/1.5 "Commissioner",system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   #cm-ios[hidden]{display:none}
   #cm-ios b{color:#f0821e}
@@ -1211,7 +1245,7 @@ details.unav>summary .unav-sub{font-size:13px}
     let d = document.getElementById("cm-dock");
     if(!d){
       d = document.createElement("div"); d.id = "cm-dock";
-      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button>`;
+      d.innerHTML = `<button type="button" class="install" id="cm-install" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Εγκατάσταση</button><button type="button" id="cm-pal" title="Χρώματα εφαρμογής" aria-label="Χρώματα εφαρμογής" aria-expanded="false">🎨</button><button type="button" id="cm-signout" hidden>Αποσύνδεση</button><div id="cm-palbox" hidden role="dialog" aria-label="Χρώματα εφαρμογής"></div>`;
       document.body.appendChild(d);
       const tip = document.createElement("div"); tip.id = "cm-ios"; tip.hidden = true; tip.setAttribute("role","dialog");
       tip.innerHTML = `<button type="button" aria-label="Κλείσιμο" id="cm-ios-x">×</button><b>Εγκατάσταση στο iPhone</b><br>1. Πάτησε το κουμπί <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος ↑) στο Safari.<br>2. Επίλεξε <b>Προσθήκη στην οικία</b>.<br>3. Πάτησε <b>Προσθήκη</b>.`;
@@ -1221,6 +1255,18 @@ details.unav>summary .unav-sub{font-size:13px}
         if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch{} deferredPrompt = null; updateDock(); }
         else if(isIOS()) tip.hidden = !tip.hidden;
       };
+      /* colour palette (light theme): A navy + orange (default), B petrol + amber, C royal blue + yellow, D graphite + red-orange */
+      const PALS = [["a","Κλασικό","#14213a","#f0821e"],["b","Γήπεδο","#0f3d3e","#e8890c"],["c","Βόλεϊ","#1d3a8a","#f5b400"],["d","Γραφίτης","#24282f","#e4572e"]];
+      const pb = document.getElementById("cm-palbox"), pbtn = document.getElementById("cm-pal");
+      const palNow = () => document.documentElement.getAttribute("data-palette") || "a";
+      const palDraw = () => { pb.innerHTML = PALS.map(([k,l,c1,c2]) => `<button type="button" data-pal="${k}" aria-pressed="${palNow()===k}"><i style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></i>${l}</button>`).join("") + `<small>Ισχύει στο φωτεινό θέμα</small>`; };
+      pbtn.onclick = e => { e.stopPropagation(); pb.hidden = !pb.hidden; pbtn.setAttribute("aria-expanded", String(!pb.hidden)); if(!pb.hidden) palDraw(); };
+      pb.onclick = e => { const b = e.target.closest("[data-pal]"); if(!b) return; const k = b.dataset.pal;
+        if(k === "a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
+        try{ k === "a" ? localStorage.removeItem("cm-palette") : localStorage.setItem("cm-palette", k); }catch{}
+        palDraw(); };
+      document.addEventListener("click", e => { if(!pb.hidden && !e.target.closest("#cm-palbox,#cm-pal")){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); } });
+      document.addEventListener("keydown", e => { if(e.key === "Escape" && !pb.hidden){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); pbtn.focus(); } });
       document.getElementById("cm-signout").onclick = async () => { snapClear(); await auth.signOut(); location.reload(); };
     }
     return d;
@@ -1875,6 +1921,8 @@ const P = window.CMParse, norm = P.norm;
 const ROLE = {op:"Χειριστής", as:"Βοηθός", x:"Τρίτο άτομο"};
 /* the roles of an assignment: Χειριστής, Βοηθός and, when needed, a third person whose role the admin names */
 const RS = ["op","as","x"];
+/* cards ease in on the first render only (later live updates must not flicker) */
+document.documentElement.classList.add("cm-first"); setTimeout(()=>document.documentElement.classList.remove("cm-first"), 2500);
 const rl = (m, r) => r==="x" ? (String(m?.xr||"").trim() || ROLE.x) : ROLE[r];
 const MONTHS_FULL = ["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
 const DAYS = ["Κυρ","Δευ","Τρι","Τετ","Πεμ","Παρ","Σαβ"];
@@ -2166,7 +2214,7 @@ const niceDate = d => { if(!d) return ""; const t=new Date(d+"T12:00"); return `
 const whenMain = m => esc(m.dateText || niceDate(m.date));
 const whenSub = m => [m.time||m.timeText||"", m.dateTbc?"ημ. αγωνιστικής":""].filter(Boolean).map(esc).join(" · ");
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+function toast(msg){ const t=document.createElement("div"); t.className="toast"+(/^(Αποθηκ|Οι αμοιβές αποθ|Ενημερώθ|Σημειώθ|Στάλθ|Στάλ|Η λίστα)/.test(msg)?" ok":""); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
 /* «Αναίρεση» for a few seconds after deleting an assignment: puts it back exactly as it was and
    drops the cancellation emails it queued (they are held back until the time is up) */
 function undoToast(m, box){
@@ -4585,12 +4633,12 @@ function renderUser(){
   const dueList = past.filter(i=>!i.paid); if(!dueList.length) dueOnly=false;   // «Εκκρεμούν» tapped: only the played, unpaid matches
   const seen = ls.get("cm.seen", {});
   const isChg = i => i.changedAt && (seen[i.id]||0) < i.changedAt && i.date >= t;
-  const card=(i,first)=>`<article class="card ${i.role} ${i.date<t?"past "+(i.paid?"done":"due"):""} ${isChg(i)?"changed":""}">
+  const card=(i,first)=>`<article class="card ${i.role}${first?" hero":""} ${i.date<t?"past "+(i.paid?"done":"due"):""} ${isChg(i)?"changed":""}"><div class="hb">
     ${i.date<t?`<span class="stchip">${i.paid?"✓ Ολοκληρώθηκε · πληρώθηκε":"● Ολοκληρώθηκε · αναμένεται πληρωμή"}</span>`:""}
     <div class="top"><div class="when">${whenMain(i)}${(i.time||i.timeText)?` <span class="tpill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(i.time||i.timeText)}</span>`:""}${i.dateTbc?` <small>ημ. αγωνιστικής</small>`:""}</div>${dayTag(i.date) || (first?`<span class="next">Επόμενη</span>`:"")}</div>
     ${i.date>=t && arriveAt(i) ? `<div class="arrive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/></svg>Άφιξη στο γήπεδο έως <b>${arriveAt(i)}</b></div>` : ""}
     ${isChg(i)?`<button type="button" class="chg" data-seen="${esc(i.id)}" title="Πάτα για να το σημειώσεις ως ενημερωμένο">${cmIcon("warn")} Άλλαξε: ${esc((i.changed||[]).join(", ").toLowerCase()||"λεπτομέρειες")} <small>· ΟΚ</small></button>`:""}
-    <div class="teams">${teamsL(i,true)}</div>${(i.homeVar||i.awayVar)?`<div class="tfull"><span class="vtag">VAR</span> ${esc([i.homeVar||"—", i.away?(i.awayVar||"—"):""].filter(Boolean).join(" – "))}</div>`:""}
+    <div class="teams">${teamsL(i,true)}</div>${(i.homeVar||i.awayVar)?`<div class="tfull"><span class="vtag">VAR</span> ${esc([i.homeVar||"—", i.away?(i.awayVar||"—"):""].filter(Boolean).join(" – "))}</div>`:""}</div>
     ${venueCard(i)}
     <dl>${i.comp?`<dt>Διοργάνωση</dt><dd>${esc(i.comp)}</dd>`:""}<dt>Θέση</dt><dd><span class="role ${i.role}">${esc(i.roleName||ROLE[i.role])}</span></dd>
       ${(i.crew ? i.crew : (i.partner ? [{role:i.role==="op"?"Βοηθός":"Χειριστής", name:i.partner, phone:i.partnerPhone}] : [])).map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}${c.phone && i.date>=t?` <a class="tel" href="tel:${esc(c.phone.replace(/[^\d+]/g,""))}" aria-label="Κλήση ${esc(c.name)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(c.phone)}</a>`:""}</dd>`).join("")}${i.vc?`<dt>VAR</dt><dd>${esc(i.vc)}</dd>`:""}${i.tv?`<dt>Κάλυψη</dt><dd>${esc(i.tv)}</dd>`:""}${i.dateTbc?`<dt>Σημ.</dt><dd>Η ημέρα/ώρα θα επιβεβαιωθεί</dd>`:""}
