@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="146">
-<meta name="app-date" content="2026-12-10T09:31">
-<meta name="app-build" content="cdfff2edc89b">
+<meta name="app-version" content="147">
+<meta name="app-date" content="2026-12-10T09:51">
+<meta name="app-build" content="6563d1fd2954">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q)}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -953,6 +953,37 @@ details.unav>summary .unav-sub{font-size:13px}
 .toast.ok{display:flex;align-items:center;gap:9px}
 .toast.ok::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font-weight:800;font-size:13px;flex:none}
 dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surface);margin:4px -20px -20px;padding:12px 20px 16px;box-shadow:0 -10px 14px -10px rgba(20,33,58,.18)}
+/* ---------- v147: splash, slim top bar, day note, month calendar ---------- */
+.splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--head);color:var(--head-ink);transition:opacity .35s ease}
+.splash.gone{opacity:0;pointer-events:none}
+.splash .mark{width:88px;height:88px}.splash .mark .m-chk-o{stroke:var(--head)}
+.splash .sp-t{font-family:var(--f-display);font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.02em}.splash .sp-t span{color:var(--accent)}
+.splash .sp-s{font-size:13px;opacity:0;transition:opacity .4s;color:color-mix(in srgb,var(--head-ink) 75%,transparent)}.splash.slow .sp-s{opacity:1}
+@media (prefers-reduced-motion:no-preference){.splash .mark{animation:sppulse 1.4s ease-in-out infinite}@keyframes sppulse{50%{transform:scale(1.07)}}}
+#minibar{position:fixed;top:0;left:0;right:0;z-index:45;display:flex;align-items:center;gap:10px;height:46px;padding:0 max(16px,calc(50vw - 544px));padding-top:env(safe-area-inset-top,0px);
+  background:color-mix(in srgb,var(--head) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--head-ink);transform:translateY(-110%);transition:transform .25s ease;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.mb-on #minibar{transform:none}
+#minibar .mark{width:28px;height:28px}#minibar .mark .m-chk-o{stroke:var(--head)}
+#minibar b{font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em}#minibar b span{color:var(--accent)}
+#minibar button{margin-left:auto;border:0;background:color-mix(in srgb,var(--head-ink) 14%,transparent);color:var(--head-ink);width:32px;height:32px;border-radius:50%;cursor:pointer}
+.mb-on .day-head{top:46px}.mb-on .panel.sched .comp-head{top:84px}
+.daynote{display:flex;align-items:center;gap:8px;margin-top:-6px;padding:9px 14px;border-radius:12px;background:var(--blue-bg);color:var(--ink);font-size:14.5px}
+.daynote .ic{color:var(--blue);flex:none}.daynote b{font-weight:700}
+.daynote.now{background:color-mix(in srgb,var(--accent) 16%,var(--surface));}.daynote.now .ic{color:var(--accent)}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cal-nav b{font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dw{text-align:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-bottom:2px}
+.cal .cd{position:relative;aspect-ratio:1/1;max-height:52px;border:1px solid transparent;border-radius:10px;background:var(--sq);color:var(--ink);font:600 14px var(--f-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:default}
+.cal .cd.blank{background:none}
+.cal .cd.past{opacity:.55}
+.cal .cd.has{cursor:pointer;background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.cal .cd.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.cal .cd.unav{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--bad) 14%,transparent) 0 5px,transparent 5px 10px),var(--sq);color:var(--bad)}
+.cal .cd i{display:flex;gap:3px;height:6px}.cal .cd i b,.cal-lg b{width:6px;height:6px;border-radius:50%;display:inline-block}
+.r-op{background:var(--accent)}.r-as{background:var(--blue)}.r-x{background:var(--muted)}
+.cal-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}.cal-lg span{display:inline-flex;align-items:center;gap:6px}
+.cal-lg .lg-unav{width:12px;height:12px;border-radius:3px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--bad) 30%,transparent) 0 3px,transparent 3px 6px)}
+@media (prefers-reduced-motion:no-preference){.card.flash{animation:cflash 1.2s ease}@keyframes cflash{0%,40%{box-shadow:0 0 0 3px var(--accent)}}}
 </style>
 
 <div class="wrap" lang="el">
@@ -979,6 +1010,8 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
     </div>
   </header>
 
+  <div class="splash" id="splash" aria-hidden="true"><svg class="mark" viewBox="0 0 52 52"><circle class="m-bg" cx="24" cy="26" r="23"/><rect class="m-cam" x="9" y="18" width="22" height="16" rx="3"/><path class="m-cam" d="M31 23 L39 19 V33 L31 29 Z"/><circle class="m-lens" cx="20" cy="26" r="5"/><circle class="m-ring" cx="20" cy="26" r="2"/><path class="m-chk-o" d="M33 40 L39 46 L49 32"/><path class="m-chk" d="M33 40 L39 46 L49 32"/></svg><div class="sp-t">Check <span>Mate</span></div><div class="sp-s" id="splashSlow">Περιμένουμε τη σύνδεση…</div></div>
+  <div id="minibar" aria-hidden="true"><svg class="mark" viewBox="0 0 52 52"><circle class="m-bg" cx="24" cy="26" r="23"/><rect class="m-cam" x="9" y="18" width="22" height="16" rx="3"/><path class="m-cam" d="M31 23 L39 19 V33 L31 29 Z"/><circle class="m-lens" cx="20" cy="26" r="5"/><circle class="m-ring" cx="20" cy="26" r="2"/><path class="m-chk-o" d="M33 40 L39 46 L49 32"/><path class="m-chk" d="M33 40 L39 46 L49 32"/></svg><b>Check <span>Mate</span></b><button type="button" id="mbTop" tabindex="-1" aria-label="Στην αρχή">▲</button></div>
   <main id="app">
     <div class="skel" aria-busy="true"><span class="sr">Φόρτωση…</span><div class="sk sk-bar"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
   </main>
@@ -1906,6 +1939,21 @@ const $ = id => document.getElementById(id);
 const P = window.CMParse, norm = P.norm;
 const ROLE = {op:"Χειριστής", as:"Βοηθός", x:"Τρίτο άτομο"};
 /* the roles of an assignment: Χειριστής, Βοηθός and, when needed, a third person whose role the admin names */
+/* ---------- splash until the first real render; slim bar on top once the header scrolls away ---------- */
+(function(){
+  const sp = $("splash"), app = $("app");
+  if(sp && app){
+    const done = () => { if(!sp.isConnected || sp.classList.contains("gone")) return; sp.classList.add("gone"); setTimeout(()=>sp.remove(), 400); };
+    new MutationObserver((l, mo) => { if(!app.querySelector(".skel")){ mo.disconnect(); done(); } }).observe(app, {childList:true});
+    setTimeout(()=>sp.classList.add("slow"), 6000);
+    setTimeout(done, 15000);   // never block the page for long
+  }
+  const hd = document.querySelector(".wrap > header"), mb = $("minibar");
+  if(hd && mb && "IntersectionObserver" in window){
+    new IntersectionObserver(([e]) => document.documentElement.classList.toggle("mb-on", !e.isIntersecting), {threshold:0}).observe(hd);
+    $("mbTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
+  }
+})();
 const RS = ["op","as","x"];
 const rl = (m, r) => r==="x" ? (String(m?.xr||"").trim() || ROLE.x) : ROLE[r];
 const MONTHS_FULL = ["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
@@ -4583,6 +4631,46 @@ function vocative(n){
   }
   return n;
 }
+function dayGreet(){ const h=new Date().getHours(), n = me?.name ? ", "+esc(vocative(me.name.split(" ")[0])) : "";
+  return (h<5 ? "Καλησπέρα" : h<13 ? "Καλημέρα" : "Καλησπέρα") + n; }
+function dayNote(i){
+  if(!i) return "";
+  const t=today(), tm=addDays(t,1), at=i.time||i.timeText||"", arr=arriveAt(i);
+  const txt = i.date===t ? `Σήμερα έχεις αγώνα${at?" στις <b>"+esc(at)+"</b>":""}${arr?` · άφιξη έως <b>${arr}</b>`:""}`
+    : i.date===tm ? `Αύριο έχεις αγώνα${at?" στις <b>"+esc(at)+"</b>":""}`
+    : `Επόμενος αγώνας: <b>${whenMain(i)}${at?" · "+esc(at):""}</b>`;
+  return `<div class="daynote${i.date===t?" now":""}">${cmIcon("cal")}<span>${txt}</span></div>`;
+}
+/* «Ο μήνας μου»: a small month calendar with the matches (by role) and the days declared unavailable */
+let calMonth = null, calOpen = true;
+function monthPanel(items){
+  const t = today(); if(!calMonth) calMonth = t.slice(0,7);
+  const [y,m] = calMonth.split("-").map(Number), first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate();
+  const lead = (first.getDay()+6)%7, byDate = {};
+  items.forEach(i=>{ if(i.date && i.date.startsWith(calMonth)) (byDate[i.date]=byDate[i.date]||[]).push(i); });
+  const unav = new Set(); Object.values(myUnav||{}).forEach(e=>(e?.days||[]).forEach(d=>unav.add(d)));
+  const MN = ["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
+  let cells = ""; for(let k=0;k<lead;k++) cells += `<span class="cd blank"></span>`;
+  for(let d=1; d<=days; d++){
+    const ds = `${calMonth}-${String(d).padStart(2,"0")}`, it = byDate[ds]||[];
+    const cls = ["cd", ds===t?"today":"", ds<t?"past":"", it.length?"has":"", unav.has(ds)?"unav":""].filter(Boolean).join(" ");
+    const tip = it.map(i=>`${i.time||""} ${[i.home,i.away].filter(Boolean).join(" – ")} (${ROLE[i.role]||""})`).join("\n") || (unav.has(ds)?"Κώλυμα":"");
+    cells += `<button type="button" class="${cls}" ${it.length?`data-cal="${esc(it[0].id)}"`:"tabindex=\"-1\""} title="${esc(tip)}"><span>${d}</span><i>${it.map(i=>`<b class="r-${i.role}"></b>`).join("")}</i></button>`;
+  }
+  const n = Object.values(byDate).reduce((a,v)=>a+v.length,0);
+  return `<details class="panel unav calp" id="calDet"${calOpen?" open":""}><summary><span class="unav-t"><svg class="unav-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="var(--sq)"/><rect x="9" y="11" width="22" height="20" rx="3" fill="none" stroke="var(--blue)" stroke-width="2.6"/><path d="M9 17h22" stroke="var(--blue)" stroke-width="2.6"/><circle cx="16" cy="24" r="2.2" fill="var(--accent)"/><circle cx="24" cy="24" r="2.2" fill="var(--blue)"/></svg>
+    <span><h2 class="sec">Ο μήνας μου</h2><span class="unav-sub">${MN[m-1]} ${y} · ${n===1?"1 αγώνας":n+" αγώνες"}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
+    <div class="pbody"><div class="cal-nav"><button type="button" class="btn small" data-calm="-1" aria-label="Προηγούμενος μήνας">◀</button><b>${MN[m-1]} ${y}</b><button type="button" class="btn small" data-calm="1" aria-label="Επόμενος μήνας">▶</button></div>
+    <div class="cal"><span class="dw">Δε</span><span class="dw">Τρ</span><span class="dw">Τε</span><span class="dw">Πε</span><span class="dw">Πα</span><span class="dw">Σα</span><span class="dw">Κυ</span>${cells}</div>
+    <div class="cal-lg"><span><b class="r-op"></b>Χειριστής</span><span><b class="r-as"></b>Βοηθός</span><span><i class="lg-unav"></i>Κώλυμα</span></div></div></details>`;
+}
+function bindMonth(){
+  const d=$("calDet"); if(!d) return;
+  d.addEventListener("toggle",()=>{ calOpen=d.open; });
+  d.querySelectorAll("[data-calm]").forEach(b=>b.onclick=()=>{ const [y,m]=calMonth.split("-").map(Number), x=new Date(y, m-1+(+b.dataset.calm), 1); calMonth=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}`; renderUser(); });
+  d.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const c=document.querySelector(`[data-cid="${CSS.escape(b.dataset.cal)}"]`);
+    if(c){ for(let p=c.closest("details"); p; p=p.parentElement?.closest("details")) p.open=true; c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } else toast(b.title||""); });
+}
 function renderUser(){
   if(myClaim===undefined) return;
   const greet = me?.name ? `Γεια σου, ${esc(vocative(me.name.split(" ")[0]))}` : "Καλώς ήρθες";
@@ -4617,7 +4705,7 @@ function renderUser(){
   const dueList = past.filter(i=>!i.paid); if(!dueList.length) dueOnly=false;   // «Εκκρεμούν» tapped: only the played, unpaid matches
   const seen = ls.get("cm.seen", {});
   const isChg = i => i.changedAt && (seen[i.id]||0) < i.changedAt && i.date >= t;
-  const card=(i,first)=>`<article class="card ${i.role} ${i.date<t?"past "+(i.paid?"done":"due"):""} ${isChg(i)?"changed":""}">
+  const card=(i,first)=>`<article data-cid="${esc(i.id)}" class="card ${i.role} ${i.date<t?"past "+(i.paid?"done":"due"):""} ${isChg(i)?"changed":""}">
     ${i.date<t?`<span class="stchip">${i.paid?"✓ Ολοκληρώθηκε · πληρώθηκε":"● Ολοκληρώθηκε · αναμένεται πληρωμή"}</span>`:""}
     <div class="top"><div class="when">${whenMain(i)}${(i.time||i.timeText)?` <span class="tpill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(i.time||i.timeText)}</span>`:""}${i.dateTbc?` <small>ημ. αγωνιστικής</small>`:""}</div>${dayTag(i.date) || (first?`<span class="next">Επόμενη</span>`:"")}</div>
     ${i.date>=t && arriveAt(i) ? `<div class="arrive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/></svg>Άφιξη στο γήπεδο έως <b>${arriveAt(i)}</b></div>` : ""}
@@ -4653,8 +4741,10 @@ function renderUser(){
     ${dueOnly ? `<div class="sechead"><div><div class="hi">${dueList.length===1?"1 αγώνας":`${dueList.length} αγώνες`} · ${eur(due)}</div><h2 class="sec">Εκκρεμεί πληρωμή</h2></div><button type="button" class="btn small" data-due="1">✕ Κλείσιμο</button></div>
     <div class="cards">${dueList.map(i=>card(i,false)).join("")}</div>
   </div>` : `
-    <div class="sechead"><div><div class="hi">${greet}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
+    <div class="sechead"><div><div class="hi">${dayGreet()}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
+    ${dayNote(upcoming[0])}
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
+    ${monthPanel(items)}
     ${unavPanel()}
     ${phonePanel()}
     ${myStatsPanel()}
@@ -4662,6 +4752,7 @@ function renderUser(){
   </div>`}`;
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
   bindKits(new Set(upcoming.map(i=>i.id)), items);
+  bindMonth();
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
