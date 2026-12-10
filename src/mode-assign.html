@@ -3624,7 +3624,6 @@ function renderUser(){
   </div>` : `
     <div class="sechead"><div><div class="hi">${dayGreet()}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
-    ${monthPanel(items)}
     ${unavPanel()}
     ${phonePanel()}
     ${myStatsPanel()}
@@ -3632,7 +3631,6 @@ function renderUser(){
   </div>`}`;
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
   bindKits(new Set(upcoming.map(i=>i.id)), items);
-  bindMonth();
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
