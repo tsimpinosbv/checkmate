@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="153">
-<meta name="app-date" content="2026-12-13T13:19">
-<meta name="app-build" content="61f7ea130ac3">
+<meta name="app-version" content="154">
+<meta name="app-date" content="2026-12-13T14:20">
+<meta name="app-build" content="87422cc68c31">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -1001,6 +1001,8 @@ header .cmlogo{width:clamp(180px,46vw,240px)}
 .pg-t{font-weight:700;min-width:44px;font-variant-numeric:tabular-nums}
 .pg-m{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.pg-m b{font-weight:600}.pg-m span{font-size:12px;color:var(--muted)}
 .pg-me{font-size:11px;font-weight:700;color:var(--accent);align-self:center}
+/* v154: a system's own fields inside their group */
+.kxin{background:color-mix(in srgb,var(--blue) 9%,transparent);box-shadow:inset 3px 0 0 var(--blue)}
 /* v150: quiet role switch — no splash when switching admin ↔ user; logo fades in only if loading takes a moment */
 html.quick .splash{display:none}
 @keyframes spfade{from{opacity:0}}
@@ -2162,11 +2164,30 @@ const kitWOpts = w => KIT_W.map(([v,l])=>`<option value="${v}"${(w||"all")===v?"
 const kitShow = (w, box, atHome) => !w || w==="all" || (w==="box" ? box : w==="nobox" ? !box : w==="home" ? atHome : w==="away" ? !atHome : true);
 const kitAtHome = (code, venue) => !!venue && kitSys(code).homes.some(h=>norm(h)===norm(venue));
 /* a system = the basic list with small changes: fields it does not have (off) and fields only it has (extra, each in a group) */
+/* v154: a system's own field sits inside its group, right after the basic field «a» ("^" = top of the group; none = end).
+   kitSeq → [{name, base, rows:[{base:item} | {x:extra, xi}]}] in the order the user sees them */
+function kitSeq(groups, S){
+  const ex=(S?.extra||[]).map((x,xi)=>({x, xi})), gn=x=>x.g||"Επιπλέον";
+  const out=(groups||[]).map(g=>({name:g.name, base:(g.items||[]).filter(it=>it.t), rows:[]}));
+  ex.forEach(e=>{ if(!out.some(g=>g.name===gn(e.x))) out.push({name:gn(e.x), base:[], rows:[]}); });
+  out.forEach(g=>{ const mine=ex.filter(e=>gn(e.x)===g.name), used=new Set();
+    const take=a=>mine.forEach(e=>{ if(!used.has(e.xi) && e.x.a===a){ used.add(e.xi); g.rows.push(e); } });
+    take("^"); g.base.forEach(b=>{ g.rows.push({base:b}); take(b.t); });
+    mine.forEach(e=>{ if(!used.has(e.xi)) g.rows.push(e); }); });
+  return out;
+}
 function kitGroupsOf(code){
   const S=kitOwn(code), off=new Set(kitMigOff(S.off));
-  const groups=kitGroups().map(g=>({name:g.name, items:(g.items||[]).filter(it=>!off.has(it.t))}));
-  (S.extra||[]).forEach(x=>{ if(!x?.t) return; let g=groups.find(y=>y.name===x.g); if(!g){ g={name:x.g||"Επιπλέον", items:[]}; groups.push(g); } g.items.push({t:x.t, w:x.w||"all"}); });
-  return groups;
+  return kitSeq(kitGroups(), {extra:(S.extra||[]).filter(x=>x?.t)}).map(g=>({name:g.name,
+    items:g.rows.map(r=>r.base ? (off.has(r.base.t) ? null : r.base) : {t:r.x.t, w:r.x.w||"all"}).filter(Boolean)}));
+}
+/* ↑ ↓ on a system's own field: swap with the row above/below (a basic field or another own field) and re-anchor */
+function kitMoveX(S, xi, d){
+  const g=kitSeq(kitWork.groups, S).find(g=>g.rows.some(r=>r.x && r.xi===xi)); if(!g) return;
+  const rows=g.rows, p=rows.findIndex(r=>r.x && r.xi===xi), q=p+d; if(q<0 || q>=rows.length) return;
+  [rows[p], rows[q]]=[rows[q], rows[p]];
+  let last="^"; const order=[]; rows.forEach(r=>{ if(r.base) last=r.base.t; else { r.x.a=last; order.push(r.xi); } });
+  const xs=S.extra, mine=order.map(i=>xs[i]), slots=[...order].sort((a,b)=>a-b); slots.forEach((sl,k)=>{ xs[sl]=mine[k]; });
 }
 function kitList(code, venue){
   const {cams,box,metal,plexi,gamma}=kitSys(code), atHome=kitAtHome(code, venue);
@@ -3089,7 +3110,7 @@ function kitCollect(){
   P.querySelectorAll("[data-kitbox]").forEach(x=>{ const c=x.dataset.kitbox; kitWork.systems[c]=kitWork.systems[c]||{}; kitWork.systems[c].box=x.checked; });
   if(kitSel){ const S=kitWork.systems[kitSel]; if(!S) return;
     if(P.querySelector("[data-kiton]")) S.off=[...P.querySelectorAll("[data-kiton]")].filter(x=>!x.checked).map(x=>x.dataset.kiton);
-    S.extra=[...P.querySelectorAll(".kxrow")].map(r=>({t:r.querySelector(".kx-t").value, g:r.querySelector(".kx-g").value, w:r.querySelector(".kx-w").value})); return; }
+    S.extra=[...P.querySelectorAll(".kxrow")].map(r=>({t:r.querySelector(".kx-t").value, g:r.querySelector(".kx-g").value, w:r.querySelector(".kx-w").value, ...(r.dataset.a?{a:r.dataset.a}:{})})); return; }
   const ed=P.querySelector(".kited"); if(!ed) return;
   const groups=[...ed.querySelectorAll(".kitgrp")].map(g=>({name:g.querySelector(".kgname").value, items:[...g.querySelectorAll(".kitit")].filter(r=>r.querySelector(".kit-t")).map(r=>({t:r.querySelector(".kit-t").value, w:r.querySelector(".kit-w").value}))}));
   kitWork.groups=groups;
@@ -3126,11 +3147,9 @@ function kitPanelHtml(){
         <div class="kitrow"><b class="kgn">Έδρες (σταθερή καλωδίωση)</b>${(S.homes||[]).map((h,hi)=>`<span class="kitchip on">${esc(h)} <button type="button" class="kd-hx" data-act="kitdelh" data-i="${hi}" title="Αφαίρεση έδρας" aria-label="Αφαίρεση έδρας ${esc(h)}">✕</button></span>`).join("")||`<span class="note">καμία</span>`}
           <select id="kitHomeAdd" aria-label="Προσθήκη έδρας"><option value="">Γήπεδο…</option>${venues.map(v=>v.name).filter(v=>v && !(S.homes||[]).some(h=>norm(h)===norm(v))).sort((a,b)=>a.localeCompare(b,"el")).map(v=>`<option>${esc(v)}</option>`).join("")}</select><button type="button" class="btn small" data-act="kitaddh">+ Έδρα</button>
           <span class="note" style="flex-basis:100%">Τα πεδία «Στην έδρα» φαίνονται μόνο σε αγώνες σε αυτά τα γήπεδα, τα «Εκτός έδρας» σε όλα τα άλλα.</span></div>
-        <div class="kh" style="padding:8px 16px 0">Από τη βασική λίστα · ξετσέκαρε ό,τι δεν έχει το ${kitSel}</div>
-        ${W.groups.map(g=>`<div class="kitrow kgh"><b class="kgn">${esc(g.name||"—")}</b></div>${(g.items||[]).filter(it=>it.t).map(it=>{ const na = (it.w==="box" || it.w==="nobox") && (it.w==="box")!==!!S.box; return `<label class="kitrow kitit kitopt${na?" na":""}"><input type="checkbox" data-kiton="${esc(it.t)}"${off.has(it.t)?"":" checked"}><span>${esc(fill(it.t))}${na?` <small>(δεν φαίνεται: μόνο ${it.w==="box"?"με":"χωρίς"} Box)</small>`:it.w==="home"||it.w==="away"?` <small>(${it.w==="home"?"μόνο στην έδρα":"μόνο εκτός έδρας"})</small>`:""}</span></label>`; }).join("")}`).join("")}
-        <div class="kh" style="padding:12px 16px 0">Επιπλέον πεδία μόνο για το ${kitSel}</div>
-        ${(S.extra||[]).map((x,xi)=>`<div class="kitrow kitit kxrow"><input class="kx-t" value="${esc(x.t||"")}" placeholder="Πεδίο" aria-label="Επιπλέον πεδίο"><select class="kx-g" aria-label="Ομάδα">${[...new Set([...gnames, x.g||"Επιπλέον"])].map(nm=>`<option${nm===(x.g||"Επιπλέον")?" selected":""}>${esc(nm)}</option>`).join("")}</select><select class="kx-w" aria-label="Πότε φαίνεται">${kitWOpts(x.w)}</select>${kitMv("kitmvx", S.extra.length, xi)}<button type="button" class="btn small danger" data-act="kitdelx" data-i="${xi}" aria-label="Διαγραφή πεδίου">✕</button></div>`).join("")}
-        <div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddx">+ Πεδίο</button></div>`; })()
+        <div class="kh" style="padding:8px 16px 0">Πεδία του ${kitSel} · ξετσέκαρε ό,τι από τη βασική λίστα δεν έχει. Τα δικά του πεδία (με μπλε) μπαίνουν στη θέση που θέλεις με τα ↑ ↓</div>
+        ${kitSeq(W.groups, S).map(g=>`<div class="kitrow kgh"><b class="kgn">${esc(g.name||"—")}</b></div>${g.rows.map((r,ri)=>{ if(r.base){ const it=r.base; const na = (it.w==="box" || it.w==="nobox") && (it.w==="box")!==!!S.box; return `<label class="kitrow kitit kitopt${na?" na":""}"><input type="checkbox" data-kiton="${esc(it.t)}"${off.has(it.t)?"":" checked"}><span>${esc(fill(it.t))}${na?` <small>(δεν φαίνεται: μόνο ${it.w==="box"?"με":"χωρίς"} Box)</small>`:it.w==="home"||it.w==="away"?` <small>(${it.w==="home"?"μόνο στην έδρα":"μόνο εκτός έδρας"})</small>`:""}</span></label>`;  }
+          const x=r.x, xi=r.xi; return `<div class="kitrow kitit kxrow kxin" data-a="${esc(x.a||"")}"><input class="kx-t" value="${esc(x.t||"")}" placeholder="Πεδίο μόνο για το ${kitSel}" aria-label="Πεδίο μόνο για το ${kitSel}"><select class="kx-g" aria-label="Ομάδα">${[...new Set([...gnames, x.g||"Επιπλέον"])].map(nm=>`<option${nm===(x.g||"Επιπλέον")?" selected":""}>${esc(nm)}</option>`).join("")}</select><select class="kx-w" aria-label="Πότε φαίνεται">${kitWOpts(x.w)}</select><span class="kmv"><button type="button" class="btn small" data-act="kitmvx" data-d="-1" data-i="${xi}" ${ri===0?"disabled":""} title="Πάνω" aria-label="Μετακίνηση πάνω">↑</button><button type="button" class="btn small" data-act="kitmvx" data-d="1" data-i="${xi}" ${ri===g.rows.length-1?"disabled":""} title="Κάτω" aria-label="Μετακίνηση κάτω">↓</button></span><button type="button" class="btn small danger" data-act="kitdelx" data-i="${xi}" aria-label="Διαγραφή πεδίου">✕</button></div>`; }).join("")}<div class="kitrow kitit"><button type="button" class="btn small" data-act="kitaddx" data-gn="${esc(g.name||"")}">+ Πεδίο μόνο για το ${kitSel}</button></div>`).join("")}`; })()
       : `<div class="kh" style="padding:4px 16px 0">Συστήματα · πάτα ένα για κάμερες, βάσεις, Box, έδρα, σημειώσεις και μικροαλλαγές</div>
         ${(()=>{ const used=kitInSched(); return sys.map(c=>{ const k=W.systems[c]; return `<div class="kitrow"><button type="button" class="kitsys" data-act="kitsel" data-sel="${c}" title="Άνοιγμα του ${c}"><b>${c}</b><span class="note">${k.cams} κάμ. · Γ ${k.gamma??3} · ${k.box?"με Box":"χωρίς Box"}</span>${!c.includes(" ") && sys.some(x=>x!==c && kitBase(x)===c)?`<span class="note">κοινό για όλα τα ${c}</span>`:""}${(k.off?.length||k.extra?.length)?`<span class="note">● αλλαγές</span>`:""}${k.homes?.length?`<span class="note">έδρα: ${esc(k.homes.join(", "))}</span>`:""}${String(k.note||"").trim()?`<span class="note">📝</span>`:""}${used.has(c)?`<span class="note">· στο πρόγραμμα</span>`:""}</button><button type="button" class="btn small danger" data-act="kitdelsys" data-sys="${c}" title="Αφαίρεση ${c}" aria-label="Αφαίρεση ${c}">✕</button></div>`; }).join(""); })()}
         <div class="kitrow"><input id="kitNewSys" placeholder="Νέο σύστημα, π.χ. VC5" style="width:190px" aria-label="Κωδικός νέου συστήματος"><button type="button" class="btn small" data-act="kitaddsys">+ Σύστημα</button></div>
@@ -3139,6 +3158,8 @@ function kitPanelHtml(){
       <div class="pbody" style="border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;gap:8px">${kitSel?"":`<button class="btn small" type="button" data-act="kitreset">Προεπιλογές</button>`}<button class="btn small" type="button" data-act="kitcancel">Ακύρωση αλλαγών</button><span style="flex:1"></span><button class="btn small primary" type="button" data-act="kitsave">Αποθήκευση λίστας</button></div>
     </section>`;
 }
+/* a system's own field moved to another group: it goes to the end of that group */
+document.addEventListener("change", e=>{ const sel=e.target.closest?.(".kx-g"); if(!sel || !kitWork || !kitSel) return; sel.closest(".kxrow").dataset.a=""; kitCollect(); renderLists(); });
 function renderLists(){
   const cTeam={}, cVen={};
   sched.forEach(m=>{ [m.home,m.away].forEach(x=>{ const k=norm(x); if(k) cTeam[k]=(cTeam[k]||0)+1; }); const v=norm(m.venue); if(v) cVen[v]=(cVen[v]||0)+1; });
@@ -3805,18 +3826,18 @@ document.addEventListener("click", async e => {
     if(act==="kitdelh"){ const S=kitWork.systems[kitSel]; S?.homes?.splice(+b.dataset.i,1); }
     if(act==="kitmvg"){ kitSwap(kitWork.groups, +b.dataset.i, +b.dataset.d); }
     if(act==="kitmvi"){ kitSwap(kitWork.groups[+b.dataset.g]?.items, +b.dataset.i, +b.dataset.d); }
-    if(act==="kitmvx"){ kitSwap(kitWork.systems[kitSel]?.extra, +b.dataset.i, +b.dataset.d); }
+    if(act==="kitmvx"){ const S=kitWork.systems[kitSel]; if(S) kitMoveX(S, +b.dataset.i, +b.dataset.d); }
     if(act==="kitaddi" && cur) cur[gi].items.push({t:"", w:"all"});
     if(act==="kitdeli" && cur) cur[gi].items.splice(+b.dataset.i,1);
     if(act==="kitaddg" && cur) cur.push({name:"", items:[{t:"", w:"all"}]});
     if(act==="kitdelg" && cur){ if(!confirm(`Διαγραφή της ομάδας «${cur[gi].name||"χωρίς όνομα"}» με όλα τα πεδία της;`)) return; cur.splice(gi,1); }
-    if(act==="kitaddx"){ const S=kitWork.systems[kitSel]; (S.extra=S.extra||[]).push({t:"", g:"Επιπλέον", w:"all"}); }
+    if(act==="kitaddx"){ const S=kitWork.systems[kitSel]; (S.extra=S.extra||[]).push({t:"", g:b.dataset.gn||"Επιπλέον", w:"all"}); }
     if(act==="kitdelx"){ kitWork.systems[kitSel].extra.splice(+b.dataset.i,1); }
     if(act==="kitreset"){ if(!confirm("Επαναφορά της βασικής λίστας στις προεπιλογές; (ισχύει μόλις πατήσεις Αποθήκευση)")) return; kitWork.groups = kitClone(KIT_DEFAULT); }
     if(act==="kitcancel"){ kitWork=null; kitSel=""; renderLists(); toast("Οι αλλαγές ακυρώθηκαν"); return; }
     if(act==="kitsave"){
       const clean = l => l.map(g=>({name:(g.name||"").trim(), items:(g.items||[]).map(it=>({t:(it.t||"").trim(), w:it.w||"all"})).filter(it=>it.t)})).filter(g=>g.name || g.items.length);
-      const systems={}; Object.entries(kitWork.systems).forEach(([c,v])=>{ const extra=(v.extra||[]).map(x=>({t:(x.t||"").trim(), g:x.g||"Επιπλέον", w:x.w||"all"})).filter(x=>x.t);
+      const systems={}; Object.entries(kitWork.systems).forEach(([c,v])=>{ const extra=(v.extra||[]).map(x=>({t:(x.t||"").trim(), g:x.g||"Επιπλέον", w:x.w||"all", ...(x.a?{a:x.a}:{})})).filter(x=>x.t);
         systems[c]={cams:+v.cams||0, box:!!v.box, ...(+v.metal>0?{metal:+v.metal}:{}), ...(v.gamma!=null?{gamma:Math.max(+v.gamma||0,0)}:{}), ...(kitNum0(v.plexi)!=null?{plexi:kitNum0(v.plexi)}:{}), ...(String(v.note||"").trim()?{note:String(v.note).trim().slice(0,1500)}:{}), ...(v.homes?.length?{homes:v.homes}:{}), ...(v.off?.length?{off:v.off}:{}), ...(extra.length?{extra}:{})}; });
       const doc={systems, groups:clean(kitWork.groups), ...(kitWork.gone.length?{gone:kitWork.gone}:{}), caps:1, cables:1, at:Date.now()};
       try{ await db.doc("vct_tips/_kit").set(doc); kitCfg=doc; kitKeep(doc); kitWork=null; renderLists(); toast("Η λίστα ελέγχου αποθηκεύτηκε"); }catch{ toast("Η αποθήκευση απέτυχε"); }
