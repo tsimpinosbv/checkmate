@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="152">
-<meta name="app-date" content="2026-12-10T20:54">
-<meta name="app-build" content="393a6ca7b235">
+<meta name="app-version" content="153">
+<meta name="app-date" content="2026-12-13T13:19">
+<meta name="app-build" content="61f7ea130ac3">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -991,6 +991,16 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 header .cmlogo{width:clamp(180px,46vw,240px)}
 .splash .cmlogo{width:min(320px,74vw)}
 #minibar .cmlogo{width:112px}
+/* v153: read-only checklist note; users' programme list */
+.kd-ro{margin-top:4px;font-size:12px;font-weight:600;color:var(--blue)}
+.kitdlg input[data-kitk]:disabled{opacity:1}
+.pg{display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.pg-d{margin:10px 0 4px;font-weight:700;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}.pg-d:first-child{margin-top:0}
+.pg-r{display:flex;align-items:flex-start;gap:12px;padding:8px 10px;border-radius:10px;background:var(--sq)}
+.pg-r.mine{background:color-mix(in srgb,var(--accent) 12%,var(--sq));box-shadow:inset 3px 0 0 var(--accent)}
+.pg-t{font-weight:700;min-width:44px;font-variant-numeric:tabular-nums}
+.pg-m{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.pg-m b{font-weight:600}.pg-m span{font-size:12px;color:var(--muted)}
+.pg-me{font-size:11px;font-weight:700;color:var(--accent);align-self:center}
 /* v150: quiet role switch — no splash when switching admin ↔ user; logo fades in only if loading takes a moment */
 html.quick .splash{display:none}
 @keyframes spfade{from{opacity:0}}
@@ -2168,25 +2178,33 @@ const kitDone = id => new Set((ls.get("cm.kit",{})[id])||[]);
 /* on the card: a small button with the count; the list itself opens in a pop-up */
 /* the checklist is filled by the operator only (there is always one), so the admin sees one list per match */
 const kitMine = i => i?.role === "op";
+/* v153: the Βοηθός (and the third person) see the operator's list live, read-only: kitx/<matchId> = {on:[ticked], n, of} */
+const kitRO = i => !!i?.role && i.role !== "op";
+let kitRemote = {}, kitSubs = {}, kitPushed = {}, kitPushT = {};
+const kitDoneOf = i => kitMine(i) ? kitDone(i.id) : new Set(kitRemote[i.match]?.on||[]);
+function kitPush(i, on, of){
+  if(!i?.match || !me) return; const key=JSON.stringify(on); if(kitPushed[i.match]===key) return;
+  clearTimeout(kitPushT[i.match]); kitPushT[i.match]=setTimeout(()=>{ kitPushed[i.match]=key; db.doc(`kitx/${i.match}`).set({on, n:on.length, of, at:Date.now()}).catch(()=>{ delete kitPushed[i.match]; }); }, 600);
+}
 function kitBtn(i){
-  const code=kitCode(i.vc); if(!code || !kitMine(i)) return "";
-  const all=kitList(code, i.venue).flatMap(x=>x[1]), done=kitDone(i.id), n=all.filter(k=>done.has(k)).length;
-  return `<button type="button" class="kitbtn${n===all.length?" ok":""}" data-kitopen="${esc(i.id)}" title="Λίστα ελέγχου συστήματος ${code}" aria-label="Λίστα ελέγχου συστήματος ${code}, ${n} από ${all.length}">${KIT_IC}<span>Λίστα</span><span class="kn">${n}/${all.length}</span></button>`;
+  const code=kitCode(i.vc); if(!code || !(kitMine(i) || kitRO(i))) return "";
+  const all=kitList(code, i.venue).flatMap(x=>x[1]), done=kitDoneOf(i), n=all.filter(k=>done.has(k)).length;
+  return `<button type="button" class="kitbtn${n===all.length?" ok":""}" data-kitopen="${esc(i.id)}" title="${kitRO(i)?"Η λίστα ελέγχου του Χειριστή (μόνο προβολή) · ":"Λίστα ελέγχου συστήματος "}${code}" aria-label="Λίστα ελέγχου συστήματος ${code}, ${n} από ${all.length}">${KIT_IC}<span>Λίστα</span><span class="kn">${n}/${all.length}</span></button>`;
 }
 function openKit(i){
   const code=kitCode(i.vc); if(!code) return;
-  const g=kitList(code, i.venue), done=kitDone(i.id), home=kitAtHome(code, i.venue);
+  const g=kitList(code, i.venue), done=kitDoneOf(i), ro=kitRO(i), home=kitAtHome(code, i.venue);
   let d=$("kitDlg"); if(!d){ d=document.createElement("dialog"); d.id="kitDlg"; document.body.appendChild(d); d.addEventListener("click",e=>{ if(e.target===d) d.close(); }); }
-  d.innerHTML=`<div class="kitdlg"><div class="kd-head"><div><div class="kd-t">${KIT_IC}Λίστα ελέγχου συστήματος · ${code}${home?" · στην έδρα":""}</div><div class="kd-s">${esc(i.dateText||niceDate(i.date))}${i.time?" · "+esc(i.time):""} · ${esc([i.home,i.away].filter(Boolean).join(" – "))}</div></div><button type="button" class="kd-x" aria-label="Κλείσιμο">✕</button></div>
-    <div class="kd-body">${(()=>{ const nt=kitSys(code).note; return nt ? `<div class="kd-sysnote"><b>Σημειώσεις για το ${esc(code)}</b><div>${esc(nt)}</div></div>` : ""; })()}${g.map(([h,items])=>`<div class="kg"><div class="kgh2"><span>${esc(h)}</span><span class="kgc"></span></div>${items.map(k=>`<label class="ki"><input type="checkbox" data-kitk="${esc(k)}"${done.has(k)?" checked":""}><span>${(()=>{ const x=/^(\d+)\s+(.*)$/.exec(k); return x ? `<b class="kn">${x[1]}</b> ${esc(x[2])}` : esc(k); })()}</span></label>`).join("")}</div>`).join("")}
-      <div class="kd-note"><div class="kh"><label for="kitNote">Παρατηρήσεις</label></div><textarea id="kitNote" maxlength="1500" placeholder="π.χ. λείπει ένα καλώδιο, χαλασμένο τρίποδο…">${esc((ls.get("cm.kitDraft",{})[i.id])||"")}</textarea>
+  d.innerHTML=`<div class="kitdlg"><div class="kd-head"><div><div class="kd-t">${KIT_IC}Λίστα ελέγχου συστήματος · ${code}${home?" · στην έδρα":""}</div>${ro?`<div class="kd-ro">Η λίστα του Χειριστή · μόνο προβολή, ενημερώνεται ζωντανά</div>`:""}<div class="kd-s">${esc(i.dateText||niceDate(i.date))}${i.time?" · "+esc(i.time):""} · ${esc([i.home,i.away].filter(Boolean).join(" – "))}</div></div><button type="button" class="kd-x" aria-label="Κλείσιμο">✕</button></div>
+    <div class="kd-body">${(()=>{ const nt=kitSys(code).note; return nt ? `<div class="kd-sysnote"><b>Σημειώσεις για το ${esc(code)}</b><div>${esc(nt)}</div></div>` : ""; })()}${g.map(([h,items])=>`<div class="kg"><div class="kgh2"><span>${esc(h)}</span><span class="kgc"></span></div>${items.map(k=>`<label class="ki"><input type="checkbox" data-kitk="${esc(k)}"${done.has(k)?" checked":""}${ro?" disabled":""}><span>${(()=>{ const x=/^(\d+)\s+(.*)$/.exec(k); return x ? `<b class="kn">${x[1]}</b> ${esc(x[2])}` : esc(k); })()}</span></label>`).join("")}</div>`).join("")}
+      <div class="kd-note"${ro?' style="display:none"':""}><div class="kh"><label for="kitNote">Παρατηρήσεις</label></div><textarea id="kitNote" maxlength="1500" placeholder="π.χ. λείπει ένα καλώδιο, χαλασμένο τρίποδο…">${esc((ls.get("cm.kitDraft",{})[i.id])||"")}</textarea>
         <div class="kd-nrow"><span class="kd-nq"></span><button type="button" class="btn small kd-send">Αποστολή στους διαχειριστές</button></div></div></div>
     <div class="kd-foot"><span class="kitn"></span><button type="button" class="btn small primary kd-ok">Κλείσιμο</button></div></div>`;
   const upd=()=>{ const boxes=[...d.querySelectorAll("input[data-kitk]")], on=boxes.filter(b=>b.checked).map(b=>b.dataset.kitk), k=ls.get("cm.kit",{});
-    k[i.id]=on; ls.set("cm.kit",k); const n=d.querySelector(".kitn"); n.textContent=on.length===boxes.length?`✓ Όλα έτοιμα (${on.length}/${boxes.length})`:`${on.length}/${boxes.length} έτοιμα`; n.classList.toggle("ok", on.length===boxes.length);
+    if(!ro){ k[i.id]=on; ls.set("cm.kit",k); kitPush(i, on, boxes.length); } const n=d.querySelector(".kitn"); n.textContent=on.length===boxes.length?`✓ Όλα έτοιμα (${on.length}/${boxes.length})`:`${on.length}/${boxes.length} έτοιμα`; n.classList.toggle("ok", on.length===boxes.length);
     d.querySelectorAll(".kg").forEach(gr=>{ const bx=[...gr.querySelectorAll("input[data-kitk]")], c=bx.filter(b=>b.checked).length, el=gr.querySelector(".kgc"); if(el){ el.textContent=`${c===bx.length?"✓ ":""}${c}/${bx.length}`; el.classList.toggle("ok", c===bx.length); }
       const was=gr.classList.contains("kdone"); gr.classList.toggle("kdone", c===bx.length); if(c===bx.length && !was) gr.classList.remove("open"); });
-    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector(".kn").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } kitNow(); };
+    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector(".kn").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } if(!ro) kitNow(); };
   d.onchange=e=>{ if(e.target.id!=="kitNote") upd(); };
   d.querySelectorAll(".kgh2").forEach(h=>h.onclick=()=>{ const gr=h.closest(".kg"); if(gr.classList.contains("kdone")) gr.classList.toggle("open"); });   // a finished group closes; tap its title to see it again
   d.querySelector(".kd-x").onclick=d.querySelector(".kd-ok").onclick=()=>d.close(); upd();
@@ -2206,7 +2224,8 @@ function openKit(i){
     const sent=await kitFlush(); showQ(); toast(sent ? "Οι παρατηρήσεις στάλθηκαν στους διαχειριστές" : "Θα σταλούν μόλις υπάρξει internet");
   };
   showQ();
-  d.showModal();
+  d.dataset.kid = i.id;
+  if(!d.open) d.showModal();
 }
 /* the administrator sees, per match, whether the person ticked all, some or none: {n, of} per assignment in profiles/<uid>.kit.
    Offline, Firestore keeps the write and sends it when the connection returns. */
@@ -2224,6 +2243,16 @@ function bindKits(keep, items){
   const all = ls.get("cm.kit",{}); let ch=false; Object.keys(all).forEach(id=>{ if(!keep.has(id)){ delete all[id]; ch=true; } }); if(ch) ls.set("cm.kit", all);   // a new match starts empty
   const up = items.filter(i=>keep.has(i.id)); kitSync(up); kitNow = () => kitSync(up);
   document.querySelectorAll("[data-kitopen]").forEach(b=>b.onclick=()=>openKit(items.find(x=>x.id===b.dataset.kitopen)));
+  /* operator: what was ticked on this phone goes to kitx (once per session) so the Βοηθός sees it */
+  up.filter(i=>kitMine(i) && kitCode(i.vc)).forEach(i=>{ const all=kitList(kitCode(i.vc), i.venue).flatMap(x=>x[1]), d=kitDone(i.id); kitPush(i, all.filter(k=>d.has(k)), all.length); });
+  /* Βοηθός / τρίτο άτομο: follow the operator's list live */
+  up.filter(i=>kitRO(i) && kitCode(i.vc) && i.match).forEach(i=>{ if(kitSubs[i.match]) return;
+    kitSubs[i.match] = db.doc(`kitx/${i.match}`).onSnapshot(s=>{
+      kitRemote[i.match] = s.exists ? s.data() : null;
+      const all=kitList(kitCode(i.vc), i.venue).flatMap(x=>x[1]), on=kitDoneOf(i), n=all.filter(k=>on.has(k)).length;
+      const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector(".kn").textContent=`${n}/${all.length}`; b.classList.toggle("ok", n===all.length); }
+      const d=$("kitDlg"); if(d?.open && d.dataset.kid===i.id) openKit(i);
+    }, ()=>{}); });
 }
 
 /* user card: be at the venue 3 hours before the match (upcoming matches with a clock time only) */
@@ -2336,7 +2365,7 @@ function unavailOn(name, date){   // the person declared they cannot work that d
 function startAdmin(){
   $("adminActions").hidden = false;
   $("subtitle").textContent = "πίνακας διαχειριστή";
-  db.collection("sched").orderBy("date","asc").limit(2000).onSnapshot(s=>{ sched=s.docs.map(d=>({id:d.id,...d.data()})); ready.sched=true; renderAdmin(); checkPhones(); }, loadErr);
+  db.collection("sched").orderBy("date","asc").limit(2000).onSnapshot(s=>{ sched=s.docs.map(d=>({id:d.id,...d.data()})); ready.sched=true; renderAdmin(); checkPhones(); publishProg(); }, loadErr);
   db.collection("roster").limit(1000).onSnapshot(s=>{ roster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); ready.roster=true; renderAdmin(); }, loadErr);
   db.collection("links").limit(1000).onSnapshot(s=>{ links={}; s.docs.forEach(d=>links[d.id]=d.data().uid); ready.links=true; renderAdmin(); }, loadErr);
   db.collection("claims").limit(1000).onSnapshot(s=>{ claims=s.docs.map(d=>({uid:d.id,...d.data()})); renderAdmin(); }, ()=>{});
@@ -2345,6 +2374,7 @@ function startAdmin(){
   db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(tab==="lists" && !kitWork && !document.querySelector("#tabBody :focus")) renderLists(); }, ()=>{});
   db.collection("venues").limit(1000).onSnapshot(s=>{ venues=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.venues=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") renderAdmin(); }, ()=>{});
   db.collection("contacts").limit(1000).onSnapshot(s=>{ contacts={}; s.docs.forEach(d=>contacts[d.id]=d.data().email||""); ready.contacts=true; if(tab==="people") renderAdmin(); }, ()=>{});
+  db.doc("config/prog").onSnapshot(s=>{ progCfg = s.exists ? s.data() : {on:false, list:[]}; if(tab==="people" && !document.querySelector("#app input:focus, #app textarea:focus")) renderAdmin(); publishProg(); }, ()=>{ progCfg = progCfg || {on:false, list:[]}; });
   db.doc("config/notify").onSnapshot(s=>{ notify={email:false, endpoint:"", ...(s.exists?s.data():{})}; if(tab==="people") renderAdmin(); }, ()=>{});
   syncPublic();
   db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; if(tab==="db") renderAdmin(); }, ()=>{});
@@ -3247,6 +3277,7 @@ async function renderPeople(pending){
         </form>
       </details>
       ${notifyPanel()}
+      ${progAdmPanel()}
       <section class="panel"><div class="pbody note"><div>
         <b style="color:var(--ink)">Πώς βλέπει κάποιος τις αναθέσεις του</b><br>
         1. Του στέλνεις τον σύνδεσμο της σελίδας.<br>
@@ -3262,7 +3293,7 @@ async function renderPeople(pending){
     try{ await db.collection("roster").add({name:n}); }catch{ toast("Η προσθήκη απέτυχε"); } };
   $("feesForm").onsubmit = async e => { e.preventDefault(); const f={op:+$("feeOp").value||0, as:+$("feeAs").value||0};
     try{ await db.doc("config/fees").set(f); fees=f; toast("Οι αμοιβές αποθηκεύτηκαν"); renderAdmin(); }catch{ toast("Η αποθήκευση απέτυχε"); } };
-  bindNotify();
+  bindNotify(); bindProgAdm();
   const needsFee = (m, f) => (m.op && !m.paid_op && +m.fee_op!==f.op) || (m.as && !m.paid_as && +m.fee_as!==f.as);
   $("applyFeesWrap").onclick = async e => {
     const id = e.target.closest("button")?.id; if(!id) return;
@@ -3318,6 +3349,28 @@ function registeredPanel(rmap){
 var admOpen = {};
 document.addEventListener("click", e => { const d = e.target.closest?.("details[data-keep]>summary")?.parentElement; if(d) admOpen[d.dataset.keep] = !d.open; }, true);   // before any re-render the click may cause
 document.addEventListener("toggle", e => { const k = e.target?.dataset?.keep; if(k && e.target.isConnected) admOpen[k] = e.target.open; }, true);
+/* v153: «Πρόγραμμα για τους χρήστες»: the admin chooses whether users see all upcoming visible matches (no names).
+   config/prog = {on, list:[{id,date,time,dateText,timeText,dateTbc,home,away,venue,comp}]}, refreshed from this app when the programme changes */
+let progCfg = null, progT = 0;
+function progList(){ const t=today();
+  return sched.filter(m=>!m.hidden && (!m.date || m.date>=t)).map(m=>({id:m.id, date:m.date||"", time:m.time||"", dateText:m.dateText||"", timeText:m.timeText||"", dateTbc:!!m.dateTbc, home:m.home||"", away:m.away||"", venue:m.venue||"", comp:m.comp||""}))
+    .sort((a,b)=>((a.date||"9999")+(a.time||"")).localeCompare((b.date||"9999")+(b.time||""))); }
+function publishProg(){ clearTimeout(progT); progT=setTimeout(()=>{
+  if(!ready.sched || !progCfg?.on) return; const list=progList();
+  if(JSON.stringify(list)!==JSON.stringify(progCfg.list||[])) db.doc("config/prog").set({on:true, list, at:Date.now()}).catch(e=>console.warn("prog", e));
+}, 1500); }
+function progAdmPanel(){ const on=!!progCfg?.on;
+  return `<details class="panel unav" data-keep="prog"${admOpen.prog?" open":""}>
+    <summary><span class="unav-t"><span><h2 class="sec">Πρόγραμμα για τους χρήστες</h2><span class="unav-sub">${on?"Οι χρήστες βλέπουν το πρόγραμμα":"Οι χρήστες δεν βλέπουν το πρόγραμμα"}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
+    <div class="pbody" style="display:flex;flex-direction:column;gap:10px">
+      <label class="check"><input type="checkbox" id="progOn" ${on?"checked":""}> Οι χρήστες βλέπουν όλο το πρόγραμμα των αγώνων</label>
+      <div class="note">Βλέπουν ημερομηνία, ώρα, ομάδες, γήπεδο και διοργάνωση των επόμενων αγώνων, <b>χωρίς</b> ποιοι έχουν οριστεί. Οι κρυφοί αγώνες δεν εμφανίζονται.</div>
+    </div>
+  </details>`; }
+function bindProgAdm(){ const p=$("progOn"); if(!p) return;
+  p.onchange = async () => { const on=p.checked;
+    try{ await db.doc("config/prog").set(on ? {on:true, list:progList(), at:Date.now()} : {on:false, list:[], at:Date.now()}); toast(on?"Οι χρήστες βλέπουν πλέον το πρόγραμμα":"Το πρόγραμμα κρύφτηκε από τους χρήστες"); }
+    catch{ p.checked=!on; toast("Η αλλαγή απέτυχε"); } }; }
 function notifyPanel(){
   return `<details class="panel unav" data-keep="notify"${admOpen.notify?" open":""}>
     <summary><span class="unav-t"><span><h2 class="sec">Ειδοποιήσεις email</h2><span class="unav-sub">${notify.email?"Στέλνονται email στα άτομα":"Δεν στέλνονται email στα άτομα"}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
@@ -4354,6 +4407,7 @@ async function startUser(){
   db.collection(`mine/${uid}/items`).limit(2000).onSnapshot(s=>{ myItems=s.docs.map(d=>({id:d.id,...d.data()})); renderUser(); }, ()=>{});
   db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(!document.querySelector("#app input:focus, #app textarea:focus")) renderUser(); }, ()=>{});
   db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; renderUser(); }, ()=>{});
+  db.doc("config/prog").onSnapshot(s=>{ uProg = s.exists ? s.data() : null; renderUser(); }, ()=>{});
   /* the «Άλλαξε» badge and the availability reminder (one listener for the whole user page) */
   $("app").addEventListener("click", e=>{
     const c = e.target.closest("[data-seen],[data-unavgo]"); if(!c) return;
@@ -4666,6 +4720,19 @@ function bindMonth(){
   d.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{ const c=document.querySelector(`[data-cid="${CSS.escape(b.dataset.cal)}"]`);
     if(c){ for(let p=c.closest("details"); p; p=p.parentElement?.closest("details")) p.open=true; c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } else toast(b.title||""); });
 }
+/* v153: the whole programme (when the admin allows it), without names; the user's own matches are marked «Εσύ» */
+let uProg = null, progOpen = false;
+function progPanel(){
+  if(!uProg?.on) return "";
+  const t=today(), list=(uProg.list||[]).filter(m=>!m.date || m.date>=t); if(!list.length) return "";
+  const mineIds=new Set(myItems.map(i=>i.match)); let last=null, rows="";
+  list.forEach(m=>{ const d=m.date||"";
+    if(d!==last){ last=d; rows+=`<div class="pg-d">${d?esc(m.dateTbc&&m.dateText?m.dateText:niceDate(d)):"Χωρίς ημερομηνία"}${d?dayTag(d):""}</div>`; }
+    const own=mineIds.has(m.id);
+    rows+=`<div class="pg-r${own?" mine":""}"><span class="pg-t">${esc(m.timeText||m.time||"—")}</span><span class="pg-m"><b>${esc(m.home)}${m.away?" – "+esc(m.away):""}</b><span>${esc([m.venue,m.comp].filter(Boolean).join(" · "))}${m.dateTbc?" · προς επιβεβαίωση":""}</span></span>${own?`<span class="pg-me">Εσύ</span>`:""}</div>`; });
+  return `<details class="panel unav" id="progDet"${progOpen?" open":""}><summary><span class="unav-t"><svg class="unav-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="var(--sq)"/><rect x="10" y="12" width="20" height="17" rx="3" fill="none" stroke="var(--blue)" stroke-width="2.4"/><path d="M10 17.5h20M15 9.5v5M25 9.5v5" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round"/></svg><span><h2 class="sec">Πρόγραμμα αγώνων</h2><span class="unav-sub">${list.length===1?"1 αγώνας":list.length+" αγώνες"} · όλοι οι επόμενοι</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
+    <div class="pbody pg">${rows}</div></details>`;
+}
 function renderUser(){
   if(myClaim===undefined) return;
   const greet = me?.name ? `Γεια σου, ${esc(vocative(me.name.split(" ")[0]))}` : "Καλώς ήρθες";
@@ -4738,6 +4805,7 @@ function renderUser(){
   </div>` : `
     <div class="sechead"><div><div class="hi">${dayGreet()}</div><h2 class="sec">Επόμενες αναθέσεις</h2></div></div>
     ${upcoming.length?`<div class="cards">${upcoming.map((i,k)=>card(i,k===0)).join("")}</div>`:`<div class="panel"><div class="empty">${EART.cal}<strong>Δεν έχεις αγώνες για την ώρα</strong><div>Μόλις σε ορίσει ο διαχειριστής σε αγώνα, θα εμφανιστεί εδώ.</div></div></div>`}
+    ${progPanel()}
     ${unavPanel()}
     ${phonePanel()}
     ${myStatsPanel()}
@@ -4745,6 +4813,7 @@ function renderUser(){
   </div>`}`;
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
   bindKits(new Set(upcoming.map(i=>i.id)), items);
+  const pgd=$("progDet"); if(pgd) pgd.addEventListener("toggle",()=>{ progOpen=pgd.open; });
   const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
