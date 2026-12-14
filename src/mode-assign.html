@@ -705,6 +705,8 @@ header .cmlogo{width:clamp(180px,46vw,240px)}
 .pg-me{font-size:11px;font-weight:700;color:var(--accent);align-self:center}
 /* v154: a system's own fields inside their group */
 .kxin{background:color-mix(in srgb,var(--blue) 9%,transparent);box-shadow:inset 3px 0 0 var(--blue)}
+/* v159: off-screen rows and cards are laid out only when they come near the screen */
+.panel.sched .row:not(.head), #app .cards > .card{content-visibility:auto;contain-intrinsic-size:auto 96px}
 /* v150: quiet role switch — no splash when switching admin ↔ user; logo fades in only if loading takes a moment */
 html.quick .splash{display:none}
 @keyframes spfade{from{opacity:0}}
@@ -1219,6 +1221,9 @@ function toastLong(msg){ const t=document.createElement("div"); t.className="toa
 async function w(fn){ for(let i=0;;i++){ try{ return await fn(); }catch(e){ if(i<5 && (e?.code==="resource_exhausted"||e?.code==="unavailable")){ await sleep(400*2**i); continue; } throw e; } } }
 
 let db=null, user=null, me=null, isAdmin=false;
+/* v159: data arriving from several listeners at once is drawn once per frame, not once per listener */
+const laterAdmin = (() => { let f=0; return () => { if(!f) f=requestAnimationFrame(()=>{ f=0; renderAdmin(); }); }; })();
+const laterUser  = (() => { let f=0; return () => { if(!f) f=requestAnimationFrame(()=>{ f=0; renderUser(); }); }; })();
 let filtOpen=false;   // phone: the filters under the search are folded until the funnel button is pressed
 
 /* =================================================================
@@ -1287,21 +1292,21 @@ function unavailOn(name, date){   // the person declared they cannot work that d
 function startAdmin(){
   $("adminActions").hidden = false;
   $("subtitle").textContent = "πίνακας διαχειριστή";
-  db.collection("sched").orderBy("date","asc").limit(2000).onSnapshot(s=>{ sched=s.docs.map(d=>({id:d.id,...d.data()})); ready.sched=true; renderAdmin(); checkPhones(); publishProg(); }, loadErr);
-  db.collection("roster").limit(1000).onSnapshot(s=>{ roster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); ready.roster=true; renderAdmin(); }, loadErr);
-  db.collection("links").limit(1000).onSnapshot(s=>{ links={}; s.docs.forEach(d=>links[d.id]=d.data().uid); ready.links=true; renderAdmin(); }, loadErr);
-  db.collection("claims").limit(1000).onSnapshot(s=>{ claims=s.docs.map(d=>({uid:d.id,...d.data()})); renderAdmin(); }, ()=>{});
-  db.collection("profiles").limit(2000).onSnapshot(s=>{ profilesAll={}; s.docs.forEach(d=>profilesAll[d.id]=d.data()); ready.profiles=true; if(tab!=="lists") renderAdmin(); checkPhones(); }, ()=>{});
-  db.collection("teams").limit(1000).onSnapshot(s=>{ teamList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.teams=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") renderAdmin(); }, ()=>{});
+  db.collection("sched").orderBy("date","asc").limit(2000).onSnapshot(s=>{ sched=s.docs.map(d=>({id:d.id,...d.data()})); ready.sched=true; laterAdmin(); checkPhones(); publishProg(); }, loadErr);
+  db.collection("roster").limit(1000).onSnapshot(s=>{ roster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); ready.roster=true; laterAdmin(); }, loadErr);
+  db.collection("links").limit(1000).onSnapshot(s=>{ links={}; s.docs.forEach(d=>links[d.id]=d.data().uid); ready.links=true; laterAdmin(); }, loadErr);
+  db.collection("claims").limit(1000).onSnapshot(s=>{ claims=s.docs.map(d=>({uid:d.id,...d.data()})); laterAdmin(); }, ()=>{});
+  db.collection("profiles").limit(2000).onSnapshot(s=>{ profilesAll={}; s.docs.forEach(d=>profilesAll[d.id]=d.data()); ready.profiles=true; if(tab!=="lists") laterAdmin(); checkPhones(); }, ()=>{});
+  db.collection("teams").limit(1000).onSnapshot(s=>{ teamList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.teams=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") laterAdmin(); }, ()=>{});
   db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(tab==="lists" && !kitWork && !document.querySelector("#tabBody :focus")) renderLists(); }, ()=>{});
-  db.collection("venues").limit(1000).onSnapshot(s=>{ venues=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.venues=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") renderAdmin(); }, ()=>{});
-  db.collection("contacts").limit(1000).onSnapshot(s=>{ contacts={}; s.docs.forEach(d=>contacts[d.id]=d.data().email||""); ready.contacts=true; if(tab==="people") renderAdmin(); }, ()=>{});
-  db.doc("config/prog").onSnapshot(s=>{ progCfg = s.exists ? s.data() : {on:false, list:[]}; if(tab==="people" && !document.querySelector("#app input:focus, #app textarea:focus")) renderAdmin(); publishProg(); }, ()=>{ progCfg = progCfg || {on:false, list:[]}; });
-  db.doc("config/notify").onSnapshot(s=>{ notify={email:false, endpoint:"", ...(s.exists?s.data():{})}; if(tab==="people") renderAdmin(); }, ()=>{});
+  db.collection("venues").limit(1000).onSnapshot(s=>{ venues=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); listsReady.venues=true; dedupeLists(); seedLists(); upgradeItems(); if(tab==="lists"||tab==="sched") laterAdmin(); }, ()=>{});
+  db.collection("contacts").limit(1000).onSnapshot(s=>{ contacts={}; s.docs.forEach(d=>contacts[d.id]=d.data().email||""); ready.contacts=true; if(tab==="people") laterAdmin(); }, ()=>{});
+  db.doc("config/prog").onSnapshot(s=>{ progCfg = s.exists ? s.data() : {on:false, list:[]}; if(tab==="people" && !document.querySelector("#app input:focus, #app textarea:focus")) laterAdmin(); publishProg(); }, ()=>{ progCfg = progCfg || {on:false, list:[]}; });
+  db.doc("config/notify").onSnapshot(s=>{ notify={email:false, endpoint:"", ...(s.exists?s.data():{})}; if(tab==="people") laterAdmin(); }, ()=>{});
   syncPublic();
-  db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; if(tab==="db") renderAdmin(); }, ()=>{});
-  db.doc("config/backup").onSnapshot(s=>{ const was=backupDue(); backupInfo = s.exists ? s.data() : null; if((tab==="db" || was!==backupDue()) && !document.querySelector("#seasonForm :focus, #app input:focus, #app textarea:focus")) renderAdmin(); }, ()=>{ if(backupInfo===undefined) backupInfo=null; });
-  db.doc("config/season").onSnapshot(s=>{ seasonCfg = s.exists ? s.data() : null; if(tab==="db" && !document.querySelector("#seasonForm :focus")) renderAdmin(); }, ()=>{});
+  db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; if(tab==="db") laterAdmin(); }, ()=>{});
+  db.doc("config/backup").onSnapshot(s=>{ const was=backupDue(); backupInfo = s.exists ? s.data() : null; if((tab==="db" || was!==backupDue()) && !document.querySelector("#seasonForm :focus, #app input:focus, #app textarea:focus")) laterAdmin(); }, ()=>{ if(backupInfo===undefined) backupInfo=null; });
+  db.doc("config/season").onSnapshot(s=>{ seasonCfg = s.exists ? s.data() : null; if(tab==="db" && !document.querySelector("#seasonForm :focus")) laterAdmin(); }, ()=>{});
   claude.use("mail").then(x=>{ mail=x; if(Object.keys(outbox).length) outboxTimer = setTimeout(flushNotes, 4000); }).catch(()=>{});
   db.doc("config/fees").onSnapshot(s=>{ if(s.exists) fees={op:80,as:40,...s.data()}; }, ()=>{});
 }
@@ -3332,19 +3337,19 @@ async function startUser(){
   const uid = me?.id;
   if(!uid){ $("app").innerHTML=`<div class="panel"><div class="empty"><strong>Δεν αναγνωρίστηκε ο λογαριασμός σου</strong><div>Συνδέσου με τον λογαριασμό Google σου, από τον σύνδεσμο που σου έστειλε ο διαχειριστής.</div></div></div>`; return; }
   $("subtitle").textContent = "οι αναθέσεις μου";
-  db.doc(`claims/${uid}`).onSnapshot(s=>{ myClaim = s.exists ? s.data() : null; renderUser(); }, ()=>{ myClaim=null; renderUser(); });
-  db.collection("roster").limit(1000).onSnapshot(s=>{ uRoster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); renderUser(); }, ()=>{});
-  db.collection(`mine/${uid}/items`).limit(2000).onSnapshot(s=>{ myItems=s.docs.map(d=>({id:d.id,...d.data()})); renderUser(); }, ()=>{});
-  db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(!document.querySelector("#app input:focus, #app textarea:focus")) renderUser(); }, ()=>{});
-  db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; renderUser(); }, ()=>{});
-  db.doc("config/prog").onSnapshot(s=>{ uProg = s.exists ? s.data() : null; renderUser(); }, ()=>{});
+  db.doc(`claims/${uid}`).onSnapshot(s=>{ myClaim = s.exists ? s.data() : null; laterUser(); }, ()=>{ myClaim=null; laterUser(); });
+  db.collection("roster").limit(1000).onSnapshot(s=>{ uRoster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); laterUser(); }, ()=>{});
+  db.collection(`mine/${uid}/items`).limit(2000).onSnapshot(s=>{ myItems=s.docs.map(d=>({id:d.id,...d.data()})); laterUser(); }, ()=>{});
+  db.doc("vct_tips/_kit").onSnapshot(s=>{ if(s.metadata?.fromCache && !s.exists) return; kitCfg = s.exists ? s.data() : null; kitKeep(kitCfg); if(!document.querySelector("#app input:focus, #app textarea:focus")) laterUser(); }, ()=>{});
+  db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; laterUser(); }, ()=>{});
+  db.doc("config/prog").onSnapshot(s=>{ uProg = s.exists ? s.data() : null; laterUser(); }, ()=>{});
   /* the «Άλλαξε» badge and the availability reminder (one listener for the whole user page) */
   $("app").addEventListener("click", e=>{
     const c = e.target.closest("[data-seen],[data-unavgo]"); if(!c) return;
     if(c.dataset.unavgo){ unavOpen=true; renderUser(); const d=$("unavDet"); if(d){ d.scrollIntoView({behavior:"smooth",block:"start"}); d.querySelector(".day:not([disabled])")?.focus({preventScroll:true}); } return; }
     if(c.dataset.seen){ const seen = ls.get("cm.seen", {}); seen[c.dataset.seen] = Date.now(); ls.set("cm.seen", seen); renderUser(); toast("Σημειώθηκε ως ενημερωμένο"); return; }
   });
-  db.doc(`profiles/${uid}`).onSnapshot(s=>{ myUnav=(s.exists&&s.data().unavail)||{}; mySeen=(s.exists&&s.data().seen)||{}; myCant=(s.exists&&s.data().cant)||{}; myKit=(s.exists&&s.data().kit)||{}; myPhone=(s.exists&&s.data().phone)||""; myPhoneShare=!!(s.exists&&s.data().phoneShare); myUnavLoaded=true; if(!document.querySelector("#unavBox :focus, .cantform :focus, .phonef :focus")) renderUser(); }, ()=>{});
+  db.doc(`profiles/${uid}`).onSnapshot(s=>{ myUnav=(s.exists&&s.data().unavail)||{}; mySeen=(s.exists&&s.data().seen)||{}; myCant=(s.exists&&s.data().cant)||{}; myKit=(s.exists&&s.data().kit)||{}; myPhone=(s.exists&&s.data().phone)||""; myPhoneShare=!!(s.exists&&s.data().phoneShare); myUnavLoaded=true; if(!document.querySelector("#unavBox :focus, .cantform :focus, .phonef :focus")) laterUser(); }, ()=>{});
   setTimeout(kitFlush, 4000);   // remarks written without internet go out now
   /* «Το τηλέφωνό μου»: saved in the user's own profile; the admin's app copies it to the partner's card */
   $("app").addEventListener("click", async e=>{
@@ -3716,9 +3721,9 @@ function renderUser(){
   const pastList = pastAsc ? past : past.slice().reverse();
   const dueSum = past.filter(i=>!i.paid).reduce((a,i)=>a+(+i.fee||0),0);
   const pastSec = past.length ? `<details class="pastsec unav" id="past_all"${pastOpen?" open":""}><summary><span class="unav-t"><svg class="unav-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="var(--sq)"/><circle cx="20" cy="20" r="11" fill="var(--good)"/><path d="M14.5 20.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><h2 class="sec">Αγώνες που έγιναν</h2><span class="unav-sub">${past.length} ${past.length===1?"αγώνας":"αγώνες"} · ${dueSum?`<span class="sum">Εκκρεμούν ${eur(dueSum)}</span>`:"όλοι πληρώθηκαν"}</span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
-    <div class="pastbar"><span class="lg due"><i></i>Εκκρεμεί πληρωμή</span><span class="lg done"><i></i>Πληρώθηκε</span><button type="button" class="sortbtn${pastAsc?" asc":""}" id="pastOrder" title="${pastAsc?"Παλαιότεροι πρώτα (πάτα για νεότερους πρώτα)":"Νεότεροι πρώτα (πάτα για παλαιότερους πρώτα)"}" aria-label="${pastAsc?"Παλαιότεροι πρώτα (πάτα για νεότερους πρώτα)":"Νεότεροι πρώτα (πάτα για παλαιότερους πρώτα)"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6h7M14 11h5M14 16h3"/></svg></button></div>
+    ${!pastOpen ? "" : `<div class="pastbar"><span class="lg due"><i></i>Εκκρεμεί πληρωμή</span><span class="lg done"><i></i>Πληρώθηκε</span><button type="button" class="sortbtn${pastAsc?" asc":""}" id="pastOrder" title="${pastAsc?"Παλαιότεροι πρώτα (πάτα για νεότερους πρώτα)":"Νεότεροι πρώτα (πάτα για παλαιότερους πρώτα)"}" aria-label="${pastAsc?"Παλαιότεροι πρώτα (πάτα για νεότερους πρώτα)":"Νεότεροι πρώτα (πάτα για παλαιότερους πρώτα)"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6h7M14 11h5M14 16h3"/></svg></button></div>
     ${COMPACT.matches ? `<div class="plist">${pastList.map(i=>`<details class="pastc ${i.paid?"done":"due"}" data-pid="${esc(i.id)}"${pastExp.has(i.id)?" open":""}><summary><span class="pc-when">${whenMain(i)}${(i.time||i.timeText)?" · "+esc(i.time||i.timeText):""}</span><span class="pc-fee">${i.paid?"✓":"●"} ${eur(i.fee)}</span><span class="chev" aria-hidden="true">▾</span><span class="pc-teams">${esc([i.home,i.away].filter(Boolean).join(" – ")||"—")}</span></summary>${card(i,false)}</details>`).join("")}</div>`
-      : `<div class="cards">${pastList.map(i=>card(i,false)).join("")}</div>`}</details>` : "";
+      : `<div class="cards">${pastList.map(i=>card(i,false)).join("")}</div>`}`}</details>` : "";
   const nxWk = nextWeeks(2)[1];
   const nudge = myUnavLoaded && !myUnav[nxWk] ? `<div class="banner nudge" role="status">${cmIcon("cal")}<span class="grow">Δεν έχεις δηλώσει κωλύματα για την επόμενη εβδομάδα (${weekLabel(nxWk)}).</span><button type="button" class="btn small primary" data-unavgo="1">Δήλωσε τώρα</button></div>` : "";
   $("app").innerHTML = `<div style="display:flex;flex-direction:column;gap:18px">
@@ -3744,7 +3749,7 @@ function renderUser(){
   document.querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{ dueOnly=!dueOnly; renderUser(); scrollTo({top:0}); });
   bindKits(new Set(upcoming.map(i=>i.id)), items);
   const pgd=$("progDet"); if(pgd) pgd.addEventListener("toggle",()=>{ progOpen=pgd.open; });
-  const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; });
+  const pd=$("past_all"); if(pd) pd.addEventListener("toggle",()=>{ pastOpen=pd.open; if(pd.open && !pd.querySelector(".pastbar")) renderUser(); });   // v159: the past matches are drawn only when opened
   document.querySelectorAll("details.pastc").forEach(d=>d.addEventListener("toggle",()=>{ d.open ? pastExp.add(d.dataset.pid) : pastExp.delete(d.dataset.pid); }));
   const po=$("pastOrder"); if(po) po.onclick=()=>{ pastAsc=!pastAsc; try{ localStorage.setItem("cm.pastOrder", pastAsc?"asc":"desc"); }catch{} renderUser(); };
   if(document.visibilityState==="visible") markSeen(upcoming);
