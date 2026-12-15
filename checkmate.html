@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="159">
-<meta name="app-date" content="2026-12-14T10:17">
-<meta name="app-build" content="408b8547e4d1">
+<meta name="app-version" content="160">
+<meta name="app-date" content="2026-12-15T11:49">
+<meta name="app-build" content="1e3503ec8aba">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -842,6 +842,11 @@ table.grid select.gsel{width:100%;border:0;background:transparent;font:inherit;c
   #stPeople th:nth-child(3),#stPeople td:nth-child(3),#stPeople th:nth-child(4),#stPeople td:nth-child(4),#stPeople th:nth-child(6),#stPeople td:nth-child(6),#stPeople th:nth-child(8),#stPeople td:nth-child(8){display:none}}
 @media (max-width:560px){.st-grid .stbl .hm{display:none}.stbl .bar{max-width:24px}.st-grid .stbl th,.st-grid .stbl td{padding-inline:5px}}
 .stbl th[data-sort]{cursor:pointer}
+.kwh{padding:10px 16px 6px;font-weight:700;font-size:13.5px}.kwp{margin:0;padding:8px 16px 12px}
+.kwl{display:flex;align-items:center;gap:4px 12px;padding:8px 16px;border-top:1px solid var(--line);font:14px var(--f-body)}.kwl .d{flex:none;width:118px;color:var(--muted);font-size:13px}.kwl .t{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.kwl .kittag{cursor:default;margin-left:0}
+.stbl tr.kwo td{padding:0;background:var(--sq);text-align:left;position:static;box-shadow:none}
+.kwb{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.kwb i{font-style:normal;color:var(--muted)}
+@media (max-width:560px){.kwl{flex-wrap:wrap;padding:8px 10px}.kwl .d{width:100%}}
 .stbl th[data-sort]:hover{color:var(--ink)}
 .stbl .bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--blue);vertical-align:middle;margin-right:8px}
 .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -2216,13 +2221,13 @@ const kitDone = id => new Set((ls.get("cm.kit",{})[id])||[]);
 /* on the card: a small button with the count; the list itself opens in a pop-up */
 /* the checklist is filled by the operator only (there is always one), so the admin sees one list per match */
 const kitMine = i => i?.role === "op";
-/* v153: the Βοηθός (and the third person) see the operator's list live, read-only: kitx/<matchId> = {on:[ticked], n, of} */
+/* v153: the Βοηθός (and the third person) see the operator's list live, read-only: kitx/<matchId> = {on:[ticked], n, of, by:uid} */
 const kitRO = i => !!i?.role && i.role !== "op";
 let kitRemote = {}, kitSubs = {}, kitPushed = {}, kitPushT = {};
 const kitDoneOf = i => kitMine(i) ? kitDone(i.id) : new Set(kitRemote[i.match]?.on||[]);
 function kitPush(i, on, of){
   if(!i?.match || !me) return; const key=JSON.stringify(on); if(kitPushed[i.match]===key) return;
-  clearTimeout(kitPushT[i.match]); kitPushT[i.match]=setTimeout(()=>{ kitPushed[i.match]=key; db.doc(`kitx/${i.match}`).set({on, n:on.length, of, at:Date.now()}).catch(()=>{ delete kitPushed[i.match]; }); }, 600);
+  clearTimeout(kitPushT[i.match]); kitPushT[i.match]=setTimeout(()=>{ kitPushed[i.match]=key; db.doc(`kitx/${i.match}`).set({on, n:on.length, of, at:Date.now(), by:me.id}).catch(()=>{ delete kitPushed[i.match]; }); }, 600);
 }
 function kitBtn(i){
   const code=kitCode(i.vc); if(!code || !(kitMine(i) || kitRO(i))) return "";
@@ -2238,14 +2243,14 @@ function openKit(i){
       <div class="kd-note"${ro?' style="display:none"':""}><div class="kh"><label for="kitNote">Παρατηρήσεις</label></div><textarea id="kitNote" maxlength="1500" placeholder="π.χ. λείπει ένα καλώδιο, χαλασμένο τρίποδο…">${esc((ls.get("cm.kitDraft",{})[i.id])||"")}</textarea>
         <div class="kd-nrow"><span class="kd-nq"></span><button type="button" class="btn small kd-send">Αποστολή στους διαχειριστές</button></div></div></div>
     <div class="kd-foot"><span class="kitn"></span><button type="button" class="btn small primary kd-ok">Κλείσιμο</button></div></div>`;
-  const upd=()=>{ const boxes=[...d.querySelectorAll("input[data-kitk]")], on=boxes.filter(b=>b.checked).map(b=>b.dataset.kitk), k=ls.get("cm.kit",{});
-    if(!ro){ k[i.id]=on; ls.set("cm.kit",k); kitPush(i, on, boxes.length); } const n=d.querySelector(".kitn"); n.textContent=on.length===boxes.length?`✓ Όλα έτοιμα (${on.length}/${boxes.length})`:`${on.length}/${boxes.length} έτοιμα`; n.classList.toggle("ok", on.length===boxes.length);
+  const upd=first=>{ const boxes=[...d.querySelectorAll("input[data-kitk]")], on=boxes.filter(b=>b.checked).map(b=>b.dataset.kitk), k=ls.get("cm.kit",{});
+    if(!ro && !first){ k[i.id]=on; ls.set("cm.kit",k); kitPush(i, on, boxes.length); } const n=d.querySelector(".kitn"); n.textContent=on.length===boxes.length?`✓ Όλα έτοιμα (${on.length}/${boxes.length})`:`${on.length}/${boxes.length} έτοιμα`; n.classList.toggle("ok", on.length===boxes.length);
     d.querySelectorAll(".kg").forEach(gr=>{ const bx=[...gr.querySelectorAll("input[data-kitk]")], c=bx.filter(b=>b.checked).length, el=gr.querySelector(".kgc"); if(el){ el.textContent=`${c===bx.length?"✓ ":""}${c}/${bx.length}`; el.classList.toggle("ok", c===bx.length); }
       const was=gr.classList.contains("kdone"); gr.classList.toggle("kdone", c===bx.length); if(c===bx.length && !was) gr.classList.remove("open"); });
-    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector(".kn").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } if(!ro) kitNow(); };
+    const b=document.querySelector(`[data-kitopen="${CSS.escape(i.id)}"]`); if(b){ b.querySelector(".kn").textContent=`${on.length}/${boxes.length}`; b.classList.toggle("ok", on.length===boxes.length); } if(!ro && !first) kitNow(); };
   d.onchange=e=>{ if(e.target.id!=="kitNote") upd(); };
   d.querySelectorAll(".kgh2").forEach(h=>h.onclick=()=>{ const gr=h.closest(".kg"); if(gr.classList.contains("kdone")) gr.classList.toggle("open"); });   // a finished group closes; tap its title to see it again
-  d.querySelector(".kd-x").onclick=d.querySelector(".kd-ok").onclick=()=>d.close(); upd();
+  d.querySelector(".kd-x").onclick=d.querySelector(".kd-ok").onclick=()=>d.close(); upd(true);   // opening only shows it: nothing is written until something is ticked
   /* remarks: kept as a draft while typing; «Αποστολή» queues them on the device and they go by email to the admins
      as soon as there is internet (then the box empties) */
   const ta=d.querySelector("#kitNote"), nq=d.querySelector(".kd-nq");
@@ -2282,7 +2287,7 @@ function bindKits(keep, items){
   const up = items.filter(i=>keep.has(i.id)); kitSync(up); kitNow = () => kitSync(up);
   document.querySelectorAll("[data-kitopen]").forEach(b=>b.onclick=()=>openKit(items.find(x=>x.id===b.dataset.kitopen)));
   /* operator: what was ticked on this phone goes to kitx (once per session) so the Βοηθός sees it */
-  up.filter(i=>kitMine(i) && kitCode(i.vc)).forEach(i=>{ const all=kitList(kitCode(i.vc), i.venue).flatMap(x=>x[1]), d=kitDone(i.id); kitPush(i, all.filter(k=>d.has(k)), all.length); });
+  up.filter(i=>kitMine(i) && kitCode(i.vc)).forEach(i=>{ const all=kitList(kitCode(i.vc), i.venue).flatMap(x=>x[1]), d=kitDone(i.id), on=all.filter(k=>d.has(k)); if(on.length) kitPush(i, on, all.length); });   // (nothing ticked here: perhaps it was done on another device, so it is not overwritten)
   /* Βοηθός / τρίτο άτομο: follow the operator's list live */
   up.filter(i=>kitRO(i) && kitCode(i.vc) && i.match).forEach(i=>{ if(kitSubs[i.match]) return;
     kitSubs[i.match] = db.doc(`kitx/${i.match}`).onSnapshot(s=>{
@@ -2991,7 +2996,47 @@ document.addEventListener("change", async e=>{
   try{ for(const m of add){ const {id, ...body} = m; await w(()=>db.doc(`sched/${id}`).set({...body, sync:{}, hidden:true})); k++; } toast(`Επανήλθαν ${k} αγώνες`); }
   catch{ toast(`Σταμάτησε στους ${k}/${add.length}`); }
 });
+/* ---------- «Λίστα ελέγχου»: which operators filled it in ----------
+   kitx/<matchId> is kept after the match; it exists for every match from KIT_FROM on (v153, 13/12/2026). Read only when the tab opens.
+   Counted: matches already played, visible to the users, with a VAR system and an operator who has an account. */
+const KIT_FROM = "2026-12-14";
+let kitAll = null, kitAllSub = false, kitWho = "";
+function kitLoad(){
+  if(kitAllSub) return; kitAllSub = true;
+  db.collection("kitx").limit(3000).onSnapshot(s=>{ kitAll={}; s.docs.forEach(d=>{ const x=d.data(); kitAll[d.id]={n:+x.n||0, of:+x.of||0, by:x.by||""}; }); if(tab==="stats") laterAdmin(); },
+    ()=>{ kitAll=false; kitAllSub=false; if(tab==="stats") laterAdmin(); });
+}
+function kitState(m){   // → {s:"all"|"some"|"none"|"nouser", n, of}, or null when the match has no list
+  if(!m.op || !m.date || m.hidden || !kitCode(m.vc)) return null;
+  const uid=m.sync?.op; if(!uid) return {s:"nouser", n:0, of:0};
+  const a=kitAll?.[m.id], b=profilesAll[uid]?.kit?.[`${m.id}_op`];   // the operator may have changed after the list was filled
+  const k=[a && (!a.by || a.by===uid) ? a : null, b].filter(Boolean).sort((x,y)=>(+y.n||0)-(+x.n||0))[0], n=+k?.n||0, of=+k?.of||0;
+  return {s: !n ? "none" : n>=of ? "all" : "some", n, of};
+}
+const kitPill = k => k.s==="nouser" ? `<span class="note">χωρίς λογαριασμό</span>` : `<span class="kittag ${k.s}">${KIT_IC}${k.s==="all"?"Όλη":k.s==="some"?`${k.n}/${k.of}`:"Καθόλου"}</span>`;
+function kitRows(){   // played matches of the chosen season / month / competition
+  return sched.filter(m=>m.date>=KIT_FROM && m.date<today() && (!sst.season||seasonOf(m.date)===sst.season) && (!sst.month||m.date.slice(0,7)===sst.month) && (!sst.comp||compGroup(m.comp)===sst.comp))
+    .map(m=>({m, k:kitState(m)})).filter(x=>x.k).sort((a,b)=>(b.m.date+(b.m.time||"")).localeCompare(a.m.date+(a.m.time||"")));
+}
+const kitPeople = rows => [...groupBy(rows.filter(x=>x.k.s!=="nouser"), x=>norm(x.m.op)).values()]
+  .map(v=>({name:v[0].m.op, rows:v, n:v.length, all:v.filter(x=>x.k.s==="all").length, some:v.filter(x=>x.k.s==="some").length, none:v.filter(x=>x.k.s==="none").length}))
+  .sort((a,b)=>b.none-a.none || b.some-a.some || a.name.localeCompare(b.name,"el"));
+function kitStatPanel(){
+  const line = ({m,k}, who) => `<div class="kwl"><span class="d">${esc(niceDate(m.date))}${m.time?" · "+esc(m.time):""}</span><span class="t">${who?`<b>${esc(m.op)}</b> · `:""}${esc([m.home,m.away].filter(Boolean).join(" – "))} <small>${esc(kitPretty(kitCode(m.vc)))}</small></span>${kitPill(k)}</div>`;
+  const head = `<section class="panel" id="kitStat"><div class="st-h">Λίστα ελέγχου: ποιος τη συμπλήρωσε</div>`;
+  if(kitAll===null) return head+`<p class="note kwp">Φόρτωση…</p></section>`;
+  if(kitAll===false) return head+`<p class="note kwp">Δεν φορτώθηκε. Έλεγξε τη σύνδεση και άνοιξε ξανά τα Στατιστικά.</p></section>`;
+  const t=today(), end=addDays(t,6), next=sched.filter(m=>m.date>=t && m.date<=end).map(m=>({m, k:kitState(m)})).filter(x=>x.k).sort((a,b)=>(a.m.date+(a.m.time||"")).localeCompare(b.m.date+(b.m.time||"")));
+  const ppl=kitPeople(kitRows());
+  return head+`<div class="kwh">Επόμενοι αγώνες (7 ημέρες)</div>${next.map(x=>line(x,true)).join("")||`<p class="note kwp">Δεν υπάρχουν αγώνες με σύστημα VAR.</p>`}
+    <div class="kwh">Αγώνες που έγιναν, ανά χειριστή</div>
+    ${ppl.length?`<div class="uscroll"><table class="stbl"><thead><tr><th>Χειριστής</th><th>Αγώνες</th><th>Όλη</th><th>Μέρος</th><th>Καθόλου</th></tr></thead>
+      <tbody>${ppl.map(p=>{ const o=kitWho===norm(p.name); return `<tr><td><button type="button" class="kwb" data-act="whokit" data-p="${esc(norm(p.name))}" aria-expanded="${o}">${esc(p.name)} <i aria-hidden="true">${o?"▴":"▾"}</i></button></td><td>${p.n}</td><td>${p.all}</td><td>${p.some}</td><td class="${p.none?"or":""}">${p.none}</td></tr>${o?`<tr class="kwo"><td colspan="5">${p.rows.map(x=>line(x)).join("")}</td></tr>`:""}`; }).join("")}</tbody></table></div>`
+    :`<p class="note kwp">Δεν υπάρχουν ακόμα αγώνες για αυτά τα φίλτρα.</p>`}
+    <p class="note kwp">Μετράει από ${fmtDate(KIT_FROM)}, για ορατούς αγώνες με σύστημα VAR και χειριστή με λογαριασμό. Πάτα ένα όνομα για τους αγώνες του.</p></section>`;
+}
 function renderStats(seasons){
+  kitLoad();
   if(sst.season===null) sst.season = seasons.includes(curSeason()) ? curSeason() : (seasons[0]||"");
   const inSeason = sched.filter(m=>!sst.season||seasonOf(m.date)===sst.season);
   const months = uniq(inSeason.map(m=>(m.date||"").slice(0,7))), comps = uniq(inSeason.map(m=>compGroup(m.comp))).filter(c=>c!=="—").sort((a,b)=>a.localeCompare(b,"el"));
@@ -3021,6 +3066,7 @@ function renderStats(seasons){
       <tbody>${ppl.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.n}</td><td>${p.op}</td><td>${p.as}</td><td>${eur(p.fee)}</td><td>${eur(p.paid)}</td><td class="${p.due?"or":""}">${eur(p.due)}</td><td>${p.last?fmtDate(p.last):"—"}</td><td><button type="button" class="ekk" data-act="ekk" data-p="${esc(p.name)}" title="Εκκαθαριστικό για ${esc(p.name)} (PDF)" aria-label="Εκκαθαριστικό για ${esc(p.name)}">${cmIcon("doc")}</button></td></tr>`).join("")||`<tr><td colspan="8">Δεν υπάρχουν αναθέσεις με αυτά τα φίλτρα.</td></tr>`}
       ${ppl.length?`<tr class="tot"><td>Σύνολο (${ppl.length} άτομα)</td><td>${all.n}</td><td>${all.op}</td><td>${all.as}</td><td>${eur(all.fee)}</td><td>${eur(all.paid)}</td><td class="${all.due?"or":""}">${eur(all.due)}</td><td></td><td></td></tr>`:""}</tbody>
     </table></div></section>
+    ${kitStatPanel()}
     ${statTables(slots)}
     <div class="note">Μετράνε όλες οι αναθέσεις του προγράμματος (και οι επόμενες). «Τελευταίος» = ο πιο πρόσφατος αγώνας μέχρι σήμερα. ${cmIcon("doc")} = εκκαθαριστικό του ατόμου για την περίοδο που έχεις διαλέξει, για εκτύπωση ή PDF.</div>
   </div>`;
@@ -3098,6 +3144,9 @@ async function exportStats(){
       ...[...groupBy(slots,key).entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),"el")).map(([k,v])=>{ const t=statTotals(v); return [fmt(k),t.n,t.op,t.as,t.fee,t.paid,t.due]; })];
     add("Ανά μήνας", sec(x=>(x.date||"").slice(0,7),"Μήνας",monthLabel), [18,11,11,9,12,14,13]);
     add("Ανά διοργάνωση", sec(x=>compGroup(x.comp),"Διοργάνωση",k=>k), [34,11,11,9,12,14,13]);
+    if(kitAll){ const kr=kitRows();
+      add("Λίστα ελέγχου", [["Χειριστής","Αγώνες","Όλη","Μέρος","Καθόλου"], ...kitPeople(kr).map(p=>[p.name,p.n,p.all,p.some,p.none]), [],
+        ["Χειριστής","Ημερομηνία","Αγώνας","Σύστημα","Λίστα","Τσεκαρισμένα"], ...kr.map(({m,k})=>[m.op, fmtDate(m.date), [m.home,m.away].filter(Boolean).join(" – "), kitPretty(kitCode(m.vc)), {all:"Όλη",some:"Μέρος",none:"Καθόλου",nouser:"Χωρίς λογαριασμό"}[k.s], k.n?`${k.n} από ${k.of}`:""])], [26,13,34,14,18,14]); }
     X.writeFile(wb, `CheckMate_Statistika_${(sst.season||"ola").replace("/","-")}${sst.month?"_"+sst.month:""}_${today()}.xlsx`);
     toast("Το Excel στατιστικών κατέβηκε");
   }catch(err){ console.warn(err); toast(err?.message==="load"?"Δεν φορτώθηκε η βιβλιοθήκη Excel. Έλεγξε τη σύνδεση.":"Η εξαγωγή απέτυχε"); }
@@ -3791,6 +3840,7 @@ document.addEventListener("click", async e => {
   if(act==="wknow"){ st.week=weekOf(today()); renderAdmin(); }
   if(act==="wkall"){ st.week=""; renderAdmin(); }
   if(act==="statxls") exportStats();
+  if(act==="whokit"){ kitWho = kitWho===b.dataset.p ? "" : b.dataset.p; renderAdmin(); }
   if(act==="ekk") statement(b.dataset.p);
   if(act==="ekksel"){ const n=$("sEkk")?.value; if(!n){ toast("Διάλεξε πρώτα το άτομο"); $("sEkk")?.focus(); } else statement(n); }
   if(act==="backup") backupAll();
