@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="161">
-<meta name="app-date" content="2026-12-15T12:34">
-<meta name="app-build" content="2f68793bac09">
+<meta name="app-version" content="162">
+<meta name="app-date" content="2026-12-15T13:23">
+<meta name="app-build" content="fd306b565cba">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -2075,6 +2075,12 @@ function pairImport(rows){
       freeRows.sort((a,b)=>byDate(rows[a],rows[b])).forEach((i,k)=>out.set(i, leftEx[k]));
     }
   }
+  /* v162: a corrected competition («Διοργάνωση») is the same game: a row still unpaired is matched to the one game
+     of the same day with the same home and away team (same season) that no other row took */
+  const used = new Set(out.values());
+  rows.forEach((r,i)=>{ if(out.has(i) || !r.date) return;
+    const c = sched.filter(m=>!used.has(m) && m.date===r.date && norm(m.home)===norm(r.home) && norm(m.away)===norm(r.away) && (!r.time || !m.time || m.time===r.time));
+    if(c.length===1){ out.set(i, c[0]); used.add(c[0]); } });
   return out;
 }
 const seasonOf = d => { if(!d) return ""; const [y,m]=d.split("-").map(Number); return m>=7 ? `${y}-${y+1}` : `${y-1}-${y}`; };
@@ -4321,17 +4327,19 @@ async function readFile(file){
     const seenLine = new Set();
     impRows = parsed.rows.map((r,i)=>{
       const key=matchKey(r); const ex=exMap.get(i);
-      let status = ex ? (["date","time","dateText","timeText","venue","tv","vc"].some(k=>(ex[k]||"")!==(r[k]||"")) || !!ex.dateTbc!==!!r.dateTbc || norm(ex.op)!==norm(r.op) || norm(ex.as)!==norm(r.as) ? "upd":"same") : "new";
+      let status = ex ? (["date","time","dateText","timeText","venue","tv","vc","comp"].some(k=>(ex[k]||"")!==(r[k]||"")) || !!ex.dateTbc!==!!r.dateTbc || norm(ex.op)!==norm(r.op) || norm(ex.as)!==norm(r.as) ? "upd":"same") : "new";
       const line=[key, r.date||r.dateText||"", r.time||r.timeText||""].join("|");
       if(seenLine.has(line)) status="dup"; seenLine.add(line);
-      return {...r, key, ex, status};
+      const compOnly = status==="upd" && (ex.comp||"")!==(r.comp||"") && ["date","time","dateText","timeText","venue","tv","vc"].every(k=>(ex[k]||"")===(r[k]||"")) && !!ex.dateTbc===!!r.dateTbc && norm(ex.op)===norm(r.op) && norm(ex.as)===norm(r.as);
+      return {...r, key, ex, status, compOnly};
     });
-    const n = s=>impRows.filter(r=>r.status===s).length;
+    const n = s=>impRows.filter(r=>r.status===s).length, nComp = impRows.filter(r=>r.compOnly).length;
     const unknown = uniq(impRows.flatMap(r=>[r.op,r.as]).filter(x=>x && !known[norm(x)]));
     const near = Object.fromEntries(unknown.map(x=>[x, nearName(x, known)]).filter(e=>e[1]));
     $("impSummary").innerHTML = `<b style="color:var(--ink)">${impRows.length}</b> αγώνες στο αρχείο: <span class="st new">${n("new")} νέοι</span> · <span class="st upd">${n("upd")} με αλλαγές</span> · <span class="st same">${n("same")} ίδιοι</span>${n("dup")?` · ${n("dup")} διπλές γραμμές (παραλείπονται)`:""}`
       + (impRows.some(r=>r.warn)?`<br><span class="err">⚠ ${impRows.filter(r=>r.warn).length} αγώνες με ύποπτη ημερομηνία (π.χ. γρ. ${impRows.find(r=>r.warn).line}: ${fmtDate(impRows.find(r=>r.warn).date)}) – διόρθωσέ τες στο Excel ή μετά την εισαγωγή.</span>`:"")
       + (unknown.length?`<br><span class="unk">Νέα ονόματα που θα προστεθούν: ${unknown.map(x=>esc(x)+(near[x]?` <b>(μήπως «${esc(near[x])}»;)</b>`:"")).join(", ")}</span>${Object.keys(near).length?`<br><span class="note">Αν είναι το ίδιο άτομο, διόρθωσε το όνομα στο Excel και φόρτωσέ το ξανά.</span>`:""}`:"")
+      + (nComp?`<br><span class="note">${nComp===1?"1 αγώνας αλλάζει":nComp+" αγώνες αλλάζουν"} μόνο <b>διοργάνωση</b>: κρατούν αναθέσεις, αμοιβές και πληρωμές, χωρίς email και χωρίς ένδειξη «Άλλαξε» στους χρήστες.</span>`:"")
       + (parsed.skipped.length?`<br><span class="err">Παραλείφθηκαν ${parsed.skipped.length} γραμμές: ${parsed.skipped.slice(0,3).map(s=>`γρ. ${s.line}`).join(", ")}${parsed.skipped.length>3?"…":""}</span>`:"");
     const lab={new:"ΝΕΟΣ",upd:"ΑΛΛΑΓΗ",same:"ΙΔΙΟΣ",dup:"ΔΙΠΛΟΣ"};
     let lastComp=null;
@@ -4353,7 +4361,7 @@ $("impGo").onclick = async ()=>{
   try{ await ensureRoster(todo.flatMap(r=>[r.op,r.as])); }catch{ $("impErr").hidden=false; $("impErr").textContent="Η εισαγωγή απέτυχε."; return; }
   try{ const hv={}; todo.forEach(r=>{ if(r.home&&r.venue&&!hv[norm(r.home)]) hv[norm(r.home)]=r.venue; }); await ensureLists(todo.flatMap(r=>[r.home,r.away]), todo.map(r=>r.venue), hv); }catch{}
   for(const r of todo){
-    const {line,status,ex,warn,extra,...f} = r;
+    const {line,status,ex,warn,extra,compOnly,...f} = r;
     try{
       let m;
       if(ex){
@@ -4362,7 +4370,8 @@ $("impGo").onclick = async ()=>{
       } else {
         m = {...f, id:db.collection("sched").doc().id, fee_op:f.op?fOp:0, fee_as:f.as?fAs:0, paid_op:false, paid_as:false, paidDate_op:"", paidDate_as:"", notes:extra?"Επίσης: "+extra:"", hidden:$("impHidden").checked, createdAt:Date.now()};
       }
-      await syncAndSave(m, ex);
+      /* only the competition corrected: assignments, fees and payments stay; no «Άλλαξε» badge and no email to the users */
+      await syncAndSave(m, compOnly ? {...ex, comp:f.comp, key:f.key} : ex);
     }catch{ failed++; }
     done++; bar.style.width = (done/todo.length*100)+"%";
   }
