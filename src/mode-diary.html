@@ -5,9 +5,9 @@
 /* Layout: scoreboard strip of totals, filter bar, match log as rows (cards on phone), slide-in form */
 :root{
   --bgimg:linear-gradient(180deg,#e9eff8 0,#eef2f9 420px,#f3f5f9 900px); --shadow:0 1px 2px rgba(20,33,58,.05),0 3px 10px rgba(20,33,58,.06);
-  --ink:#14213a; --bg:#f3f5f9; --surface:#ffffff; --line:#d9dfea; --muted:#5d6b84;
-  --accent:#f0821e; --accent-ink:#ffffff; --blue:#2a7fd4;
-  --good:#1d8a52; --good-bg:#e3f4ea; --warn:#b4530b; --warn-bg:#fdeedd;
+  --ink:#14213a; --bg:#f3f5f9; --surface:#ffffff; --line:#d9dfea; --muted:#526078;
+  --accent:#f0821e; --accent-ink:#14213a; --accent-t:#a34808; --blue-t:#1d66b0;  --blue:#2a7fd4;
+  --good:#13723f; --good-bg:#e3f4ea; --warn:#a84c08; --warn-bg:#fdeedd;
   --sq:#e6eaf2; --head:#14213a; --head-ink:#f3f5f9;
   --f-display:"Fira Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -15,11 +15,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
-  --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0;
+  --accent:#ff9a3d; --accent-ink:#1a1206; --accent-t:var(--accent); --blue-t:var(--blue); --blue:#5aa5f0;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
-  --accent:#ff9a3d; --accent-ink:#1a1206; --blue:#5aa5f0;
+  --accent:#ff9a3d; --accent-ink:#1a1206; --accent-t:var(--accent); --blue-t:var(--blue); --blue:#5aa5f0;
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -104,7 +104,7 @@ h1 .tag{font-style:normal;font-size:.5em;vertical-align:middle;background:var(--
 .ftog{display:none;position:relative;flex:0 0 auto;width:40px;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0;color:var(--ink);cursor:pointer}
 .ftog svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .ftog[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.ftog .n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#fff;font:700 10.5px/17px system-ui,sans-serif;text-align:center;padding:0 4px;font-style:normal}
+.ftog .n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:700 10.5px/17px system-ui,sans-serif;text-align:center;padding:0 4px;font-style:normal}
 @media (max-width:720px){ .ftog{display:flex} .filters.fold>.f:not(.grow){display:none} .filters>.f.grow{flex:1 1 100%;order:-1} }
 .pay:not([disabled]):hover{border-color:currentColor}
 .pay[disabled]{cursor:default}
@@ -129,10 +129,10 @@ details.drow .dr-when{font-size:12.5px;color:var(--muted)}
 details.drow .dr-teams{grid-column:1;font-weight:600;line-height:1.25}
 details.drow .dr-fee{grid-row:1 / span 2;grid-column:2;font-family:var(--f-mono,monospace);font-size:13px;font-weight:600;white-space:nowrap}
 details.drow.due .dr-fee{color:var(--warn)}details.drow.done .dr-fee{color:var(--good)}
-.cmd{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;font-weight:600;color:var(--blue);border:1px dashed var(--blue);border-radius:999px;padding:1px 9px;line-height:1.5}
+.cmd{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;font-weight:600;color:var(--blue-t);border:1px dashed var(--blue);border-radius:999px;padding:1px 9px;line-height:1.5}
 .cmdbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 10px 0;padding:8px 12px;border-radius:10px;font-size:13.5px;background:color-mix(in srgb,var(--blue) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line))}
-.cmdbar b{color:var(--blue)}.cmdbar .btn{margin-left:auto;padding:5px 12px}
-details.drow .dr-cmd{color:var(--blue);font-weight:700;white-space:nowrap}
+.cmdbar b{color:var(--blue-t)}.cmdbar .btn{margin-left:auto;padding:5px 12px}
+details.drow .dr-cmd{color:var(--blue-t);font-weight:700;white-space:nowrap}
 details.drow.up{border-left-color:var(--line)}details.drow.up .dr-fee{color:var(--muted)}
 details.drow .chev{grid-row:1 / span 2;grid-column:3;color:var(--muted);transition:transform .15s}
 details.drow[open] .chev{transform:rotate(180deg)}
@@ -188,6 +188,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .tvs{margin:0 6px}
 .tlg{width:24px;height:24px;object-fit:contain;flex:none}
 .tmw{display:flex;flex-wrap:wrap;align-items:center;row-gap:3px}
+[aria-invalid="true"]{border-color:var(--bad,#c43a2c)!important;box-shadow:0 0 0 1px var(--bad,#c43a2c)}
 </style>
 
 <div class="wrap">
@@ -205,6 +206,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
       <button class="btn primary" id="btnAdd" type="button">+ Νέος αγώνας</button>
     </div>
   </header>
+<main>
 
   <section class="board" aria-label="Σύνολα φιλτραρισμένων αγώνων">
     <div class="cell"><div class="k">Αγώνες</div><div class="v" id="sMatches">0</div></div>
@@ -230,6 +232,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
   </section>
   <div class="privacy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <b>Προσωπικό ημερολόγιο.</b> Μόνο εσύ βλέπεις τους αγώνες που γράφεις εδώ, ούτε οι διαχειριστές. Οι αναθέσεις σου από το Check Mate μπαίνουν εδώ μόνες τους· εσύ σημειώνεις πότε πληρώθηκες και συγκρίνεις με όσα δείχνει το Check Mate. Οι αμοιβές προτείνονται από το Check Mate και μπορείς να τις αλλάξεις.</div>
   <div class="status" id="status"></div>
+</main>
 </div>
 
 <dialog id="dlg">
@@ -265,7 +268,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
     <div class="fsec">Σημειώσεις</div>
     <div class="f"><label for="iNotes" class="sr">Σημειώσεις</label><textarea id="iNotes" placeholder="Challenges, προβλήματα εξοπλισμού, τρόπος πληρωμής…"></textarea></div>
     </fieldset>
-    <div class="note" id="frmErr" hidden></div>
+    <div class="note" id="frmErr" role="alert" hidden></div>
     <div class="foot">
       <div id="delWrap"></div>
       <div class="actions">
@@ -452,6 +455,11 @@ function showErr(err){ $("frmErr").hidden=false; $("frmErr").textContent =
   err?.code==="locked" ? "Ο αγώνας πληρώθηκε και μόνο ο διαχειριστής μπορεί να τον αλλάξει." :
   err?.code==="invalid_argument" ? "Δεν έχεις δικαίωμα γι' αυτή την αλλαγή. Οι πληρωμένοι αγώνες αλλάζουν μόνο από τον διαχειριστή." :
   "Η αποθήκευση απέτυχε. Δοκίμασε ξανά σε λίγο."; }
+/* empty required fields: red outline, cursor on the first one, the message is read aloud */
+function missing(ids,msg){ const bad=ids.filter(id=>!$(id).value.trim());
+  ids.forEach(id=>bad.includes(id)?$(id).setAttribute("aria-invalid","true"):$(id).removeAttribute("aria-invalid"));
+  if(!bad.length) return false; $("frmErr").hidden=false; $("frmErr").textContent=msg; $(bad[0]).focus(); return true; }
+$("frm").addEventListener("input", e=>{ if(e.target.getAttribute?.("aria-invalid")) e.target.removeAttribute("aria-invalid"); });
 $("frm").addEventListener("submit", async e => {
   e.preventDefault();
   const prevRow = editingId ? rows.find(r=>r.id===editingId) : null;
@@ -464,7 +472,7 @@ $("frm").addEventListener("submit", async e => {
     fee: isAdmin ? ($("iFee").value===""?0:Math.max(0,+$("iFee").value)) : FEES[role], paid:paidNow,
     paidDate:paidNow?(isAdmin?($("iPaidDate").value||today()):(prevRow?.paidDate||"")):"", notes:$("iNotes").value.trim()
   };
-  if(!d.date||!d.home||!d.away){ $("frmErr").hidden=false; $("frmErr").textContent="Συμπλήρωσε ημερομηνία και τις δύο ομάδες."; return; }
+  if(missing(["iDate","iHome","iAway"],"Συμπλήρωσε ημερομηνία και τις δύο ομάδες.")) return;
   if(!col){ $("frmErr").hidden=false; $("frmErr").textContent="Η αποθήκευση δεν είναι διαθέσιμη. Συνδέσου ξανά."; return; }
   $("btnSave").disabled = true;
   try{
