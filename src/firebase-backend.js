@@ -92,6 +92,10 @@
      ready. It cannot be tapped meanwhile; a thin line at the top shows it is updating. Kept per account on this
      device only, removed on sign-out. ---------- */
   const SNAP = "cm.snap." + (DIARY ? "di" : "cm"), LASTU = "cm.lastUid";
+  /* sign-out on a shared device: the personal data kept on this device go too (only the look — theme, palette, view — stays) */
+  const KEEP = /^(cm-theme|cm-palette|cm\.(view|tab|pastOrder|diaryOrder))$/;
+  const wipeLocal = () => { try{ Object.keys(localStorage).filter(k=>/^cm[.-]/.test(k) && !KEEP.test(k)).forEach(k=>localStorage.removeItem(k)); }catch{} };
+  const pendingOut = () => { let n=0; for(const k of ["cm.kitOut","cm.outbox"]){ try{ const v=JSON.parse(localStorage.getItem(k)||"null"); n += Array.isArray(v) ? v.length : (v && typeof v==="object" ? Object.keys(v).length : 0); }catch{} } return n; };
   const snapClear = () => { try{ localStorage.removeItem("cm.snap.cm"); localStorage.removeItem("cm.snap.di"); localStorage.removeItem(LASTU); }catch{} };
   const liveReady = () => { const r = document.getElementById("root"); if(!r) return false;
     if(r.querySelector("#cm-auth")) return "auth";
@@ -162,7 +166,11 @@
         palDraw(); };
       document.addEventListener("click", e => { if(!pb.hidden && !e.target.closest("#cm-palbox,#cm-pal")){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); } });
       document.addEventListener("keydown", e => { if(e.key === "Escape" && !pb.hidden){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); pbtn.focus(); } });
-      document.getElementById("cm-signout").onclick = async () => { snapClear(); await auth.signOut(); location.reload(); };
+      document.getElementById("cm-signout").onclick = async () => {
+        if(pendingOut() && !confirm("Υπάρχουν μηνύματα που δεν έχουν σταλεί ακόμα (χωρίς internet). Με την αποσύνδεση θα χαθούν. Αποσύνδεση;")) return;
+        snapClear(); wipeLocal(); await auth.signOut();
+        try{ await fs.terminate(); await fs.clearPersistence(); }catch{}   // the copy of the database kept on this device
+        location.reload(); };
     }
     return d;
   }
