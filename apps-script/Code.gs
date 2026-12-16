@@ -4,7 +4,7 @@
  * The app (signed in as an admin) POSTs {idToken, messages:[{to, subject, html}]}.
  * Before sending, this script checks:
  *   1. the Firebase ID token is valid (Identity Toolkit accounts:lookup), with a verified email;
- *   2. that account is an admin: Firestore users/<email> has role "admin"
+ *   2. that account is an admin: Firestore users/<email> has role "admin", or admins/<uid> exists
  *      (read with the caller's own token, so the database rules apply).
  * Emails go out from the Google account that deployed this script.
  *
@@ -70,9 +70,16 @@ function verifyAdmin_(idToken) {
     "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/(default)/documents/users/" + encodeURIComponent(email),
     { headers: { Authorization: "Bearer " + idToken }, muteHttpExceptions: true }
   );
-  if (doc.getResponseCode() !== 200) return null;
-  const f = JSON.parse(doc.getContentText()).fields || {};
-  return f.role && f.role.stringValue === "admin" ? email : null;
+  if (doc.getResponseCode() === 200) {
+    const f = JSON.parse(doc.getContentText()).fields || {};
+    if (f.role && f.role.stringValue === "admin") return email;
+  }
+  /* also an administrator listed by account in admins/<uid> (the same two ways as the database rules) */
+  const ad = UrlFetchApp.fetch(
+    "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/(default)/documents/admins/" + encodeURIComponent(u.localId),
+    { headers: { Authorization: "Bearer " + idToken }, muteHttpExceptions: true }
+  );
+  return ad.getResponseCode() === 200 ? email : null;
 }
 
 /* «Δεν μπορώ» from a user → one email to the admin (address from config/notify, not from the request) */
@@ -157,7 +164,8 @@ function lookup_(idToken) {
   );
   if (look.getResponseCode() !== 200) return null;
   const u = (JSON.parse(look.getContentText()).users || [])[0];
-  return u && u.localId ? u : null;
+  /* only accounts with a verified email (all Google sign-ins are) may send «Δεν μπορώ» / checklist remarks */
+  return u && u.localId && u.email && u.emailVerified ? u : null;
 }
 
 function esc_(s) {
