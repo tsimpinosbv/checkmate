@@ -36,9 +36,19 @@ service cloud.firestore {
     // (mail service address for «Δεν μπορώ») and config/prog (the programme without names, when the admin allows it). Everything else in config (admin emails, season reminder…) is admin-only.
     match /config/{doc} { allow read: if signedIn() && doc in ['app', 'fees', 'archive', 'public', 'prog']; }
 
-    // Mode 1 (match log): users add and edit open matches; paid ones are read-only. Closed unless that mode is switched on.
+    // Mode 1 (match log): users add and edit their own open matches; paid ones are read-only. Closed unless that mode is switched on.
     function logMode() { return get(/databases/$(database)/documents/config/app).data.get('mode', 'assign') == 'log'; }
-    match /matches/{doc} { allow read, write: if signedIn() && logMode(); }
+    // v163: users add matches as themselves (by = their uid), unpaid, at the set fee; they change or delete only their own.
+    // Administrators write everything (catch-all rule above).
+    function feeFor(role) { let p = /databases/$(database)/documents/config/fees; return (exists(p) ? get(p).data : {}).get(role, role == 'op' ? 80 : 40); }
+    function okMatch() { let d = request.resource.data;
+      return d.get('by', '') == request.auth.uid && d.get('paid', false) == false && d.role in ['op', 'as'] && d.fee == feeFor(d.role); }
+    match /matches/{doc} {
+      allow read: if signedIn() && logMode();
+      allow create: if signedIn() && logMode() && okMatch();
+      allow update: if signedIn() && logMode() && resource.data.get('by', '') == request.auth.uid && okMatch();
+      allow delete: if signedIn() && logMode() && resource.data.get('by', '') == request.auth.uid;
+    }
     match /paid/{doc}    { allow read: if signedIn() && logMode(); }
 
     // Mode 2 (assignments): users see the roster, manage their own claim, read their own assignments.
