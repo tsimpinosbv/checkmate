@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="167">
-<meta name="app-date" content="2026-12-18T10:53">
-<meta name="app-build" content="f754c85d24b7">
+<meta name="app-version" content="168">
+<meta name="app-date" content="2026-12-18T11:26">
+<meta name="app-build" content="1ca6514b67d2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -721,6 +721,8 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .askban ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .askban li{display:flex;flex-direction:column;gap:6px}.askban .askrow{display:flex;gap:6px;flex-wrap:wrap}
 .askban .askrow input{flex:1;min-width:180px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.askold{font-size:13px;color:var(--muted)}.askold summary{cursor:pointer;font-weight:600;color:var(--blue-t)}
+.askprev{padding:6px 0 0 8px;border-left:2px solid var(--line);margin-top:6px}.askhist{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
 .ask-flag{font-size:12.5px;font-weight:600;color:var(--blue-t);background:var(--blue-bg);border-radius:8px;padding:3px 9px;align-self:flex-start}
 .ask-flag .ic{width:14px;height:14px;vertical-align:-2px}
 .cant-flag{font-size:12.5px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:8px;padding:3px 9px;align-self:flex-start}
@@ -2685,7 +2687,7 @@ function renderAdmin(){
     ${(()=>{ const u=dbUsage(); return u.pct>=75 && tab!=="db" ? `<div class="banner dbwarn" role="status">${cmIcon("warn")}<span class="grow">Η βάση έχει γεμίσει κατά <b>${u.pct}%</b>. Κράτα αντίγραφο μιας παλιάς σεζόν στο Drive και αφαίρεσέ την από τη βάση.</span><button class="btn small primary" type="button" data-tab="db">Βάση</button></div>` : ""; })()}
     ${(()=>{ const L=cantList(); return L.length ? `<div class="banner cantban" role="alert">${IC.hand}<div class="grow"><b>${L.length===1?"Ένα άτομο δηλώνει":"Άτομα δηλώνουν"} ότι δεν μπορούν:</b><ul>${L.map(({m,r,c})=>`<li><span><b>${esc(m[r])}</b> (${ROLE[r]}) · ${esc(niceDate(m.date))} ${esc(m.time||"")} · ${esc(m.home)}${m.away?" – "+esc(m.away):""}${c.note?` · «${esc(c.note)}»`:""}</span>
         <span class="cantact"><button class="btn small" type="button" data-act="edit" data-id="${m.id}">✎ Αλλαγή</button><button class="btn small" type="button" data-act="cantack" data-id="${m.id}" data-role="${r}">✓ Το είδα</button></span></li>`).join("")}</ul></div></div>` : ""; })()}
-    ${(()=>{ const L=askList(); return L.length ? `<div class="banner askban" role="status">${IC.ask}<div class="grow"><b>${L.length===1?"Μία ερώτηση":L.length+" ερωτήσεις"} από συνεργάτες:</b><ul>${L.map(({m,r,a})=>`<li><span><b>${esc(m[r])}</b> (${ROLE[r]}) · ${esc(niceDate(m.date))} ${esc(m.time||"")} · ${esc(m.home)}${m.away?" – "+esc(m.away):""}<br>«${esc(a.q)}»</span>
+    ${(()=>{ const L=askList(); return L.length ? `<div class="banner askban" role="status">${IC.ask}<div class="grow"><b>${L.length===1?"Μία ερώτηση":L.length+" ερωτήσεις"} από συνεργάτες:</b><ul>${L.map(({m,r,a})=>`<li><span><b>${esc(m[r])}</b> (${ROLE[r]}) · ${esc(niceDate(m.date))} ${esc(m.time||"")} · ${esc(m.home)}${m.away?" – "+esc(m.away):""}<br>«${esc(a.q)}»${a.h?.length?`<details class="askold"><summary>Προηγούμενες (${a.h.length})</summary>${a.h.map(x=>`<div class="askprev">«${esc(x.q)}»${x.a?` → <b>${esc(x.a)}</b>`:""}</div>`).join("")}</details>`:""}</span>
         <span class="askrow"><input type="text" maxlength="300" placeholder="Η απάντησή σου…" aria-label="Απάντηση προς ${esc(m[r])}" data-askin="${m.id}_${r}"><button class="btn small primary" type="button" data-act="askans" data-id="${m.id}" data-role="${r}">Απάντηση</button><button class="btn small" type="button" data-act="askack" data-id="${m.id}" data-role="${r}">✓ Το είδα</button></span></li>`).join("")}</ul></div></div>` : ""; })()}
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="sched" aria-selected="${tab==="sched"}"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Πρόγραμμα</button>
@@ -2968,7 +2970,8 @@ function askOf(m, r){ const uid = m.sync?.[r]; if(!uid || !m.date || m.date < to
 function askList(){ const out=[]; sched.forEach(m=>RS.forEach(r=>{ const a=askOf(m,r); if(a && m[r] && !a.a && !a.ack) out.push({m,r,a}); }));
   return out.sort((x,y)=>(x.a.at||0)-(y.a.at||0)); }
 function askFlag(m, r){ const a=askOf(m,r); if(!a) return "";
-  return `<div class="ask-flag" title="${esc(a.a?"Απάντησες: "+a.a:"Χωρίς απάντηση")}">${IC.ask} «${esc(a.q)}»${a.a?" · ✓ απαντήθηκε":""}</div>`; }
+  const n=(a.h?.length||0)+1;
+  return `<div class="ask-flag" title="${esc(a.a?"Απάντησες: "+a.a:"Χωρίς απάντηση")}">${IC.ask} «${esc(a.q)}»${a.a?" · ✓ απαντήθηκε":""}${n>1?` · ${n} ερωτήσεις`:""}</div>`; }
 function cantList(){
   const out=[]; sched.forEach(m=>RS.forEach(r=>{ const c=cantOf(m,r); if(c && m[r] && !c.ack) out.push({m,r,c}); }));
   return out.sort((a,b)=>(a.m.date+(a.m.time||"")).localeCompare(b.m.date+(b.m.time||"")));
@@ -4794,14 +4797,16 @@ async function startUser(){
 function askBtn(i){ const a=myAsk[i.id]; if(a || askOpen===i.id) return "";
   return `<button type="button" class="askbtn" data-ask="${esc(i.id)}" data-askact="open">${IC.ask} Ερώτηση</button>`; }
 function askHtml(i){
-  const a=myAsk[i.id];
-  if(askOpen===i.id) return `<div class="askbox askform"><label for="askQ">Τι θέλεις να ρωτήσεις τον διαχειριστή για αυτόν τον αγώνα;</label>
-    <textarea id="askQ" rows="2" maxlength="300" placeholder="π.χ. ποιος φέρνει το σύστημα; τι ώρα ανοίγει το γήπεδο;">${a&&!a.a?esc(a.q):""}</textarea>
+  const a=myAsk[i.id], hist=(a&&Array.isArray(a.h))?a.h:[];
+  const qa=x=>`<div class="askq">${IC.ask} <b>Ρώτησες:</b> «${esc(x.q)}»</div>${x.a?`<div class="aska"><b>Απάντηση:</b> ${esc(x.a)}</div>`:""}`;
+  const older=hist.length?`<details class="askold"><summary>Προηγούμενες ερωτήσεις (${hist.length})</summary>${hist.map(x=>`<div class="askprev">${qa(x)}</div>`).join("")}</details>`:"";
+  if(askOpen===i.id) return `<div class="askbox askform">${a?`<div class="askhist">${older}<div class="askprev">${qa(a)}</div></div>`:""}<label for="askQ">${a?"Νέα ερώτηση για αυτόν τον αγώνα:":"Τι θέλεις να ρωτήσεις τον διαχειριστή για αυτόν τον αγώνα;"}</label>
+    <textarea id="askQ" rows="2" maxlength="300" placeholder="π.χ. ποιος φέρνει το σύστημα; τι ώρα ανοίγει το γήπεδο;"></textarea>
     <div class="cantbtns"><button type="button" class="btn small primary" data-ask="${esc(i.id)}" data-askact="send">${IC.ask} Αποστολή</button><button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="close">Άκυρο</button></div></div>`;
   if(!a) return "";
-  return `<div class="askbox${a.a?" ans":""}" role="status"><div class="grow"><div class="askq">${IC.ask} <b>Ρώτησες:</b> «${esc(a.q)}»</div>
-    ${a.a?`<div class="aska"><b>Απάντηση:</b> ${esc(a.a)}</div>`:`<div class="askw">Περιμένεις απάντηση· θα τη δεις εδώ.</div>`}</div>
-    <span class="cantact">${a.a?`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="open">Νέα ερώτηση</button>`:""}<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="del">${a.a?"Κλείσιμο":"Ακύρωση"}</button></span></div>`;
+  return `<div class="askbox${a.a?" ans":""}" role="status"><div class="grow">${older}${qa(a)}
+    ${a.a?"":`<div class="askw">Περιμένεις απάντηση· θα τη δεις εδώ.</div>`}</div>
+    <span class="cantact">${a.a?`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="open">Νέα ερώτηση</button>`:`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="del">Ακύρωση</button>`}</span></div>`;
 }
 function askWire(){
   $("app").addEventListener("click", async e=>{
@@ -4813,14 +4818,19 @@ function askWire(){
       const it=myItems.find(x=>x.id===id); const q=($("askQ")?.value||"").trim().slice(0,300);
       if(!it) return; if(!q){ $("askQ")?.setAttribute("aria-invalid","true"); $("askQ")?.focus(); return; }
       if(askBusy) return; askBusy=true; b.disabled=true;
-      try{ await ref.set({ask:{[id]:{q, at:Date.now(), date:it.date||"", home:it.home||"", away:it.away||"", role:it.role}}}, {merge:true});
+      /* v168: the earlier questions (with their answers) stay in h, oldest first */
+      const old=myAsk[id], h=old ? [...(Array.isArray(old.h)?old.h:[]), {q:old.q||"", at:old.at||0, a:old.a||"", aAt:old.aAt||0}].slice(-20) : [];
+      const entry={q, at:Date.now(), a:"", aAt:0, ack:false, date:it.date||"", home:it.home||"", away:it.away||"", role:it.role, ...(h.length?{h}:{})};
+      try{ await ref.update({ask:{...myAsk, [id]:entry}}).catch(()=>ref.set({ask:{[id]:entry}}, {merge:true}));
         askOpen=null; toast("Η ερώτηση στάλθηκε στον διαχειριστή"); cantMail(it, q, false, "ask"); }
       catch{ b.disabled=false; toast("Δεν στάλθηκε. Δοκίμασε ξανά."); }
       finally{ askBusy=false; }
       return;
     }
     if(act==="del"){ b.disabled=true;
-      const rest={...myAsk}; delete rest[id];
+      const rest={...myAsk}, cur=myAsk[id], h=(cur&&Array.isArray(cur.h))?cur.h:[];
+      if(h.length){ const last=h[h.length-1]; rest[id]={...cur, q:last.q, at:last.at, a:last.a, aAt:last.aAt, ack:true, h:h.slice(0,-1)}; }
+      else delete rest[id];
       try{ await ref.update({ask:rest}); }catch{ b.disabled=false; toast("Δεν έγινε. Δοκίμασε ξανά."); } }
   });
 }
