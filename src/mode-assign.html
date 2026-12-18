@@ -1695,6 +1695,13 @@ function cantOf(m, r){ const uid = m.sync?.[r]; if(!uid || m.hidden || !m.date |
 function cantFlag(m, r){ const c = cantOf(m, r); if(!c) return "";
   const d = new Date(c.at||0);
   return `<div class="cant-flag${c.ack?" ack":""}" title="Δήλωση στις ${fmtDate(ymd(d)).slice(0,5)} ${pad(d.getHours())}:${pad(d.getMinutes())}">${IC.hand} Δεν μπορεί${c.note?`: «${esc(c.note)}»`:""}</div>`; }
+/* v167: the answer also goes as a notification to that user's phone (if they turned notifications on) */
+async function pushAnswer(uid, m, txt){
+  try{ const s=await db.doc("config/public").get(); const n=s.exists?s.data():{}; if(!n.endpoint) return;
+    const ml=await claude.use("mail"); if(!ml) return;
+    await ml.send(n.endpoint, [], {extra:{kind:"pushanswer", to:uid, item:{home:m.home||"", away:m.away||"", answer:txt}}}); }
+  catch(e){ console.warn("push answer", e); }
+}
 /* v166 questions from users about a match (profiles/<uid>.ask.<matchId_role>) */
 document.addEventListener("input", e=>{ if(e.target.matches?.("#askQ,[data-askin]")) e.target.removeAttribute("aria-invalid"); });
 function askOf(m, r){ const uid = m.sync?.[r]; if(!uid || !m.date || m.date < today()) return null; return profilesAll[uid]?.ask?.[`${m.id}_${r}`] || null; }
@@ -2830,7 +2837,8 @@ document.addEventListener("click", async e => {
     if(act==="askans" && !txt){ const inp=document.querySelector(`[data-askin="${key}"]`); inp?.setAttribute("aria-invalid","true"); inp?.focus(); return; }
     b.disabled=true;
     try{ await w(()=>db.doc(`profiles/${uid}`).update(act==="askans" ? {[`ask.${key}.a`]:txt, [`ask.${key}.aAt`]:Date.now()} : {[`ask.${key}.ack`]:true}));
-      toast(act==="askans" ? "Η απάντηση φαίνεται πλέον στον αγώνα του συνεργάτη" : "Σημειώθηκε"); }
+      toast(act==="askans" ? "Η απάντηση φαίνεται πλέον στον αγώνα του συνεργάτη" : "Σημειώθηκε");
+      if(act==="askans") pushAnswer(uid, m, txt); }
     catch{ b.disabled=false; toast("Η αλλαγή απέτυχε"); }
   }
   if(act==="cantack"&&m){
@@ -3560,7 +3568,7 @@ function askWire(){
 async function cantMail(it, note, undo, kind){
   try{
     const s = await db.doc("config/public").get(); const n = s.exists ? s.data() : {};
-    if(!n.endpoint || !n.cant) return;
+    if(!n.endpoint || (!n.cant && kind!=="ask")) return;   // a question also goes as a notification, even with no email set
     const m = await claude.use("mail"); if(!m) return;
     const rn = uRoster.find(r=>r.id===myClaim?.rid)?.name || me?.name || me?.email || "";
     await m.send(n.endpoint, [], {senderName:n.senderName, extra:{kind:kind||"cant", item:{name:rn, email:me?.email||"", role:it.roleName||ROLE[it.role]||"", date:it.date?`${dayName(it.date)} ${fmtDate(it.date)}`:"", time:it.time||"", home:it.home||"", away:it.away||"", venue:it.venue||"", note:note||"", undo:!!undo}}});
