@@ -195,6 +195,7 @@
       document.addEventListener("keydown", e => { if(e.key === "Escape" && !pb.hidden){ pb.hidden = true; pbtn.setAttribute("aria-expanded","false"); pbtn.focus(); } });
       document.getElementById("cm-signout").onclick = async () => {
         if(pendingOut() && !confirm("Υπάρχουν μηνύματα που δεν έχουν σταλεί ακόμα (χωρίς internet). Με την αποσύνδεση θα χαθούν. Αποσύνδεση;")) return;
+        if(window.cmPush && cmPush.on()) await Promise.race([cmPush.disable(), new Promise(r => setTimeout(r, 3000))]);
         snapClear(); wipeLocal(); await auth.signOut();
         try{ await fs.terminate(); await fs.clearPersistence(); }catch{}   // the copy of the database kept on this device
         location.reload(); };
@@ -204,6 +205,7 @@
   /* ---------- account menu (top right): replaces the 🎨 / Αποσύνδεση / theme row at the bottom ---------- */
   const ME_IC = {
     inst:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+    bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>',
     about:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>',
     out:'<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>'};
   const initials = u => { const n=(u.displayName||u.email||"?").trim(); const w=n.split(/[\s@._-]+/).filter(Boolean);
@@ -228,15 +230,21 @@
         pop.innerHTML = `<div class="who"><b>${escH(cu.displayName||"Ο λογαριασμός μου")}</b><small>${escH(cu.email||"")}</small></div>
           <div class="lbl">Θέμα</div><div class="seg"><button type="button" data-th="light" aria-pressed="${!dark}">☀ Φωτεινό</button><button type="button" data-th="dark" aria-pressed="${dark}">☾ Σκοτεινό</button></div>
           <div class="lbl">Χρώματα</div><div class="pals">${PALS.map(([k,l,c1,c2])=>`<button type="button" data-pal="${k}" title="${l}" aria-label="Χρώματα: ${l}" aria-pressed="${pal===k}" style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></button>`).join("")}</div>
+          ${DIARY ? "" : `<button type="button" class="it" role="menuitem" data-me="push" aria-pressed="${pushOn()}">${ME_IC.bell}${pushOn() ? "Ειδοποιήσεις: <b>ενεργές</b>" : "Ενεργοποίηση ειδοποιήσεων"}</button>`}
           <hr><button type="button" class="it" role="menuitem" data-me="inst"${canInstall?"":" hidden"}>${ME_IC.inst}Εγκατάσταση εφαρμογής</button>
           <button type="button" class="it" role="menuitem" data-me="about"${document.querySelector("#cm-credit button")?"":" hidden"}>${ME_IC.about}Σχετικά</button>
           <button type="button" class="it out" role="menuitem" data-me="out">${ME_IC.out}Αποσύνδεση</button>`;
       };
-      pop.onclick = e => {
+      pop.onclick = async e => {
         const t = e.target.closest("button"); if(!t) return; e.stopPropagation();
         if(t.dataset.th){ try{ localStorage.setItem("cm-theme", t.dataset.th); }catch{} document.documentElement.setAttribute("data-theme", t.dataset.th); draw(); return; }
         if(t.dataset.pal){ const k=t.dataset.pal; if(k==="a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
           try{ k==="a" ? localStorage.removeItem("cm-palette") : localStorage.setItem("cm-palette", k); }catch{} draw(); return; }
+        if(t.dataset.me === "push"){ t.disabled = true;
+          try{ if(pushOn()){ if(confirm("Να σταματήσουν οι ειδοποιήσεις σε αυτή τη συσκευή;")) await pushDisable(); }
+               else if(await pushEnable()) (await navigator.serviceWorker.ready).showNotification("Check Mate", {body: "Οι ειδοποιήσεις είναι ενεργές σε αυτή τη συσκευή.", icon: "icons/icon-192.png", tag: "cm-test"}).catch(() => {}); }
+          catch(err){ console.warn(err); alert("Δεν έγινε. Δοκίμασε ξανά σε λίγο."); }
+          draw(); return; }
         close();
         if(t.dataset.me === "inst") document.getElementById("cm-install")?.click();
         if(t.dataset.me === "about") document.querySelector("#cm-credit button")?.click();
@@ -383,8 +391,50 @@
       if(!DIARY) fs.doc(`profiles/${u.uid}`).set({name:u.displayName||"", email:u.email||"", joinedAt:joined, via, seenAt:Date.now()}, {merge:true}).catch(()=>{});   // not awaited: the app does not wait for it
       updateDock();
       resolve(u);
+      pushRefresh();
     });
   });
+
+
+  /* ---------- notifications on the phone (v167): web push through Firebase Cloud Messaging ----------
+     Each device that turns them on (account menu) gets a token, kept in profiles/<uid>.pushTokens (and, for an
+     administrator, in pushAdmin/<uid>). The mail service (Apps Script) sends: a new «Ερώτηση» → the administrators,
+     an answer → that user. The notification itself is shown by sw.js. Nothing changes for anyone who leaves them off. */
+  const VAPID = "BCafw_IDJ3pg-3TmC2W6BcLUNhOe94vgwvptsCU88h4S00jLDdJSAfQBMOq2MGC_JNWdwm0h29Zikqmm6BqVMYY";
+  const PUSHK = "cm.push";
+  const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const pushOn = () => { try{ return localStorage.getItem(PUSHK) === "1" && Notification.permission === "granted"; }catch{ return false; } };
+  let msgLib = null;
+  const loadMsg = () => msgLib || (msgLib = new Promise((ok, no) => { if(firebase.messaging) return ok();
+    const sc = document.createElement("script"); sc.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"; sc.onload = () => ok(); sc.onerror = () => { msgLib = null; no(new Error("lib")); }; document.head.appendChild(sc); }));
+  async function pushToken(){
+    await loadMsg();
+    const reg = (await navigator.serviceWorker.getRegistration("./")) || (await navigator.serviceWorker.register("sw.js"));
+    await navigator.serviceWorker.ready;
+    return firebase.messaging().getToken({vapidKey: VAPID, serviceWorkerRegistration: reg});
+  }
+  async function pushStore(tok, add){
+    const u = await ready, ref = fs.doc(`profiles/${u.uid}`), s = await ref.get().catch(() => null);
+    let list = ((s && s.exists && s.data().pushTokens) || []).filter(x => x !== tok);
+    if(add) list = [tok, ...list].slice(0, 5);
+    await ref.set({pushTokens: list}, {merge: true});
+    if(await isAdmin()) await fs.doc(`pushAdmin/${u.uid}`).set({tokens: list, email: u.email || "", at: Date.now()}, {merge: true}).catch(() => {});
+  }
+  async function pushEnable(){
+    if(!pushOK()){ alert(isIOS() ? "Στο iPhone οι ειδοποιήσεις δουλεύουν μόνο όταν το Check Mate είναι εγκατεστημένο στην αρχική οθόνη (Safari → Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας») και ανοίγει από εκεί." : "Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις."); return false; }
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted"){ alert("Οι ειδοποιήσεις δεν επιτράπηκαν. Μπορείς να τις επιτρέψεις από τις ρυθμίσεις του browser ή του κινητού για αυτή τη σελίδα."); return false; }
+    const tok = await pushToken(); await pushStore(tok, true);
+    try{ localStorage.setItem(PUSHK, "1"); }catch{}
+    return true;
+  }
+  async function pushDisable(){
+    try{ const tok = await pushToken(); await pushStore(tok, false); await firebase.messaging().deleteToken(); }catch(e){ console.warn("push off", e); }
+    try{ localStorage.removeItem(PUSHK); }catch{}
+  }
+  /* each opening: the token can change (browser update, reinstall), so it is refreshed quietly */
+  const pushRefresh = () => { if(!DIARY && pushOn()) setTimeout(() => pushToken().then(t => pushStore(t, true)).catch(e => console.warn("push", e)), 4000); };
+  window.cmPush = { ok: pushOK, on: pushOn, enable: pushEnable, disable: pushDisable };
 
   let adminP = null;
   /* admin or not: both checks run together; the answer last seen on this device is used at once and checked in
