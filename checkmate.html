@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="168">
-<meta name="app-date" content="2026-12-18T11:26">
-<meta name="app-build" content="1ca6514b67d2">
+<meta name="app-version" content="169">
+<meta name="app-date" content="2026-12-18T13:28">
+<meta name="app-build" content="27c651d31e55">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -4806,7 +4806,7 @@ function askHtml(i){
   if(!a) return "";
   return `<div class="askbox${a.a?" ans":""}" role="status"><div class="grow">${older}${qa(a)}
     ${a.a?"":`<div class="askw">Περιμένεις απάντηση· θα τη δεις εδώ.</div>`}</div>
-    <span class="cantact">${a.a?`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="open">Νέα ερώτηση</button>`:`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="del">Ακύρωση</button>`}</span></div>`;
+    <span class="cantact">${a.a?`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="open">Νέα ερώτηση</button><button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="clear" title="Σβήνει τις ερωτήσεις και τις απαντήσεις αυτού του αγώνα">Εκκαθάριση</button>`:`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="del">Ακύρωση</button>`}</span></div>`;
 }
 function askWire(){
   $("app").addEventListener("click", async e=>{
@@ -4825,6 +4825,15 @@ function askWire(){
         askOpen=null; toast("Η ερώτηση στάλθηκε στον διαχειριστή"); cantMail(it, q, false, "ask"); }
       catch{ b.disabled=false; toast("Δεν στάλθηκε. Δοκίμασε ξανά."); }
       finally{ askBusy=false; }
+      return;
+    }
+    /* v169: the user clears the whole conversation of this match once it is no longer needed */
+    if(act==="clear"){
+      const n=1+((myAsk[id]?.h?.length)||0);
+      if(!confirm(n>1?`Να σβηστούν οι ${n} ερωτήσεις και οι απαντήσεις τους για αυτόν τον αγώνα;`:"Να σβηστεί η ερώτηση και η απάντηση για αυτόν τον αγώνα;")) return;
+      const rest={...myAsk}; delete rest[id]; b.disabled=true;
+      const FV=window.firebase?.firestore?.FieldValue;
+      try{ await ref.update(FV ? {[`ask.${id}`]:FV.delete()} : {ask:rest}); toast("Τα μηνύματα σβήστηκαν"); }catch{ b.disabled=false; toast("Δεν έγινε. Δοκίμασε ξανά."); }
       return;
     }
     if(act==="del"){ b.disabled=true;
