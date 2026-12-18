@@ -25,7 +25,7 @@ const MAX_MESSAGES = 60;
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
-    if (body.kind === "cant") return json_(cantMail_(body));
+    if (body.kind === "cant" || body.kind === "ask") return json_(cantMail_(body));   // «Ερώτηση» (v166) goes the same way
     if (body.kind === "kitnote") return json_(kitNoteMail_(body));
     const admin = verifyAdmin_(body.idToken);
     if (!admin) return json_({ ok: false, error: "forbidden" });
@@ -104,14 +104,15 @@ function cantMail_(body) {
   const who = t("name") || esc_(u.email || "Χρήστης");
   const game = [t("home"), t("away")].filter(String).join(" – ");
   const when = [t("date"), t("time")].filter(String).join(" · ");
-  const subject = (it.undo ? "Check Mate: ακύρωση «Δεν μπορώ» — " : "Check Mate: «Δεν μπορώ» — ") + String(it.name || u.email || "").slice(0, 80);
-  const rows = [["Άτομο", who], ["Θέση", t("role")], ["Αγώνας", game], ["Ημέρα", when], ["Γήπεδο", t("venue")], ["Λόγος", it.undo ? "" : t("note")]]
+  const ask = body.kind === "ask";
+  const subject = (ask ? "Check Mate: Ερώτηση — " : it.undo ? "Check Mate: ακύρωση «Δεν μπορώ» — " : "Check Mate: «Δεν μπορώ» — ") + String(it.name || u.email || "").slice(0, 80);
+  const rows = [["Άτομο", who], ["Θέση", t("role")], ["Αγώνας", game], ["Ημέρα", when], ["Γήπεδο", t("venue")], [ask ? "Ερώτηση" : "Λόγος", it.undo ? "" : t("note")]]
     .filter(r => r[1]).map(r => '<tr><td style="padding:4px 12px 4px 0;color:#667">' + r[0] + '</td><td style="padding:4px 0"><b>' + r[1] + "</b></td></tr>").join("");
   const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#14213a">' +
-    (it.undo ? "<p>Ο/Η <b>" + who + "</b> <b>ακύρωσε</b> τη δήλωση «Δεν μπορώ»· μπορεί τελικά να καλύψει τον αγώνα.</p>"
+    (ask ? "<p>❓ Ο/Η <b>" + who + "</b> έχει μια <b>ερώτηση</b> για τον αγώνα:</p>" : it.undo ? "<p>Ο/Η <b>" + who + "</b> <b>ακύρωσε</b> τη δήλωση «Δεν μπορώ»· μπορεί τελικά να καλύψει τον αγώνα.</p>"
              : "<p>✋ Ο/Η <b>" + who + "</b> δηλώνει ότι <b>δεν μπορεί</b> να καλύψει τον αγώνα:</p>") +
     '<table style="border-collapse:collapse">' + rows + "</table>" +
-    '<p style="color:#667;font-size:13px">Ανοίξτε το Check Mate → Πρόγραμμα για αλλαγή ατόμου.</p></div>';
+    '<p style="color:#667;font-size:13px">' + (ask ? "Απαντήστε από το Check Mate (η απάντηση φαίνεται στον αγώνα του συνεργάτη) ή με απάντηση σε αυτό το email." : "Ανοίξτε το Check Mate → Πρόγραμμα για αλλαγή ατόμου.") + '</p></div>';
   const fromName = f.senderName && f.senderName.stringValue ? String(f.senderName.stringValue).slice(0, 80) : "Check Mate";
   const mail = { to: to, subject: subject.slice(0, 200), htmlBody: html, name: fromName };
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u.email || ""))) mail.replyTo = String(u.email);
