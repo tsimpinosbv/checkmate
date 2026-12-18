@@ -5,7 +5,7 @@
      Requests marked no-store / reload (the version check, the «Νέα έκδοση» button) always go to the server.
    - Firebase libraries, fonts and the Excel libraries (fixed versions on Google / cdnjs): kept on the phone.
    - Data (Firestore, sign-in, email) is not touched here: Firestore keeps its own copy on the phone. */
-const CACHE = "checkmate-v3";
+const CACHE = "checkmate-v4";
 const SHELL = ["./checkmate.html", "./imerologio.html", "./firebase-config.js", "./manifest.webmanifest", "./imerologio.webmanifest",
                "./icons/icon-192.png", "./icons/icon-512.png", "./icons/diary-192.png", "./icons/diary-512.png", "/suite-back.js"];
 const LIBS = ["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
@@ -74,5 +74,25 @@ self.addEventListener("fetch", e => {
     });
     if(hit){ e.waitUntil(net.catch(() => {})); return hit; }
     return net.catch(() => null).then(res => res || (req.mode === "navigate" ? mine(page(req.url)) : null)).then(r => r || Response.error());
+  }));
+});
+
+/* v167: notifications on the phone (web push from Firebase Cloud Messaging, sent by the mail service).
+   The message carries {title, body, url, tag} as data; tapping it opens / brings forward the app. */
+self.addEventListener("push", e => {
+  let d = {};
+  try{ const j = e.data ? e.data.json() : {}; d = {...(j.notification || {}), ...(j.data || {})}; }catch{ try{ d = {body: e.data.text()}; }catch{} }
+  e.waitUntil(self.registration.showNotification(d.title || "Check Mate", {
+    body: d.body || "", icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", tag: d.tag || undefined, renotify: !!d.tag,
+    data: {url: d.url || "./checkmate.html"}
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./checkmate.html", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
+    const open = list.find(c => c.url.split("#")[0].split("?")[0] === url.split("#")[0].split("?")[0]);
+    if(open){ open.postMessage({type: "cm-push"}); return open.focus(); }
+    return self.clients.openWindow(url);
   }));
 });
