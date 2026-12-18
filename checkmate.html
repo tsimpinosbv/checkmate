@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="165">
-<meta name="app-date" content="2026-12-18T09:54">
-<meta name="app-build" content="18609310d2a1">
+<meta name="app-version" content="166">
+<meta name="app-date" content="2026-12-18T10:33">
+<meta name="app-build" content="78216e00f50b">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -708,6 +708,21 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
 .cantform{flex-direction:column;align-items:stretch}.cantform label{font-weight:600}
 .cantform textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
 .cantform .cantbtns{display:flex;gap:8px;flex-wrap:wrap}
+.askbtn{align-self:flex-start;border:1px dashed color-mix(in srgb,var(--blue) 55%,transparent);background:none;color:var(--blue-t);font:600 13px var(--f-body);border-radius:999px;padding:5px 12px;cursor:pointer}
+.askbtn .ic,.askbox .ic{width:15px;height:15px;vertical-align:-2px}
+.acts>.askbox{flex:1 1 100%}
+.askbox{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--blue) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--blue) 30%,transparent);font-size:14px}
+.askbox.ans{background:color-mix(in srgb,var(--good) 9%,var(--surface));border-color:color-mix(in srgb,var(--good) 35%,transparent)}
+.askbox .grow{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px}.askbox .askw{color:var(--muted);font-size:13px}.askbox .aska b{color:var(--good)}
+.askform{flex-direction:column;align-items:stretch}.askform label{font-weight:600}
+.askform textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
+.askban{background:color-mix(in srgb,var(--blue) 8%,var(--surface));border-color:color-mix(in srgb,var(--blue) 35%,transparent);align-items:flex-start}
+.askban>.ic{width:22px;height:22px;flex:none;color:var(--blue-t)}
+.askban ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.askban li{display:flex;flex-direction:column;gap:6px}.askban .askrow{display:flex;gap:6px;flex-wrap:wrap}
+.askban .askrow input{flex:1;min-width:180px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ask-flag{font-size:12.5px;font-weight:600;color:var(--blue-t);background:var(--blue-bg);border-radius:8px;padding:3px 9px;align-self:flex-start}
+.ask-flag .ic{width:14px;height:14px;vertical-align:-2px}
 .cant-flag{font-size:12.5px;font-weight:700;color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:8px;padding:3px 9px;align-self:flex-start}
 .cant-flag.ack{opacity:.75;font-weight:600}
 .cant-flag.clash{color:var(--warn);background:var(--warn-bg)}
@@ -2218,7 +2233,8 @@ const IC = {
   eyeOff:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.7-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
   thumb:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zM7 10l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.7 21H7"/></svg>',
   wait:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  plus:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+  plus:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  ask:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 3.2M12 16.6v.1"/></svg>'
 };
 /* «Σήμερα» / «Αύριο» next to the date */
 const DAYS_LONG = ["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"], MONTHS_GEN = ["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
@@ -2609,6 +2625,7 @@ function renderAdmin(){
   const focus = document.activeElement?.id, ae = document.activeElement;
   const typed = ae && ae.dataset && ae.dataset.g && ae.type!=="checkbox" ? ae.value : null, gx = $("gwrap")?.scrollLeft || 0;
   let sel = null; try{ if(typed!==null && ae.type==="text") sel = [ae.selectionStart, ae.selectionEnd]; }catch{}
+  const askKeep={}; let askFoc=null; document.querySelectorAll("[data-askin]").forEach(x=>{ if(x.value) askKeep[x.dataset.askin]=x.value; if(x===ae) askFoc=x.dataset.askin; });   // answers being typed survive a refresh
   document.body.dataset.curtab = tab;   // (not data-tab: clicks look for [data-tab]) the round «+» shows on the Πρόγραμμα tab only
   document.body.classList.toggle("gridview", tab==="sched" && viewNow()==="grid");   // the sheet uses the whole screen width
   $("app").innerHTML = `
@@ -2618,6 +2635,8 @@ function renderAdmin(){
     ${(()=>{ const u=dbUsage(); return u.pct>=75 && tab!=="db" ? `<div class="banner dbwarn" role="status">${cmIcon("warn")}<span class="grow">Η βάση έχει γεμίσει κατά <b>${u.pct}%</b>. Κράτα αντίγραφο μιας παλιάς σεζόν στο Drive και αφαίρεσέ την από τη βάση.</span><button class="btn small primary" type="button" data-tab="db">Βάση</button></div>` : ""; })()}
     ${(()=>{ const L=cantList(); return L.length ? `<div class="banner cantban" role="alert">${IC.hand}<div class="grow"><b>${L.length===1?"Ένα άτομο δηλώνει":"Άτομα δηλώνουν"} ότι δεν μπορούν:</b><ul>${L.map(({m,r,c})=>`<li><span><b>${esc(m[r])}</b> (${ROLE[r]}) · ${esc(niceDate(m.date))} ${esc(m.time||"")} · ${esc(m.home)}${m.away?" – "+esc(m.away):""}${c.note?` · «${esc(c.note)}»`:""}</span>
         <span class="cantact"><button class="btn small" type="button" data-act="edit" data-id="${m.id}">✎ Αλλαγή</button><button class="btn small" type="button" data-act="cantack" data-id="${m.id}" data-role="${r}">✓ Το είδα</button></span></li>`).join("")}</ul></div></div>` : ""; })()}
+    ${(()=>{ const L=askList(); return L.length ? `<div class="banner askban" role="status">${IC.ask}<div class="grow"><b>${L.length===1?"Μία ερώτηση":L.length+" ερωτήσεις"} από συνεργάτες:</b><ul>${L.map(({m,r,a})=>`<li><span><b>${esc(m[r])}</b> (${ROLE[r]}) · ${esc(niceDate(m.date))} ${esc(m.time||"")} · ${esc(m.home)}${m.away?" – "+esc(m.away):""}<br>«${esc(a.q)}»</span>
+        <span class="askrow"><input type="text" maxlength="300" placeholder="Η απάντησή σου…" aria-label="Απάντηση προς ${esc(m[r])}" data-askin="${m.id}_${r}"><button class="btn small primary" type="button" data-act="askans" data-id="${m.id}" data-role="${r}">Απάντηση</button><button class="btn small" type="button" data-act="askack" data-id="${m.id}" data-role="${r}">✓ Το είδα</button></span></li>`).join("")}</ul></div></div>` : ""; })()}
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="sched" aria-selected="${tab==="sched"}"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Πρόγραμμα</button>
       <button role="tab" data-tab="lists" aria-selected="${tab==="lists"}"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Ομάδες & γήπεδα</button>
@@ -2633,6 +2652,7 @@ function renderAdmin(){
   if($("gwrap")) $("gwrap").scrollLeft = gx;
   { const tb=document.querySelector(".tabs"), sel=tb?.querySelector('[aria-selected="true"]'); if(tb && sel && tb.scrollWidth>tb.clientWidth){ const l=sel.offsetLeft-tb.offsetLeft, r=l+sel.offsetWidth; if(l<tb.scrollLeft+16 || r>tb.scrollLeft+tb.clientWidth-24) tb.scrollLeft=Math.max(0,l-40); } }
   if(gd.id && !$(gd.id)) gdClose();
+  document.querySelectorAll("[data-askin]").forEach(x=>{ const k=x.dataset.askin; if(askKeep[k]) x.value=askKeep[k]; if(k===askFoc){ x.focus({preventScroll:true}); try{ x.setSelectionRange(x.value.length,x.value.length); }catch{} } });
   if(focus && $(focus)){ const el=$(focus); if(typed!==null && el.value!==typed) el.value = typed; el.focus({preventScroll:true}); if(el.setSelectionRange && (el.type==="search"||el.type==="text")) try{ sel ? el.setSelectionRange(sel[0], sel[1]) : el.setSelectionRange(el.value.length, el.value.length); }catch{} if(gd.id===focus) gdOpen(el, typed!==null && typed!==(sched.find(x=>x.id===el.dataset.id)?.[el.dataset.g]??"") ? typed : ""); }
 }
 
@@ -2885,6 +2905,13 @@ function cantOf(m, r){ const uid = m.sync?.[r]; if(!uid || m.hidden || !m.date |
 function cantFlag(m, r){ const c = cantOf(m, r); if(!c) return "";
   const d = new Date(c.at||0);
   return `<div class="cant-flag${c.ack?" ack":""}" title="Δήλωση στις ${fmtDate(ymd(d)).slice(0,5)} ${pad(d.getHours())}:${pad(d.getMinutes())}">${IC.hand} Δεν μπορεί${c.note?`: «${esc(c.note)}»`:""}</div>`; }
+/* v166 questions from users about a match (profiles/<uid>.ask.<matchId_role>) */
+document.addEventListener("input", e=>{ if(e.target.matches?.("#askQ,[data-askin]")) e.target.removeAttribute("aria-invalid"); });
+function askOf(m, r){ const uid = m.sync?.[r]; if(!uid || !m.date || m.date < today()) return null; return profilesAll[uid]?.ask?.[`${m.id}_${r}`] || null; }
+function askList(){ const out=[]; sched.forEach(m=>RS.forEach(r=>{ const a=askOf(m,r); if(a && m[r] && !a.a && !a.ack) out.push({m,r,a}); }));
+  return out.sort((x,y)=>(x.a.at||0)-(y.a.at||0)); }
+function askFlag(m, r){ const a=askOf(m,r); if(!a) return "";
+  return `<div class="ask-flag" title="${esc(a.a?"Απάντησες: "+a.a:"Χωρίς απάντηση")}">${IC.ask} «${esc(a.q)}»${a.a?" · ✓ απαντήθηκε":""}</div>`; }
 function cantList(){
   const out=[]; sched.forEach(m=>RS.forEach(r=>{ const c=cantOf(m,r); if(c && m[r] && !c.ack) out.push({m,r,c}); }));
   return out.sort((a,b)=>(a.m.date+(a.m.time||"")).localeCompare(b.m.date+(b.m.time||"")));
@@ -2893,7 +2920,7 @@ function slotHtml(m, r){
   if(!m[r]) return `<div class="slot"><button type="button" class="add-slot" data-act="edit" data-id="${m.id}" title="Πάτα για να ορίσεις ${esc(rl(m,r))}">${IC.plus} ${esc(rl(m,r))}</button></div>`;
   const linked = !!uidForName(m[r]); const paid=!!m["paid_"+r];
   return `<div class="slot">
-    ${cantFlag(m, r)}<div class="nm">${(()=>{ const cn=cantOf(m, r), sv=cn ? {cls:"seen-cant", tip:`Δεν μπορεί${cn.note?": «"+esc(cn.note)+"»":""}`} : seenTag(m, r), tip = sv ? sv.tip : linked ? "Συνδεδεμένος λογαριασμός – βλέπει την ανάθεση" : "Δεν έχει συνδεθεί λογαριασμός"; return sv ? `<span class="seenic ${sv.cls}" data-tip="${tip}" title="${tip}" role="img" aria-label="${tip}">${sv.cls==="seen-ok"?IC.thumb:sv.cls==="seen-cant"?IC.hand:IC.wait}</span>` : `<span class="dot ${linked?"on":""}" title="${tip}"></span>`; })()}${esc(m[r])}${(()=>{ const u=unavailOn(m[r], m.date); return kitTag(m, r)+(u?`<span class="unav-flag" title="${esc(u.note?"Κώλυμα: "+u.note:"Έχει δηλώσει κώλυμα αυτή τη μέρα")}">${cmIcon("warn")} Κώλυμα</span>`:""); })()}</div>
+    ${cantFlag(m, r)}${askFlag(m, r)}<div class="nm">${(()=>{ const cn=cantOf(m, r), sv=cn ? {cls:"seen-cant", tip:`Δεν μπορεί${cn.note?": «"+esc(cn.note)+"»":""}`} : seenTag(m, r), tip = sv ? sv.tip : linked ? "Συνδεδεμένος λογαριασμός – βλέπει την ανάθεση" : "Δεν έχει συνδεθεί λογαριασμός"; return sv ? `<span class="seenic ${sv.cls}" data-tip="${tip}" title="${tip}" role="img" aria-label="${tip}">${sv.cls==="seen-ok"?IC.thumb:sv.cls==="seen-cant"?IC.hand:IC.wait}</span>` : `<span class="dot ${linked?"on":""}" title="${tip}"></span>`; })()}${esc(m[r])}${(()=>{ const u=unavailOn(m[r], m.date); return kitTag(m, r)+(u?`<span class="unav-flag" title="${esc(u.note?"Κώλυμα: "+u.note:"Έχει δηλώσει κώλυμα αυτή τη μέρα")}">${cmIcon("warn")} Κώλυμα</span>`:""); })()}</div>
     <div class="ln"><span class="role ${r}">${esc(rl(m,r))}</span><span class="fee${paid?" paid":""}">${eur(m["fee_"+r])}</span>
     <button class="pay ${paid?"yes mini":(m.date&&m.date>=today())?"up":"no"}" data-act="pay" data-id="${m.id}" data-role="${r}" ${paid?`aria-label="Πληρώθηκε" title="Πληρώθηκε${m["paidDate_"+r]?" "+fmtDate(m["paidDate_"+r]).slice(0,5):""} · πάτα για αλλαγή"`:`title="${(m.date&&m.date>=today())?"Δεν έχει γίνει ακόμα · πάτα αν πληρώθηκε προκαταβολικά":"Αλλαγή κατάστασης πληρωμής"}"`}>${paid?"✓":(m.date&&m.date>=today())?"Προσεχής":"● Εκκρεμεί"}</button></div>
     ${clashFlag(m, r)}
@@ -4007,6 +4034,15 @@ document.addEventListener("click", async e => {
   if(act==="logmode") $("logModeWrap").innerHTML = `<span class="confirm">Αλλαγή όλης της εφαρμογής σε «Ημερολόγιο αγώνων»; <button type="button" class="btn small primary" data-act="logmodeyes">Ναι</button><button type="button" class="btn small" data-act="logmodeno">Όχι</button></span>`;
   if(act==="logmodeno") $("logModeWrap").innerHTML = `<button class="btn small" type="button" data-act="logmode">Ενεργοποίηση ημερολογίου</button>`;
   if(act==="logmodeyes"){ try{ await db.doc("config/app").set({mode:"log", changedAt:Date.now()}); location.reload(); }catch{ toast("Η αλλαγή απέτυχε"); } }
+  if((act==="askans"||act==="askack")&&m){
+    const r=b.dataset.role, uid=m.sync?.[r]; if(!uid) return; const key=`${m.id}_${r}`;
+    const txt = act==="askans" ? (document.querySelector(`[data-askin="${key}"]`)?.value||"").trim().slice(0,300) : "";
+    if(act==="askans" && !txt){ const inp=document.querySelector(`[data-askin="${key}"]`); inp?.setAttribute("aria-invalid","true"); inp?.focus(); return; }
+    b.disabled=true;
+    try{ await w(()=>db.doc(`profiles/${uid}`).update(act==="askans" ? {[`ask.${key}.a`]:txt, [`ask.${key}.aAt`]:Date.now()} : {[`ask.${key}.ack`]:true}));
+      toast(act==="askans" ? "Η απάντηση φαίνεται πλέον στον αγώνα του συνεργάτη" : "Σημειώθηκε"); }
+    catch{ b.disabled=false; toast("Η αλλαγή απέτυχε"); }
+  }
   if(act==="cantack"&&m){
     const r=b.dataset.role, uid=m.sync?.[r]; if(!uid) return; b.disabled=true;
     try{ await w(()=>db.doc(`profiles/${uid}`).update({[`cant.${m.id}_${r}.ack`]:true})); toast("Σημειώθηκε· η ένδειξη μένει στον αγώνα μέχρι να αλλάξει το άτομο"); }
@@ -4623,6 +4659,7 @@ $("btnXlsx").onclick = async ()=>{
    ================================================================= */
 const COMPACT = matchMedia("(max-width:700px)");   // phone: finished assignments as short rows
 COMPACT.addEventListener?.("change", ()=>{ if(!isAdmin && myClaim) renderUser(); });
+let askOpen=null, myAsk={}, askBusy=false;   /* v166: «Ερώτηση» per match */
 let myItems=[], myClaim=undefined, uRoster=[], showPast=false, dueOnly=false, pastOpen=false, pastExp=new Set(), pastAsc=(()=>{ try{ return localStorage.getItem("cm.pastOrder")!=="desc"; }catch{ return true; } })(), myUnav={}, myUnavLoaded=false, mySeen={}, seenWriting=false, myCant={}, myKit={}, cantOpen=null, myPhone="", myPhoneShare=false, phoneOpen=false;
 /* «Το είδε»: when the user's page shows an upcoming assignment (new or changed), the time is saved in profiles/<uid>.seen,
    so the administrator knows the person has seen it. Nothing to press. */
@@ -4657,7 +4694,7 @@ async function startUser(){
     if(c.dataset.unavgo){ unavOpen=true; renderUser(); const d=$("unavDet"); if(d){ d.scrollIntoView({behavior:"smooth",block:"start"}); d.querySelector(".day:not([disabled])")?.focus({preventScroll:true}); } return; }
     if(c.dataset.seen){ const seen = ls.get("cm.seen", {}); seen[c.dataset.seen] = Date.now(); ls.set("cm.seen", seen); renderUser(); toast("Σημειώθηκε ως ενημερωμένο"); return; }
   });
-  db.doc(`profiles/${uid}`).onSnapshot(s=>{ myUnav=(s.exists&&s.data().unavail)||{}; mySeen=(s.exists&&s.data().seen)||{}; myCant=(s.exists&&s.data().cant)||{}; myKit=(s.exists&&s.data().kit)||{}; myPhone=(s.exists&&s.data().phone)||""; myPhoneShare=!!(s.exists&&s.data().phoneShare); myUnavLoaded=true; if(!document.querySelector("#unavBox :focus, .cantform :focus, .phonef :focus")) laterUser(); }, ()=>{});
+  db.doc(`profiles/${uid}`).onSnapshot(s=>{ myUnav=(s.exists&&s.data().unavail)||{}; mySeen=(s.exists&&s.data().seen)||{}; myCant=(s.exists&&s.data().cant)||{}; myAsk=(s.exists&&s.data().ask)||{}; myKit=(s.exists&&s.data().kit)||{}; myPhone=(s.exists&&s.data().phone)||""; myPhoneShare=!!(s.exists&&s.data().phoneShare); myUnavLoaded=true; if(!document.querySelector("#unavBox :focus, .cantform :focus, .askform :focus, .phonef :focus")) laterUser(); }, ()=>{});
   setTimeout(kitFlush, 4000);   // remarks written without internet go out now
   /* «Το τηλέφωνό μου»: saved in the user's own profile; the admin's app copies it to the partner's card */
   $("app").addEventListener("click", async e=>{
@@ -4691,16 +4728,52 @@ async function startUser(){
       try{ await ref.update({cant:rest}); toast("Η δήλωση ακυρώθηκε"); const it = myItems.find(x=>x.id===id) || was; if(it) cantMail({...it, role:it.role||was?.role}, "", true); }catch{ b.disabled=false; toast("Η ακύρωση απέτυχε"); }
     }
   });
-  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && !document.querySelector("#unavBox :focus")) renderUser(); });   // back to the app: count as seen
+  askWire();
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && !document.querySelector("#unavBox :focus, .askform :focus")) renderUser(); });   // back to the app: count as seen
+}
+/* v166 «Ερώτηση»: a short question about one match to the administrator. Kept in the user's own profile
+   (ask.<matchId_role> = {q, at, …}); the administrator answers in the app (a), which the user then sees on the card. */
+function askBtn(i){ const a=myAsk[i.id]; if(a || askOpen===i.id) return "";
+  return `<button type="button" class="askbtn" data-ask="${esc(i.id)}" data-askact="open">${IC.ask} Ερώτηση</button>`; }
+function askHtml(i){
+  const a=myAsk[i.id];
+  if(askOpen===i.id) return `<div class="askbox askform"><label for="askQ">Τι θέλεις να ρωτήσεις τον διαχειριστή για αυτόν τον αγώνα;</label>
+    <textarea id="askQ" rows="2" maxlength="300" placeholder="π.χ. ποιος φέρνει το σύστημα; τι ώρα ανοίγει το γήπεδο;">${a&&!a.a?esc(a.q):""}</textarea>
+    <div class="cantbtns"><button type="button" class="btn small primary" data-ask="${esc(i.id)}" data-askact="send">${IC.ask} Αποστολή</button><button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="close">Άκυρο</button></div></div>`;
+  if(!a) return "";
+  return `<div class="askbox${a.a?" ans":""}" role="status"><div class="grow"><div class="askq">${IC.ask} <b>Ρώτησες:</b> «${esc(a.q)}»</div>
+    ${a.a?`<div class="aska"><b>Απάντηση:</b> ${esc(a.a)}</div>`:`<div class="askw">Περιμένεις απάντηση· θα τη δεις εδώ.</div>`}</div>
+    <span class="cantact">${a.a?`<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="open">Νέα ερώτηση</button>`:""}<button type="button" class="btn small" data-ask="${esc(i.id)}" data-askact="del">${a.a?"Κλείσιμο":"Ακύρωση"}</button></span></div>`;
+}
+function askWire(){
+  $("app").addEventListener("click", async e=>{
+    const b=e.target.closest("[data-ask]"); if(!b) return;
+    const id=b.dataset.ask, act=b.dataset.askact, ref=db.doc(`profiles/${me.id}`);
+    if(act==="open"){ askOpen=id; renderUser(); $("askQ")?.focus(); return; }
+    if(act==="close"){ askOpen=null; renderUser(); return; }
+    if(act==="send"){
+      const it=myItems.find(x=>x.id===id); const q=($("askQ")?.value||"").trim().slice(0,300);
+      if(!it) return; if(!q){ $("askQ")?.setAttribute("aria-invalid","true"); $("askQ")?.focus(); return; }
+      if(askBusy) return; askBusy=true; b.disabled=true;
+      try{ await ref.set({ask:{[id]:{q, at:Date.now(), date:it.date||"", home:it.home||"", away:it.away||"", role:it.role}}}, {merge:true});
+        askOpen=null; toast("Η ερώτηση στάλθηκε στον διαχειριστή"); cantMail(it, q, false, "ask"); }
+      catch{ b.disabled=false; toast("Δεν στάλθηκε. Δοκίμασε ξανά."); }
+      finally{ askBusy=false; }
+      return;
+    }
+    if(act==="del"){ b.disabled=true;
+      const rest={...myAsk}; delete rest[id];
+      try{ await ref.update({ask:rest}); }catch{ b.disabled=false; toast("Δεν έγινε. Δοκίμασε ξανά."); } }
+  });
 }
 /* email to the admin for «Δεν μπορώ» (address set by the admin in Ειδοποιήσεις email). Best effort: the in-app notice is what counts. */
-async function cantMail(it, note, undo){
+async function cantMail(it, note, undo, kind){
   try{
     const s = await db.doc("config/public").get(); const n = s.exists ? s.data() : {};
     if(!n.endpoint || !n.cant) return;
     const m = await claude.use("mail"); if(!m) return;
     const rn = uRoster.find(r=>r.id===myClaim?.rid)?.name || me?.name || me?.email || "";
-    await m.send(n.endpoint, [], {senderName:n.senderName, extra:{kind:"cant", item:{name:rn, email:me?.email||"", role:it.roleName||ROLE[it.role]||"", date:it.date?`${dayName(it.date)} ${fmtDate(it.date)}`:"", time:it.time||"", home:it.home||"", away:it.away||"", venue:it.venue||"", note:note||"", undo:!!undo}}});
+    await m.send(n.endpoint, [], {senderName:n.senderName, extra:{kind:kind||"cant", item:{name:rn, email:me?.email||"", role:it.roleName||ROLE[it.role]||"", date:it.date?`${dayName(it.date)} ${fmtDate(it.date)}`:"", time:it.time||"", home:it.home||"", away:it.away||"", venue:it.venue||"", note:note||"", undo:!!undo}}});
   }catch(e){ console.warn("cant mail", e); }
 }
 /* checklist remarks waiting on this device (cm.kitOut) → email to the admins; kept until the mail service confirms */
@@ -5020,7 +5093,7 @@ function renderUser(){
     <dl>${i.comp?`<dt>Διοργάνωση</dt><dd>${esc(i.comp)}</dd>`:""}<dt>Θέση</dt><dd><span class="role ${i.role}">${esc(i.roleName||ROLE[i.role])}</span></dd>
       ${(i.crew ? i.crew : (i.partner ? [{role:i.role==="op"?"Βοηθός":"Χειριστής", name:i.partner, phone:i.partnerPhone}] : [])).map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}${c.phone && i.date>=t?` <a class="tel" href="tel:${esc(c.phone.replace(/[^\d+]/g,""))}" aria-label="Κλήση ${esc(c.name)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(c.phone)}</a>`:""}</dd>`).join("")}${i.vc?`<dt>VAR</dt><dd>${esc(i.vc)}</dd>`:""}${i.tv?`<dt>Κάλυψη</dt><dd>${esc(i.tv)}</dd>`:""}${i.dateTbc?`<dt>Σημ.</dt><dd>Η ημέρα/ώρα θα επιβεβαιωθεί</dd>`:""}
       ${i.notes?`<dt>Σημειώσεις</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
-    ${i.date>=t ? `<div class="acts">${cantHtml(i)}${kitBtn(i)}</div>` : ""}
+    ${i.date>=t ? `<div class="acts">${cantHtml(i)}${askBtn(i)}${kitBtn(i)}${askHtml(i)}</div>` : ""}
     <div class="bottom"><span class="fee">${eur(i.fee)} ${i.paid?"":payTag(i.pay)}</span><span class="pay ${i.paid?"yes":i.date>=t?"up":"no"}">${i.paid?`✓ Πληρώθηκε${i.paidDate?" "+fmtDate(i.paidDate).slice(0,5):""}`:i.date>=t?"Προσεχής":"● Εκκρεμεί"}</span></div>
   </article>`;
   /* finished assignments in two groups, closed until tapped (the choice stays while the app is open) */
