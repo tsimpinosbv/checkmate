@@ -1,6 +1,6 @@
 <title>Check Mate · Ημερολόγιο</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600;700&display=swap&subset=greek">
 <style>
 /* Layout: scoreboard strip of totals, filter bar, match log as rows (cards on phone), slide-in form */
 :root{
@@ -11,7 +11,7 @@
   --sq:#e6eaf2; --head:#14213a; --head-ink:#f3f5f9;
   --f-display:"Fira Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;   /* v165: numbers in the app font (tabular), not a typewriter face */
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
@@ -23,6 +23,7 @@
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
+body{font-variant-numeric:tabular-nums}
 body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
 button,input,select,textarea{font:inherit;color:inherit}
