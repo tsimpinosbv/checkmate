@@ -1239,6 +1239,7 @@ function undoToast(m, box){
     clearTimeout(outboxTimer); if(Object.keys(outbox).length) outboxTimer = setTimeout(flushNotes, 4000);
   };
 }
+const SCHED_MAX = 2000; let schedWarned = false;
 function toastLong(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; t.style.maxWidth="min(520px,calc(100vw - 32px))"; document.body.appendChild(t); setTimeout(()=>t.remove(),7000); }
 async function w(fn){ for(let i=0;;i++){ try{ return await fn(); }catch(e){ if(i<5 && (e?.code==="resource_exhausted"||e?.code==="unavailable")){ await sleep(400*2**i); continue; } throw e; } } }
 
@@ -1314,7 +1315,9 @@ function unavailOn(name, date){   // the person declared they cannot work that d
 function startAdmin(){
   $("adminActions").hidden = false;
   $("subtitle").textContent = "πίνακας διαχειριστή";
-  db.collection("sched").orderBy("date","asc").limit(2000).onSnapshot(s=>{ sched=s.docs.map(d=>({id:d.id,...d.data()})); ready.sched=true; laterAdmin(); checkPhones(); publishProg(); }, loadErr);
+  /* the newest 2000 are kept (if a season is never archived, the oldest drop out — not the coming matches); a note near the limit */
+  db.collection("sched").orderBy("date","desc").limit(SCHED_MAX).onSnapshot(s=>{ sched=s.docs.map(d=>({id:d.id,...d.data()})).reverse(); ready.sched=true;
+    if(s.size>=SCHED_MAX*0.9 && !schedWarned){ schedWarned=true; toastLong(`Το πρόγραμμα έχει ${s.size} αγώνες, κοντά στο όριο των ${SCHED_MAX}. Αφαίρεσε την παλιά σεζόν από την καρτέλα Βάση (κρατιέται αρχείο) για να φαίνονται όλοι.`); } laterAdmin(); checkPhones(); publishProg(); }, loadErr);
   db.collection("roster").limit(1000).onSnapshot(s=>{ roster=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,"el")); ready.roster=true; laterAdmin(); }, loadErr);
   db.collection("links").limit(1000).onSnapshot(s=>{ links={}; s.docs.forEach(d=>links[d.id]=d.data().uid); ready.links=true; laterAdmin(); }, loadErr);
   db.collection("claims").limit(1000).onSnapshot(s=>{ claims=s.docs.map(d=>({uid:d.id,...d.data()})); laterAdmin(); }, ()=>{});
