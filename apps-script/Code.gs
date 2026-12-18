@@ -27,6 +27,7 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
     if (body.kind === "cant" || body.kind === "ask") return json_(cantMail_(body));   // «Ερώτηση» (v166) goes the same way
     if (body.kind === "kitnote") return json_(kitNoteMail_(body));
+    if (body.kind === "pushanswer") return json_(pushAnswer_(body));   // v167: the admin answered → notification to that user
     const admin = verifyAdmin_(body.idToken);
     if (!admin) return json_({ ok: false, error: "forbidden" });
     const senderName = String(body.senderName || "Check Mate").slice(0, 80);
@@ -94,17 +95,24 @@ function cantMail_(body) {
     "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/(default)/documents/config/notify",
     { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }
   );
-  if (doc.getResponseCode() !== 200) return { ok: false, error: "no-config" };
-  const f = JSON.parse(doc.getContentText()).fields || {};
+  const ask = body.kind === "ask";
+  if (doc.getResponseCode() !== 200 && !ask) return { ok: false, error: "no-config" };
+  const f = doc.getResponseCode() === 200 ? (JSON.parse(doc.getContentText()).fields || {}) : {};
   const list = (f.adminAlert && f.adminAlert.stringValue ? String(f.adminAlert.stringValue) : "").split(/[,;\s]+/)
     .map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)).slice(0, 5);
-  if (!list.length) return { ok: false, error: "no-recipient" };
+  /* v167: a question also goes as a notification to the administrators' phones (those who turned them on) */
+  let pushed = 0;
+  if (ask) {
+    const it0 = body.item || {}, g = [it0.home, it0.away].filter(Boolean).map(String).join(" – ");
+    try { pushed = pushSend_(adminTokens_(), { title: "💬 Ερώτηση — " + String(it0.name || u.email || "").slice(0, 60),
+      body: ((g ? g + ": " : "") + String(it0.note || "")).slice(0, 240), url: "./checkmate.html", tag: "ask" }); } catch (e) {}
+  }
+  if (!list.length) return ask ? { ok: true, sent: 0, pushed: pushed } : { ok: false, error: "no-recipient" };
   const to = list.join(",");
   const it = body.item || {}, t = k => esc_(String(it[k] || "").slice(0, 300));
   const who = t("name") || esc_(u.email || "Χρήστης");
   const game = [t("home"), t("away")].filter(String).join(" – ");
   const when = [t("date"), t("time")].filter(String).join(" · ");
-  const ask = body.kind === "ask";
   const subject = (ask ? "Check Mate: Ερώτηση — " : it.undo ? "Check Mate: ακύρωση «Δεν μπορώ» — " : "Check Mate: «Δεν μπορώ» — ") + String(it.name || u.email || "").slice(0, 80);
   const rows = [["Άτομο", who], ["Θέση", t("role")], ["Αγώνας", game], ["Ημέρα", when], ["Γήπεδο", t("venue")], [ask ? "Ερώτηση" : "Λόγος", it.undo ? "" : t("note")]]
     .filter(r => r[1]).map(r => '<tr><td style="padding:4px 12px 4px 0;color:#667">' + r[0] + '</td><td style="padding:4px 0"><b>' + r[1] + "</b></td></tr>").join("");
@@ -117,7 +125,42 @@ function cantMail_(body) {
   const mail = { to: to, subject: subject.slice(0, 200), htmlBody: html, name: fromName };
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(u.email || ""))) mail.replyTo = String(u.email);
   MailApp.sendEmail(mail);
-  return { ok: true, sent: 1 };
+  return { ok: true, sent: 1, pushed: pushed };
+}
+
+/* ---------- v167: notifications on the phone (Firebase Cloud Messaging HTTP v1, with this script's own access) ----------
+   Devices that turned notifications on keep their token in profiles/<uid>.pushTokens; administrators also in pushAdmin/<uid>. */
+function fsGet_(path) {
+  const r = UrlFetchApp.fetch(FS_ROOT + "/" + path, { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null;
+}
+function arrVals_(f) { return ((f && f.arrayValue && f.arrayValue.values) || []).map(v => v.stringValue).filter(Boolean); }
+function adminTokens_() {
+  const j = fsGet_("pushAdmin?pageSize=50"), out = [];
+  ((j && j.documents) || []).forEach(d => arrVals_(d.fields && d.fields.tokens).forEach(t => { if (out.indexOf(t) < 0) out.push(t); }));
+  return out;
+}
+function pushSend_(tokens, data) {
+  const auth = "Bearer " + ScriptApp.getOAuthToken(), d = {};
+  Object.keys(data).forEach(k => d[k] = String(data[k] == null ? "" : data[k]));
+  let sent = 0;
+  (tokens || []).slice(0, 40).forEach(t => {
+    const r = UrlFetchApp.fetch("https://fcm.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/messages:send", {
+      method: "post", contentType: "application/json", headers: { Authorization: auth }, muteHttpExceptions: true,
+      payload: JSON.stringify({ message: { token: t, webpush: { headers: { Urgency: "high", TTL: "86400" }, data: d } } })
+    });
+    if (r.getResponseCode() === 200) sent++;
+  });
+  return sent;
+}
+function pushAnswer_(body) {
+  if (!verifyAdmin_(body.idToken)) return { ok: false, error: "forbidden" };
+  const uid = String(body.to || "");
+  if (!/^[A-Za-z0-9]{10,64}$/.test(uid)) return { ok: false, error: "bad-uid" };
+  const p = fsGet_("profiles/" + uid), toks = arrVals_(p && p.fields && p.fields.pushTokens);
+  if (!toks.length) return { ok: true, pushed: 0 };
+  const it = body.item || {}, g = [it.home, it.away].filter(Boolean).map(String).join(" – ");
+  return { ok: true, pushed: pushSend_(toks, { title: "✅ Απάντηση στην ερώτησή σου", body: ((g ? g + ": " : "") + String(it.answer || "")).slice(0, 240), url: "./checkmate.html", tag: "ans" }) };
 }
 
 /* remarks from a user's system checklist → one email to the admin(s) of config/notify.adminAlert */
