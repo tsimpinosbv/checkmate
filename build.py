@@ -10,7 +10,7 @@ def split(src):
     scripts=re.findall(r'<script>(.*?)</script>',src,re.S)
     return style.group(1), markup, scripts
 fonts='''<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">'''
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600;700&display=swap&subset=greek">'''
 v1=open('src/mode-log.html').read()
 v2=open('src/mode-assign.html').read().replace('/*__PARSER__*/','')
 parser=open('src/parse.js').read()
