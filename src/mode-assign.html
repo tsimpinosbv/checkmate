@@ -1,6 +1,6 @@
 <title>Check Mate Challenge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600;700&display=swap&subset=greek">
 <style>
 /* Supervisor: schedule table + people panel + import dialog. User: own assignment cards (read-only). */
 :root{
@@ -11,7 +11,7 @@
   --sq:#e6eaf2; --head:#14213a; --head-ink:#f3f5f9;
   --f-display:"Fira Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;   /* v165: numbers in the app font (tabular), not a typewriter face */
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
@@ -23,6 +23,7 @@
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --bad:#ff7b6b; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
+body{font-variant-numeric:tabular-nums}
 body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 body.gridview .wrap{max-width:1880px}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
@@ -676,6 +677,18 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 #minibar .mark{width:28px;height:28px}#minibar .mark .m-chk-o{stroke:var(--head)}
 #minibar b{font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em}#minibar b span{color:var(--accent-t)}
 #minibar button{margin-left:auto;border:0;background:color-mix(in srgb,var(--head-ink) 14%,transparent);color:var(--head-ink);width:32px;height:32px;border-radius:50%;cursor:pointer}
+/* v165: bar on scroll — tabs and «+ Νέα ανάθεση» for the administrator on a computer */
+#minibar .mbtabs{display:flex;gap:2px;margin-left:auto}#minibar .mbtabs[hidden],#minibar .mbadd[hidden]{display:none}
+#minibar .mbtabs button{margin:0;width:auto;height:32px;border-radius:8px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;background:none;color:color-mix(in srgb,var(--head-ink) 80%,transparent);font:600 13px var(--f-body)}
+#minibar .mbtabs button:hover{background:color-mix(in srgb,var(--head-ink) 12%,transparent)}
+#minibar .mbtabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--head-ink) 18%,transparent);color:var(--head-ink)}
+#minibar .mbtabs .ti{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#minibar .mbadd{margin:0 0 0 6px;width:auto;height:32px;border-radius:8px;padding:0 12px;background:var(--accent);color:var(--accent-ink);font:700 13px var(--f-body)}
+#minibar .mbtabs:not([hidden])~#mbTop{margin-left:6px}
+@media (max-width:1023px){#minibar .mbtabs,#minibar .mbadd{display:none!important}#minibar #mbTop{margin-left:auto!important}}
+/* v165: the ▾ and 📅 of each cell of the table appear on the row under the pointer or the cell being edited */
+@media (hover:hover){table.grid .gdd,table.grid .gcal{opacity:0;transition:opacity .12s}
+  table.grid tr:hover .gdd,table.grid tr:hover .gcal,table.grid td:focus-within .gdd,table.grid td:focus-within .gcal{opacity:1}}
 .mb-on .day-head{top:46px}.mb-on .panel.sched .comp-head{top:84px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cal-nav b{font-size:15px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -736,7 +749,7 @@ html.quick .splash{display:none}
     </div>
   </header>
 
-  <div id="minibar" aria-hidden="true"><span class="cmlogo"></span><button type="button" id="mbTop" tabindex="-1" aria-label="Στην αρχή">▲</button></div>
+  <div id="minibar" aria-hidden="true"><span class="cmlogo"></span><nav class="mbtabs" hidden></nav><button type="button" class="mbadd" id="mbAdd" tabindex="-1" hidden>+ Νέα ανάθεση</button><button type="button" id="mbTop" tabindex="-1" aria-label="Στην αρχή">▲</button></div>
   <main id="app">
     <div class="skel" aria-busy="true"><span class="sr">Φόρτωση…</span><div class="sk sk-bar"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
   </main>
@@ -859,7 +872,14 @@ const ROLE = {op:"Χειριστής", as:"Βοηθός", x:"Τρίτο άτομ
   }
   const hd = document.querySelector(".wrap > header"), mb = $("minibar");
   if(hd && mb && "IntersectionObserver" in window){
-    new IntersectionObserver(([e]) => document.documentElement.classList.toggle("mb-on", !e.isIntersecting), {threshold:0}).observe(hd);
+    /* v165: for the administrator on a computer the bar also carries the tabs and «+ Νέα ανάθεση», so there is no need to scroll back up */
+    const mbSync = () => { const real = [...document.querySelectorAll('.tabs [data-tab]')], adm = !$("adminActions").hidden && real.length;
+      const nav = mb.querySelector(".mbtabs"); nav.hidden = !adm; $("mbAdd").hidden = !adm; if(!adm) return;
+      nav.innerHTML = real.map(b=>`<button type="button" tabindex="-1" data-mbtab="${b.dataset.tab}" aria-pressed="${b.getAttribute("aria-selected")==="true"}">${b.innerHTML}</button>`).join(""); };
+    mb.addEventListener("click", e => { const t = e.target.closest("[data-mbtab]");
+      if(t){ document.querySelector(`.tabs [data-tab="${t.dataset.mbtab}"]`)?.click(); scrollTo({top:0, behavior:"smooth"}); setTimeout(mbSync, 50); }
+      if(e.target.closest("#mbAdd")) $("btnAdd").click(); });
+    new IntersectionObserver(([e]) => { if(!e.isIntersecting) mbSync(); document.documentElement.classList.toggle("mb-on", !e.isIntersecting); }, {threshold:0}).observe(hd);
     $("mbTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
   }
 })();
