@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="164">
-<meta name="app-date" content="2026-12-18T09:21">
-<meta name="app-build" content="965377e609fa">
+<meta name="app-version" content="165">
+<meta name="app-date" content="2026-12-18T09:54">
+<meta name="app-build" content="18609310d2a1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -37,7 +37,7 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
 <meta name="apple-mobile-web-app-title" content="Check Mate">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600&family=Fira+Mono:wght@500&display=swap&subset=greek">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Commissioner:wght@400;500;600;700&display=swap&subset=greek">
 <style>
 /* colour palettes (light and dark), chosen from the 🎨 button at the bottom of the page; A = default */
 :root[data-palette="b"][data-theme="light"]{--accent-ink:#12302f;--accent-t:#9a5400;--blue-t:#0a6b65;--head:#0f3d3e;--ink:#12302f;--accent:#e8890c;--blue:#0e8a83;--blue-bg:#dff3f1;--bg:#f2f7f6;--bgimg:linear-gradient(180deg,#e3f0ee 0,#eef5f4 420px,#f2f7f6 900px);--sq:#e2ecea;--line:#d3e2df;--muted:#4f6664}
@@ -80,7 +80,7 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
   --sq:#e6eaf2;
   --f-display:"Fira Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;   /* v165: numbers in the app font (tabular), not a typewriter face */
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
@@ -92,6 +92,7 @@ location.reload()});if(sw.startMessages)sw.startMessages()})();</script>
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --sq:#2b3341; color-scheme:dark}
 
 *{box-sizing:border-box}
+body{font-variant-numeric:tabular-nums}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -312,7 +313,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
   --sq:#e6eaf2; --head:#14213a; --head-ink:#f3f5f9;
   --f-display:"Fira Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;   /* v165: numbers in the app font (tabular), not a typewriter face */
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bgimg:none; --shadow:none; --ink:#f4f6f9; --bg:#11151d; --surface:#1f2633; --line:#3d4658; --muted:#c4cbd7;
@@ -324,6 +325,7 @@ dialog::backdrop{background:rgba(8,12,22,.55)}
   --good:#5fd394; --good-bg:#16352a; --warn:#ffb070; --warn-bg:#3a2614; --bad:#ff7b6b; --sq:#2b3341; --head:#0a101d; --head-ink:#e8edf6; color-scheme:dark}
 
 *{box-sizing:border-box}
+body{font-variant-numeric:tabular-nums}
 body{background:var(--bgimg) no-repeat,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 body.gridview .wrap{max-width:1880px}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
@@ -977,6 +979,18 @@ dialog .form>.foot{position:sticky;bottom:-20px;z-index:5;background:var(--surfa
 #minibar .mark{width:28px;height:28px}#minibar .mark .m-chk-o{stroke:var(--head)}
 #minibar b{font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em}#minibar b span{color:var(--accent-t)}
 #minibar button{margin-left:auto;border:0;background:color-mix(in srgb,var(--head-ink) 14%,transparent);color:var(--head-ink);width:32px;height:32px;border-radius:50%;cursor:pointer}
+/* v165: bar on scroll — tabs and «+ Νέα ανάθεση» for the administrator on a computer */
+#minibar .mbtabs{display:flex;gap:2px;margin-left:auto}#minibar .mbtabs[hidden],#minibar .mbadd[hidden]{display:none}
+#minibar .mbtabs button{margin:0;width:auto;height:32px;border-radius:8px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;background:none;color:color-mix(in srgb,var(--head-ink) 80%,transparent);font:600 13px var(--f-body)}
+#minibar .mbtabs button:hover{background:color-mix(in srgb,var(--head-ink) 12%,transparent)}
+#minibar .mbtabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--head-ink) 18%,transparent);color:var(--head-ink)}
+#minibar .mbtabs .ti{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#minibar .mbadd{margin:0 0 0 6px;width:auto;height:32px;border-radius:8px;padding:0 12px;background:var(--accent);color:var(--accent-ink);font:700 13px var(--f-body)}
+#minibar .mbtabs:not([hidden])~#mbTop{margin-left:6px}
+@media (max-width:1023px){#minibar .mbtabs,#minibar .mbadd{display:none!important}#minibar #mbTop{margin-left:auto!important}}
+/* v165: the ▾ and 📅 of each cell of the table appear on the row under the pointer or the cell being edited */
+@media (hover:hover){table.grid .gdd,table.grid .gcal{opacity:0;transition:opacity .12s}
+  table.grid tr:hover .gdd,table.grid tr:hover .gcal,table.grid td:focus-within .gdd,table.grid td:focus-within .gcal{opacity:1}}
 .mb-on .day-head{top:46px}.mb-on .panel.sched .comp-head{top:84px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cal-nav b{font-size:15px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -1037,7 +1051,7 @@ html.quick .splash{display:none}
     </div>
   </header>
 
-  <div id="minibar" aria-hidden="true"><span class="cmlogo"></span><button type="button" id="mbTop" tabindex="-1" aria-label="Στην αρχή">▲</button></div>
+  <div id="minibar" aria-hidden="true"><span class="cmlogo"></span><nav class="mbtabs" hidden></nav><button type="button" class="mbadd" id="mbAdd" tabindex="-1" hidden>+ Νέα ανάθεση</button><button type="button" id="mbTop" tabindex="-1" aria-label="Στην αρχή">▲</button></div>
   <main id="app">
     <div class="skel" aria-busy="true"><span class="sr">Φόρτωση…</span><div class="sk sk-bar"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
   </main>
@@ -1197,6 +1211,33 @@ html.quick .splash{display:none}
   #cm-auth .msg.ok{color:var(--good);background:#e3f4ea}
   #cm-auth .hint{color:var(--muted);font-size:13px;line-height:1.45;margin:0}
   #cm-auth p.lead{color:var(--muted);margin:0 0 14px;line-height:1.5}
+  /* account menu (v165): round button with the initials, top right of the header — theme, colours, install, about, sign-out */
+  #cm-me{order:1;position:relative;flex:none;margin-left:auto}
+  #cm-me>button{width:40px;height:40px;border-radius:50%;border:2px solid color-mix(in srgb,var(--head-ink,#fff) 55%,transparent);background:var(--accent,#f0821e);color:var(--accent-ink,#14213a);font:700 14px "Commissioner",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  #cm-me>button:focus-visible{outline:3px solid var(--head-ink,#fff);outline-offset:2px}
+  #cm-mepop{position:absolute;right:0;top:48px;z-index:70;width:min(290px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#14213a);border:1px solid var(--line,#d9dfea);border-radius:14px;box-shadow:0 14px 40px rgba(10,18,34,.28);padding:8px;font:14px "Commissioner",system-ui,sans-serif;text-align:left}
+  #cm-mepop[hidden]{display:none}
+  #cm-mepop .who{padding:8px 10px 10px;border-bottom:1px solid var(--line,#d9dfea);margin-bottom:6px}
+  #cm-mepop .who b{display:block;font-size:15px}#cm-mepop .who small{color:var(--muted,#526078);font-size:12.5px;overflow-wrap:anywhere}
+  #cm-mepop .lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#526078);padding:8px 10px 4px}
+  #cm-mepop .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 6px 4px;padding:3px;border-radius:10px;background:var(--sq,#e6eaf2)}
+  #cm-mepop .seg button{border:0;border-radius:8px;padding:7px;background:none;color:var(--ink,#14213a);font:600 13px "Commissioner",system-ui,sans-serif;cursor:pointer}
+  #cm-mepop .seg button[aria-pressed="true"]{background:var(--surface,#fff);box-shadow:0 1px 3px rgba(10,18,34,.18)}
+  #cm-mepop .pals{display:flex;gap:10px;padding:4px 12px 8px}
+  #cm-mepop .pals button{width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+  #cm-mepop .pals button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface,#fff),0 0 0 4px var(--blue,#2a7fd4)}
+  #cm-mepop .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px;border-radius:9px;color:var(--ink,#14213a);font:500 14px "Commissioner",system-ui,sans-serif;cursor:pointer;text-align:left}
+  #cm-mepop .it:hover,#cm-mepop .it:focus-visible{background:var(--sq,#e6eaf2);outline:none}
+  #cm-mepop .it[hidden]{display:none}
+  #cm-mepop .it svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+  #cm-mepop hr{border:0;border-top:1px solid var(--line,#d9dfea);margin:6px 0}
+  #cm-mepop .out{color:var(--bad,#c43a2c)}
+  body.cm-hasme #cm-credit{display:none!important}
+  body.cm-hasme{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  @media (min-width:721px){#cm-me{order:3;margin-left:0}}
+  @media (max-width:720px){header.cm-hasme{position:relative;padding-right:66px!important}header.cm-hasme #cm-me{position:absolute;top:14px;right:14px;margin:0}}
+  header.cm-hasme>.brand,header.cm-hasme>.brandcol,header.cm-hasme>:first-child{margin-right:auto}
+  header.cm-hasme{justify-content:flex-start}
   #cm-dock{position:static;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:28px auto 4px;padding:0 16px}
   #cm-dock button{font:600 12px "Commissioner",system-ui,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid #d9dfea;background:#fff;color:#14213a;cursor:pointer;box-shadow:0 1px 4px rgba(20,33,58,.12)}
   #cm-dock button.install{background:#f0821e;color:#fff;border-color:#f0821e}
@@ -1324,6 +1365,52 @@ html.quick .splash{display:none}
     }
     return d;
   }
+  /* ---------- account menu (top right): replaces the 🎨 / Αποσύνδεση / theme row at the bottom ---------- */
+  const ME_IC = {
+    inst:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+    about:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    out:'<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>'};
+  const initials = u => { const n=(u.displayName||u.email||"?").trim(); const w=n.split(/[\s@._-]+/).filter(Boolean);
+    return ((w[0]||"?")[0] + (w.length>1 ? w[w.length-1][0] : "")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleUpperCase("el-GR"); };
+  function meMenu(){
+    const u = auth && auth.currentUser, hd = document.querySelector(".wrap > header") || document.querySelector("header");
+    let me = document.getElementById("cm-me");
+    if(!u || !hd || document.body.classList.contains("cm-signin")){ if(me){ me.remove(); document.body.classList.remove("cm-hasme"); } return; }
+    if(!me){
+      me = document.createElement("div"); me.id = "cm-me";
+      me.innerHTML = `<button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cm-mepop"></button><div id="cm-mepop" role="menu" hidden></div>`;
+      hd.appendChild(me); hd.classList.add("cm-hasme"); document.body.classList.add("cm-hasme");
+      const btn = me.firstChild, pop = me.lastChild;
+      const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded","false"); };
+      btn.onclick = e => { e.stopPropagation(); if(!pop.hidden) return close(); draw(); pop.hidden = false; btn.setAttribute("aria-expanded","true"); pop.querySelector("button")?.focus(); };
+      document.addEventListener("click", e => { if(!pop.hidden && !me.contains(e.target)) close(); });
+      document.addEventListener("keydown", e => { if(e.key === "Escape" && !pop.hidden){ close(); btn.focus(); } });
+      const PALS = [["a","Κλασικό","#14213a","#f0821e"],["b","Γήπεδο","#0f3d3e","#e8890c"],["c","Βόλεϊ","#1d3a8a","#f5b400"],["d","Γραφίτης","#24282f","#e4572e"]];
+      const draw = () => {
+        const cu = auth.currentUser || u, dark = document.documentElement.getAttribute("data-theme") === "dark", pal = document.documentElement.getAttribute("data-palette") || "a";
+        const canInstall = !isStandalone() && (deferredPrompt || isIOS()) && getComputedStyle(document.getElementById("cm-install") || document.body).display !== "none";
+        pop.innerHTML = `<div class="who"><b>${escH(cu.displayName||"Ο λογαριασμός μου")}</b><small>${escH(cu.email||"")}</small></div>
+          <div class="lbl">Θέμα</div><div class="seg"><button type="button" data-th="light" aria-pressed="${!dark}">☀ Φωτεινό</button><button type="button" data-th="dark" aria-pressed="${dark}">☾ Σκοτεινό</button></div>
+          <div class="lbl">Χρώματα</div><div class="pals">${PALS.map(([k,l,c1,c2])=>`<button type="button" data-pal="${k}" title="${l}" aria-label="Χρώματα: ${l}" aria-pressed="${pal===k}" style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></button>`).join("")}</div>
+          <hr><button type="button" class="it" role="menuitem" data-me="inst"${canInstall?"":" hidden"}>${ME_IC.inst}Εγκατάσταση εφαρμογής</button>
+          <button type="button" class="it" role="menuitem" data-me="about"${document.querySelector("#cm-credit button")?"":" hidden"}>${ME_IC.about}Σχετικά</button>
+          <button type="button" class="it out" role="menuitem" data-me="out">${ME_IC.out}Αποσύνδεση</button>`;
+      };
+      pop.onclick = e => {
+        const t = e.target.closest("button"); if(!t) return; e.stopPropagation();
+        if(t.dataset.th){ try{ localStorage.setItem("cm-theme", t.dataset.th); }catch{} document.documentElement.setAttribute("data-theme", t.dataset.th); draw(); return; }
+        if(t.dataset.pal){ const k=t.dataset.pal; if(k==="a") document.documentElement.removeAttribute("data-palette"); else document.documentElement.setAttribute("data-palette", k);
+          try{ k==="a" ? localStorage.removeItem("cm-palette") : localStorage.setItem("cm-palette", k); }catch{} draw(); return; }
+        close();
+        if(t.dataset.me === "inst") document.getElementById("cm-install")?.click();
+        if(t.dataset.me === "about") document.querySelector("#cm-credit button")?.click();
+        if(t.dataset.me === "out") document.getElementById("cm-signout")?.click();
+      };
+    }
+    me.firstChild.textContent = initials(u);
+    me.firstChild.title = "Λογαριασμός: " + (u.displayName || u.email || ""); me.firstChild.setAttribute("aria-label", me.firstChild.title);
+  }
+  const escH = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function updateDock(){
     const d = dock();
     d.querySelector("#cm-install").hidden = isStandalone() || !(deferredPrompt || isIOS());
@@ -1331,6 +1418,7 @@ html.quick .splash{display:none}
     /* sit in the same bottom row as «Σχετικά» (from /suite-back.js) when it is there */
     const credit = document.getElementById("cm-credit");
     if(credit && d.parentNode !== credit){ credit.appendChild(d); d.style.margin = "0"; d.style.padding = "0"; }
+    try{ meMenu(); }catch(e){ console.warn(e); }
   }
   addEventListener("load", () => setTimeout(updateDock, 700));
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", updateDock); else updateDock();
@@ -1994,7 +2082,14 @@ const ROLE = {op:"Χειριστής", as:"Βοηθός", x:"Τρίτο άτομ
   }
   const hd = document.querySelector(".wrap > header"), mb = $("minibar");
   if(hd && mb && "IntersectionObserver" in window){
-    new IntersectionObserver(([e]) => document.documentElement.classList.toggle("mb-on", !e.isIntersecting), {threshold:0}).observe(hd);
+    /* v165: for the administrator on a computer the bar also carries the tabs and «+ Νέα ανάθεση», so there is no need to scroll back up */
+    const mbSync = () => { const real = [...document.querySelectorAll('.tabs [data-tab]')], adm = !$("adminActions").hidden && real.length;
+      const nav = mb.querySelector(".mbtabs"); nav.hidden = !adm; $("mbAdd").hidden = !adm; if(!adm) return;
+      nav.innerHTML = real.map(b=>`<button type="button" tabindex="-1" data-mbtab="${b.dataset.tab}" aria-pressed="${b.getAttribute("aria-selected")==="true"}">${b.innerHTML}</button>`).join(""); };
+    mb.addEventListener("click", e => { const t = e.target.closest("[data-mbtab]");
+      if(t){ document.querySelector(`.tabs [data-tab="${t.dataset.mbtab}"]`)?.click(); scrollTo({top:0, behavior:"smooth"}); setTimeout(mbSync, 50); }
+      if(e.target.closest("#mbAdd")) $("btnAdd").click(); });
+    new IntersectionObserver(([e]) => { if(!e.isIntersecting) mbSync(); document.documentElement.classList.toggle("mb-on", !e.isIntersecting); }, {threshold:0}).observe(hd);
     $("mbTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
   }
 })();
