@@ -324,6 +324,7 @@ function setupSeasonReminder() {
 }
 
 function seasonReminder() {
+  try { kitNagDaily(); } catch (e) { Logger.log("kitNag: " + e); }   // v171: same daily check, also the checklist reminder
   const r = UrlFetchApp.fetch(FS_ROOT + "/config/season", { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return "δεν έχει οριστεί ημερομηνία";
   const f = JSON.parse(r.getContentText()).fields || {};
@@ -346,4 +347,87 @@ function seasonReminder() {
   MailApp.sendEmail({ to: to.join(","), subject: "Check Mate: τέλος σεζόν " + season + " · αντίγραφα ασφαλείας", htmlBody: html, name: "Check Mate" });
   props.setProperty(key, day);
   return "στάλθηκε σε " + to.join(", ");
+}
+
+
+/* ---------- v171: reminder when an operator skips the checklist 3 matches in a row ----------
+ * Runs with the daily check above (09:00 Athens). For every operator with an account: the latest matches they worked as
+ * Χειριστής (played, visible, with a VAR system, from KIT_FROM) are looked at; if the newest 3 or more have no ticked item,
+ * one polite email goes to them, with the administrators (config/notify.adminAlert) in Cc and the list of those matches.
+ * The next one only after 3 more matches without the list. Off when config/notify.kitNag is false. */
+const KIT_FROM = "2026-12-14";
+function fsList_(path) {
+  let out = [], tok = "";
+  do {
+    const r = UrlFetchApp.fetch(FS_ROOT + "/" + path + "?pageSize=300" + (tok ? "&pageToken=" + encodeURIComponent(tok) : ""),
+      { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) break;
+    const j = JSON.parse(r.getContentText()); out = out.concat(j.documents || []); tok = j.nextPageToken || "";
+  } while (tok);
+  return out.map(d => ({ id: d.name.split("/").pop(), ...val_({ mapValue: { fields: d.fields || {} } }) }));
+}
+function val_(v) {
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(val_);
+  if ("mapValue" in v) { const o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(k => o[k] = val_(f[k])); return o; }
+  return null;
+}
+/* pure part (also tested outside Apps Script): → [{uid, name, email, matches:[…newest first]}] to remind */
+function kitNagPlan_(sched, kitx, profiles, done, today) {
+  const vc = s => /V\s*C[\s\-_.]*(\d+)/i.test(String(s || ""));
+  const kx = {}; kitx.forEach(k => kx[k.id] = k);
+  const by = {};
+  sched.forEach(m => {
+    const uid = m.sync && m.sync.op;
+    if (!uid || !m.op || !m.date || m.hidden || m.date < KIT_FROM || m.date >= today || !vc(m.vc)) return;
+    (by[uid] = by[uid] || []).push(m);
+  });
+  const out = [];
+  Object.keys(by).forEach(uid => {
+    const p = profiles[uid] || {}, list = by[uid].sort((a, b) => (b.date + (b.time || "")).localeCompare(a.date + (a.time || "")));
+    const filled = m => { const a = kx[m.id], b = p.kit && p.kit[m.id + "_op"];
+      return (a && +a.n > 0 && (!a.by || a.by === uid)) || (b && +b.n > 0); };
+    const streak = []; for (const m of list) { if (filled(m)) break; streak.push(m); }
+    const last = done[uid], i = last ? streak.findIndex(m => m.id === last) : -1;
+    const fresh = i < 0 ? streak : streak.slice(0, i);
+    if (fresh.length >= 3 && p.email) out.push({ uid: uid, name: p.name || list[0].op, email: p.email, matches: streak.slice(0, 10) });
+  });
+  return out;
+}
+function kitNagDaily() {
+  const cfg = fsGet_("config/notify"), f = (cfg && cfg.fields) || {};
+  if (f.kitNag && f.kitNag.booleanValue === false) return "off";
+  const cc = (f.adminAlert && f.adminAlert.stringValue ? String(f.adminAlert.stringValue) : "").split(/[,;\s]+/)
+    .map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)).slice(0, 5);
+  const fromName = f.senderName && f.senderName.stringValue ? String(f.senderName.stringValue).slice(0, 80) : "Check Mate";
+  const profiles = {}; fsList_("profiles").forEach(p => profiles[p.id] = p);
+  const props = PropertiesService.getScriptProperties(), done = {};
+  Object.keys(profiles).forEach(uid => { const v = props.getProperty("kitnag_" + uid); if (v) done[uid] = v; });
+  const today = Utilities.formatDate(new Date(), "Europe/Athens", "yyyy-MM-dd");
+  const plan = kitNagPlan_(fsList_("sched"), fsList_("kitx"), profiles, done, today);
+  const D = ["Κυρ", "Δευ", "Τρι", "Τετ", "Πεμ", "Παρ", "Σαβ"];
+  const day = d => { const [y, m, dd] = d.split("-"); return D[new Date(+y, +m - 1, +dd, 12).getDay()] + " " + dd + "/" + m + "/" + y; };
+  plan.forEach(x => {
+    const n = x.matches.length;
+    const rows = x.matches.map(m => "<tr><td style=\"padding:4px 14px 4px 0;color:#556\">" + esc_(day(m.date)) + (m.time ? " · " + esc_(m.time) : "") +
+      "</td><td style=\"padding:4px 14px 4px 0\"><b>" + esc_([m.home, m.away].filter(String).join(" – ")) + "</b></td><td style=\"padding:4px 0;color:#556\">" + esc_(m.vc || "") + "</td></tr>").join("");
+    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#14213a;line-height:1.5">' +
+      "<p>Γεια σας,</p>" +
+      "<p>Παρακαλώ πολύ μην αμελείτε να συμπληρώνετε την check list του αγώνα που σας αντιστοιχεί. " +
+      "Δεν έχετε συμπληρώσει τη λίστα " + (n === 3 ? "στους 3 τελευταίους αγώνες" : "στους " + n + " τελευταίους αγώνες") + ":</p>" +
+      '<table style="border-collapse:collapse;margin:6px 0 12px">' + rows + "</table>" +
+      '<p style="color:#556;font-size:13px">Η λίστα ανοίγει από το κουμπί «Λίστα» στην κάρτα κάθε αγώνα στο Check Mate.</p>' +
+      "<p>Ευχαριστούμε!</p></div>";
+    const mail = { to: x.email, subject: "Check Mate: υπενθύμιση για τη λίστα ελέγχου", htmlBody: html, name: fromName };
+    const others = cc.filter(a => a.toLowerCase() !== String(x.email).toLowerCase());
+    if (others.length) { mail.cc = others.join(","); mail.replyTo = others[0]; }
+    MailApp.sendEmail(mail);
+    props.setProperty("kitnag_" + x.uid, x.matches[0].id);
+  });
+  return plan.length + " υπενθυμίσεις";
 }
