@@ -410,6 +410,10 @@ function kitNagDaily() {
   Object.keys(profiles).forEach(uid => { const v = props.getProperty("kitnag_" + uid); if (v) done[uid] = v; });
   const today = Utilities.formatDate(new Date(), "Europe/Athens", "yyyy-MM-dd");
   const plan = kitNagPlan_(fsList_("sched"), fsList_("kitx"), profiles, done, today);
+  /* the picture under the text: where the «Λίστα» button is (help/img/lista-email.png on the site), sent inside the email */
+  let img = null;
+  if (plan.length) try { const r = UrlFetchApp.fetch("https://tsimpinosbv.github.io/checkmate/help/img/lista-email.png", { muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) img = r.getBlob().setName("lista.png"); } catch (e) {}
   const D = ["Κυρ", "Δευ", "Τρι", "Τετ", "Πεμ", "Παρ", "Σαβ"];
   const day = d => { const [y, m, dd] = d.split("-"); return D[new Date(+y, +m - 1, +dd, 12).getDay()] + " " + dd + "/" + m + "/" + y; };
   plan.forEach(x => {
@@ -422,8 +426,10 @@ function kitNagDaily() {
       "Δεν έχετε συμπληρώσει τη λίστα " + (n === 3 ? "στους 3 τελευταίους αγώνες" : "στους " + n + " τελευταίους αγώνες") + ":</p>" +
       '<table style="border-collapse:collapse;margin:6px 0 12px">' + rows + "</table>" +
       '<p style="color:#556;font-size:13px">Η λίστα ανοίγει από το κουμπί «Λίστα» στην κάρτα κάθε αγώνα στο Check Mate.</p>' +
+      (img ? '<p><img src="cid:lista" width="300" alt="Το κουμπί «Λίστα» στην κάρτα του αγώνα" style="max-width:100%;height:auto;border:1px solid #dde3ee;border-radius:12px"></p>' : "") +
       "<p>Ευχαριστούμε!</p></div>";
     const mail = { to: x.email, subject: "Check Mate: υπενθύμιση για τη λίστα ελέγχου", htmlBody: html, name: fromName };
+    if (img) mail.inlineImages = { lista: img };
     const others = cc.filter(a => a.toLowerCase() !== String(x.email).toLowerCase());
     if (others.length) { mail.cc = others.join(","); mail.replyTo = others[0]; }
     MailApp.sendEmail(mail);
