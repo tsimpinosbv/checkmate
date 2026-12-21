@@ -562,7 +562,13 @@ table.grid select.gsel{width:100%;border:0;background:transparent;font:inherit;c
   #stPeople th:nth-child(3),#stPeople td:nth-child(3),#stPeople th:nth-child(4),#stPeople td:nth-child(4),#stPeople th:nth-child(6),#stPeople td:nth-child(6),#stPeople th:nth-child(8),#stPeople td:nth-child(8){display:none}}
 @media (max-width:560px){.st-grid .stbl .hm{display:none}.stbl .bar{max-width:24px}.st-grid .stbl th,.st-grid .stbl td{padding-inline:5px}}
 .stbl th[data-sort]{cursor:pointer}
-.kwh{padding:10px 16px 6px;font-weight:700;font-size:13.5px}.kwp{margin:0;padding:8px 16px 12px}
+.kwh{padding:10px 16px 6px;font-weight:700;font-size:13.5px}
+.kwsum{display:flex;flex-direction:column;gap:6px;padding:4px 16px 12px;font-size:14px}.kws{border-radius:8px;padding:7px 10px}
+.kws.no{background:color-mix(in srgb,var(--bad) 9%,var(--surface));color:var(--ink)}.kws.no b{color:var(--bad)}
+.kws.mid{background:var(--warn-bg)}.kws.mid b{color:var(--warn)}.kws.ok{background:var(--good-bg)}.kws.ok b{color:var(--good)}
+.kws small{color:var(--muted)}
+.kwv{display:inline-block;white-space:nowrap;font-weight:700;font-size:12.5px;border-radius:999px;padding:2px 9px}
+.kwv.ok{background:var(--good-bg);color:var(--good)}.kwv.mid{background:var(--warn-bg);color:var(--warn)}.kwv.no{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}.kwp{margin:0;padding:8px 16px 12px}
 .kwl{display:flex;align-items:center;gap:4px 12px;padding:8px 16px;border-top:1px solid var(--line);font:14px var(--f-body)}.kwl .d{flex:none;width:118px;color:var(--muted);font-size:13px}.kwl .t{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.kwl .kittag{cursor:default;margin-left:0}
 .stbl tr.kwo td{padding:0;background:var(--sq);text-align:left;position:static;box-shadow:none}
 .kwb{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.kwb i{font-style:normal;color:var(--muted)}
@@ -1983,7 +1989,11 @@ function kitRows(){   // played matches of the chosen season / month / competiti
 }
 const kitPeople = rows => [...groupBy(rows.filter(x=>x.k.s!=="nouser"), x=>norm(x.m.op)).values()]
   .map(v=>({name:v[0].m.op, rows:v, n:v.length, all:v.filter(x=>x.k.s==="all").length, some:v.filter(x=>x.k.s==="some").length, none:v.filter(x=>x.k.s==="none").length}))
-  .sort((a,b)=>b.none-a.none || b.some-a.some || a.name.localeCompare(b.name,"el"));
+  .map(p=>({...p, pct:Math.round(100*(p.all+p.some/2)/p.n), v:p.all===p.n?"ok":p.none===p.n?"no":"mid"}))
+  .sort((a,b)=>a.pct-b.pct || b.n-a.n || a.name.localeCompare(b.name,"el"));
+/* v170: a plain verdict per operator, so it is clear at a glance who fills the list in */
+const KIT_V = {ok:["✓","Τη συμπληρώνει"], mid:["⚠","Όχι πάντα"], no:["✗","Δεν τη συμπληρώνει"]};
+const kitVerdict = p => `<span class="kwv ${p.v}">${KIT_V[p.v][0]} ${KIT_V[p.v][1]}</span>`;
 function kitStatPanel(){
   const line = ({m,k}, who) => `<div class="kwl"><span class="d">${esc(niceDate(m.date))}${m.time?" · "+esc(m.time):""}</span><span class="t">${who?`<b>${esc(m.op)}</b> · `:""}${esc([m.home,m.away].filter(Boolean).join(" – "))} <small>${esc(kitPretty(kitCode(m.vc)))}</small></span>${kitPill(k)}</div>`;
   const head = `<section class="panel" id="kitStat"><div class="st-h">Λίστα ελέγχου: ποιος τη συμπλήρωσε</div>`;
@@ -1992,11 +2002,13 @@ function kitStatPanel(){
   const t=today(), end=addDays(t,6), next=sched.filter(m=>m.date>=t && m.date<=end).map(m=>({m, k:kitState(m)})).filter(x=>x.k).sort((a,b)=>(a.m.date+(a.m.time||"")).localeCompare(b.m.date+(b.m.time||"")));
   const ppl=kitPeople(kitRows());
   return head+`<div class="kwh">Επόμενοι αγώνες (7 ημέρες)</div>${next.map(x=>line(x,true)).join("")||`<p class="note kwp">Δεν υπάρχουν αγώνες με σύστημα VAR.</p>`}
-    <div class="kwh">Αγώνες που έγιναν, ανά χειριστή</div>
-    ${ppl.length?`<div class="uscroll" tabindex="0"><table class="stbl"><thead><tr><th>Χειριστής</th><th>Αγώνες</th><th>Όλη</th><th>Μέρος</th><th>Καθόλου</th></tr></thead>
-      <tbody>${ppl.map(p=>{ const o=kitWho===norm(p.name); return `<tr><td><button type="button" class="kwb" data-act="whokit" data-p="${esc(norm(p.name))}" aria-expanded="${o}">${esc(p.name)} <i aria-hidden="true">${o?"▴":"▾"}</i></button></td><td>${p.n}</td><td>${p.all}</td><td>${p.some}</td><td class="${p.none?"or":""}">${p.none}</td></tr>${o?`<tr class="kwo"><td colspan="5">${p.rows.map(x=>line(x)).join("")}</td></tr>`:""}`; }).join("")}</tbody></table></div>`
+    <div class="kwh">Αγώνες που έγιναν: ποιος συμπλήρωσε τη λίστα</div>
+    ${ppl.length?`<div class="kwsum">${["no","mid","ok"].map(v=>{ const L=ppl.filter(p=>p.v===v); return L.length?`<div class="kws ${v}"><b>${KIT_V[v][0]} ${KIT_V[v][1]}:</b> ${L.map(p=>`${esc(p.name)} <small>(ολόκληρη ${p.all}/${p.n})</small>`).join(", ")}</div>`:""; }).join("")}</div>
+      <div class="uscroll" tabindex="0"><table class="stbl kwt"><thead><tr><th>Χειριστής</th><th>Αγώνες</th><th>Ολόκληρη</th><th>Μέρος</th><th>Καθόλου</th><th>Εικόνα</th></tr></thead>
+      <tbody>${ppl.map(p=>{ const o=kitWho===norm(p.name); return `<tr><td><button type="button" class="kwb" data-act="whokit" data-p="${esc(norm(p.name))}" aria-expanded="${o}">${esc(p.name)} <i aria-hidden="true">${o?"▴":"▾"}</i></button></td><td>${p.n}</td><td>${p.all}</td><td>${p.some}</td><td class="${p.none?"or":""}">${p.none}</td><td>${kitVerdict(p)}</td></tr>${o?`<tr class="kwo"><td colspan="6">${p.rows.map(x=>line(x)).join("")}</td></tr>`:""}`; }).join("")}</tbody></table></div>`
     :`<p class="note kwp">Δεν υπάρχουν ακόμα αγώνες για αυτά τα φίλτρα.</p>`}
-    <p class="note kwp">Μετράει από ${fmtDate(KIT_FROM)}, για ορατούς αγώνες με σύστημα VAR και χειριστή με λογαριασμό. Πάτα ένα όνομα για τους αγώνες του.</p></section>`;
+    ${(()=>{ const nu=uniq(kitRows().filter(x=>x.k.s==="nouser").map(x=>x.m.op)); return nu.length?`<p class="note kwp">Δεν μετράνε, γιατί δεν έχουν λογαριασμό στην εφαρμογή: ${nu.map(esc).join(", ")}</p>`:""; })()}
+    <p class="note kwp">«Ολόκληρη» = τσεκάρισε όλη τη λίστα, «Μέρος» = μέρος της, «Καθόλου» = δεν την άνοιξε. Μετράει από ${fmtDate(KIT_FROM)}, για ορατούς αγώνες με σύστημα VAR. Πάτα ένα όνομα για τους αγώνες του.</p></section>`;
 }
 function renderStats(seasons){
   kitLoad();
@@ -2023,13 +2035,13 @@ function renderStats(seasons){
       <div class="cell"><div class="k">Πληρώθηκαν</div><div class="v">${eur(all.paid)}</div></div>
       <div class="cell"><div class="k">Εκκρεμούν</div><div class="v or">${eur(all.due)}</div></div>
     </section>
+    ${kitStatPanel()}
     ${statCharts(slots, ppl, all)}
     <section class="panel"><div class="st-h">Ανά άτομο</div><div class="uscroll" tabindex="0"><table class="stbl" id="stPeople">
       <thead><tr>${th("name","Άτομο")}${th("n","Αναθ.")}${th("op","Χειριστής")}${th("as","Βοηθός")}${th("fee","Αμοιβές")}${th("paid","Πληρώθηκαν")}${th("due","Εκκρεμούν")}${th("last","Τελευταίος")}<th><span class="sr">Εκκαθαριστικό</span></th></tr></thead>
       <tbody>${ppl.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.n}</td><td>${p.op}</td><td>${p.as}</td><td>${eur(p.fee)}</td><td>${eur(p.paid)}</td><td class="${p.due?"or":""}">${eur(p.due)}</td><td>${p.last?fmtDate(p.last):"—"}</td><td><button type="button" class="ekk" data-act="ekk" data-p="${esc(p.name)}" title="Εκκαθαριστικό για ${esc(p.name)} (PDF)" aria-label="Εκκαθαριστικό για ${esc(p.name)}">${cmIcon("doc")}</button></td></tr>`).join("")||`<tr><td colspan="8">Δεν υπάρχουν αναθέσεις με αυτά τα φίλτρα.</td></tr>`}
       ${ppl.length?`<tr class="tot"><td>Σύνολο (${ppl.length} άτομα)</td><td>${all.n}</td><td>${all.op}</td><td>${all.as}</td><td>${eur(all.fee)}</td><td>${eur(all.paid)}</td><td class="${all.due?"or":""}">${eur(all.due)}</td><td></td><td></td></tr>`:""}</tbody>
     </table></div></section>
-    ${kitStatPanel()}
     ${statTables(slots)}
     <div class="note">Μετράνε όλες οι αναθέσεις του προγράμματος (και οι επόμενες). «Τελευταίος» = ο πιο πρόσφατος αγώνας μέχρι σήμερα. ${cmIcon("doc")} = εκκαθαριστικό του ατόμου για την περίοδο που έχεις διαλέξει, για εκτύπωση ή PDF.</div>
   </div>`;
