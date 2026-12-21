@@ -2035,7 +2035,6 @@ function renderStats(seasons){
       <div class="cell"><div class="k">Πληρώθηκαν</div><div class="v">${eur(all.paid)}</div></div>
       <div class="cell"><div class="k">Εκκρεμούν</div><div class="v or">${eur(all.due)}</div></div>
     </section>
-    ${kitStatPanel()}
     ${statCharts(slots, ppl, all)}
     <section class="panel"><div class="st-h">Ανά άτομο</div><div class="uscroll" tabindex="0"><table class="stbl" id="stPeople">
       <thead><tr>${th("name","Άτομο")}${th("n","Αναθ.")}${th("op","Χειριστής")}${th("as","Βοηθός")}${th("fee","Αμοιβές")}${th("paid","Πληρώθηκαν")}${th("due","Εκκρεμούν")}${th("last","Τελευταίος")}<th><span class="sr">Εκκαθαριστικό</span></th></tr></thead>
@@ -2043,6 +2042,7 @@ function renderStats(seasons){
       ${ppl.length?`<tr class="tot"><td>Σύνολο (${ppl.length} άτομα)</td><td>${all.n}</td><td>${all.op}</td><td>${all.as}</td><td>${eur(all.fee)}</td><td>${eur(all.paid)}</td><td class="${all.due?"or":""}">${eur(all.due)}</td><td></td><td></td></tr>`:""}</tbody>
     </table></div></section>
     ${statTables(slots)}
+    ${kitStatPanel()}
     <div class="note">Μετράνε όλες οι αναθέσεις του προγράμματος (και οι επόμενες). «Τελευταίος» = ο πιο πρόσφατος αγώνας μέχρι σήμερα. ${cmIcon("doc")} = εκκαθαριστικό του ατόμου για την περίοδο που έχεις διαλέξει, για εκτύπωση ή PDF.</div>
   </div>`;
   $("sSeason").onchange=e=>{ sst.season=e.target.value; sst.month=""; renderAdmin(); };
@@ -2458,6 +2458,8 @@ function notifyPanel(){
       <div class="note">Όταν ένας χρήστης πατά «Δεν μπορώ» (ή ακυρώνει τη δήλωσή του), στέλνεται email σε αυτές τις διευθύνσεις (χωρίστε τις με κόμμα) με το όνομα, τον αγώνα και τον λόγο. Αφήστε το κενό αν δεν θέλετε email. Στις ίδιες διευθύνσεις έρχονται και οι παρατηρήσεις της λίστας ελέγχου.</div>
       <div class="f"><label for="nKit">Email μόνο για τις παρατηρήσεις της λίστας ελέγχου</label><input id="nKit" type="email" multiple value="${esc(notify.kitAlert||"")}" placeholder="κενό = μόνο οι παραπάνω" autocomplete="off"></div>
       <div class="note">Π.χ. ο υπεύθυνος εξοπλισμού: παίρνει μόνο τις παρατηρήσεις της λίστας ελέγχου, όχι τα «Δεν μπορώ».</div>
+      <label class="check"><input type="checkbox" id="nKitNag" ${notify.kitNag===false?"":"checked"}> Υπενθύμιση όταν ένας χειριστής δεν συμπληρώσει τη λίστα ελέγχου σε 3 συνεχόμενους αγώνες</label>
+      <div class="note">Ένα ευγενικό email στον χειριστή, με κοινοποίηση στα email διαχειριστών παραπάνω, και τη λίστα των αγώνων χωρίς λίστα ελέγχου. Ελέγχεται κάθε πρωί· η επόμενη υπενθύμιση μόνο μετά από 3 ακόμα αγώνες χωρίς λίστα.</div>
       <div class="f"><label for="nFooter">Κείμενο στο τέλος κάθε email</label><textarea id="nFooter" rows="5">${esc(notify.footer ?? DEFAULT_FOOTER)}</textarea></div>
       <div class="f"><label for="nUrl">Υπηρεσία αποστολής (Google Apps Script)</label><input id="nUrl" value="${esc(notify.endpoint||"")}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
       <div class="note">Τα email φεύγουν από τον λογαριασμό Gmail όπου είναι εγκατεστημένη η υπηρεσία${notify.account?`: <b>${esc(notify.account)}</b>`:""}. Για άλλον αποστολέα, εγκατέστησε την υπηρεσία σε εκείνον τον λογαριασμό και βάλε εδώ τη νέα διεύθυνση.</div>
@@ -2468,7 +2470,7 @@ function notifyPanel(){
 function bindNotify(){
   const f=$("notifyForm"); if(!f) return;
   f.onsubmit = async e => { e.preventDefault();
-    const n = {...notify, email:$("nOn").checked, endpoint:$("nUrl").value.trim(), senderName:$("nName").value.trim()||"Check Mate", replyTo:$("nReply").value.trim(), footer:$("nFooter").value.trim(), adminAlert:$("nAdmin").value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).join(", "), kitAlert:($("nKit")?.value||"").split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).join(", ")};
+    const n = {...notify, kitNag:$("nKitNag").checked, email:$("nOn").checked, endpoint:$("nUrl").value.trim(), senderName:$("nName").value.trim()||"Check Mate", replyTo:$("nReply").value.trim(), footer:$("nFooter").value.trim(), adminAlert:$("nAdmin").value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).join(", "), kitAlert:($("nKit")?.value||"").split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).join(", ")};
     if(n.adminAlert && n.adminAlert.split(", ").some(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))){ toast("Κάποιο email διαχειριστή δεν είναι σωστό"); return; }
     if(n.kitAlert && n.kitAlert.split(", ").some(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))){ toast("Κάποιο email για τις παρατηρήσεις δεν είναι σωστό"); return; }
     if(n.email && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(n.endpoint)){ toast("Βάλε πρώτα τη διεύθυνση της υπηρεσίας αποστολής"); return; }
