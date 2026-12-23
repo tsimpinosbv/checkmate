@@ -2475,7 +2475,9 @@ function progList(){ const t=today();
     .sort((a,b)=>((a.date||"9999")+(a.time||"")).localeCompare((b.date||"9999")+(b.time||""))); }
 function publishProg(){ clearTimeout(progT); progT=setTimeout(()=>{
   if(!ready.sched || !progCfg?.on) return; const list=progList();
-  if(JSON.stringify(list)!==JSON.stringify(progCfg.list||[])) db.doc("config/prog").set({on:true, list, at:Date.now()}).catch(e=>console.warn("prog", e));
+  /* v173: compared without the order of the fields: the server may give them back in another order, and two open copies of the app then rewrote it for ever */
+  const canon = l => JSON.stringify((l||[]).map(o => Object.keys(o||{}).sort().map(k => [k, o[k]])));
+  if(canon(list)!==canon(progCfg.list)) db.doc("config/prog").set({on:true, list, at:Date.now()}).catch(e=>console.warn("prog", e));
 }, 1500); }
 function progAdmPanel(){ const on=!!progCfg?.on;
   return `<details class="panel unav" data-keep="prog"${admOpen.prog?" open":""}>
