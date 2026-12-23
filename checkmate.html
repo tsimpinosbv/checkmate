@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="171">
-<meta name="app-date" content="2026-12-21T09:36">
-<meta name="app-build" content="0978fcae321a">
+<meta name="app-version" content="172">
+<meta name="app-date" content="2026-12-23T15:30">
+<meta name="app-build" content="d51483a6ca48">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -865,6 +865,8 @@ table.grid select.gsel{width:100%;border:0;background:transparent;font:inherit;c
 @media (max-width:560px){.st-grid .stbl .hm{display:none}.stbl .bar{max-width:24px}.st-grid .stbl th,.st-grid .stbl td{padding-inline:5px}}
 .stbl th[data-sort]{cursor:pointer}
 .kwh{padding:10px 16px 6px;font-weight:700;font-size:13.5px}
+.kwrep{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px 4px}.kwrep label{font-weight:600}.kwrep small{color:var(--muted)}
+.kwlog{margin:8px 16px 4px;padding:9px 12px;border-radius:8px;background:var(--blue-bg);color:var(--ink);font-size:13.5px;line-height:1.45}.kwlog details{margin-top:4px}.kwlog ul{margin:4px 0 0;padding-left:18px}
 .kwsum{display:flex;flex-direction:column;gap:6px;padding:4px 16px 12px;font-size:14px}.kws{border-radius:8px;padding:7px 10px}
 .kws.no{background:color-mix(in srgb,var(--bad) 9%,var(--surface));color:var(--ink)}.kws.no b{color:var(--bad)}
 .kws.mid{background:var(--warn-bg)}.kws.mid b{color:var(--warn)}.kws.ok{background:var(--good-bg)}.kws.ok b{color:var(--good)}
@@ -2635,6 +2637,7 @@ function startAdmin(){
   syncPublic();
   db.doc("config/archive").onSnapshot(s=>{ archNotice = s.exists ? s.data() : null; if(tab==="db") laterAdmin(); }, ()=>{});
   db.doc("config/backup").onSnapshot(s=>{ const was=backupDue(); backupInfo = s.exists ? s.data() : null; if((tab==="db" || was!==backupDue()) && !document.querySelector("#seasonForm :focus, #app input:focus, #app textarea:focus")) laterAdmin(); }, ()=>{ if(backupInfo===undefined) backupInfo=null; });
+  db.doc("config/kitnag").onSnapshot(s=>{ kitNagInfo = s.exists ? s.data() : null; if(tab==="stats") laterAdmin(); }, ()=>{});
   db.doc("config/season").onSnapshot(s=>{ seasonCfg = s.exists ? s.data() : null; if(tab==="db" && !document.querySelector("#seasonForm :focus")) laterAdmin(); }, ()=>{});
   claude.use("mail").then(x=>{ mail=x; if(Object.keys(outbox).length) outboxTimer = setTimeout(flushNotes, 4000); }).catch(()=>{});
   db.doc("config/fees").onSnapshot(s=>{ if(s.exists) fees={op:80,as:40,...s.data()}; }, ()=>{});
@@ -3229,7 +3232,7 @@ document.addEventListener("change", async e=>{
    kitx/<matchId> is kept after the match; it exists for every match from KIT_FROM on (v153, 13/12/2026). Read only when the tab opens.
    Counted: matches already played, visible to the users, with a VAR system and an operator who has an account. */
 const KIT_FROM = "2026-12-14";
-let kitAll = null, kitAllSub = false, kitWho = "";
+let kitAll = null, kitAllSub = false, kitWho = "", kitRep = "", kitNagInfo = null;   // v172: config/kitnag = what the morning reminder check did (Apps Script)
 function kitLoad(){
   if(kitAllSub) return; kitAllSub = true;
   db.collection("kitx").limit(3000).onSnapshot(s=>{ kitAll={}; s.docs.forEach(d=>{ const x=d.data(); kitAll[d.id]={n:+x.n||0, of:+x.of||0, by:x.by||""}; }); if(tab==="stats") laterAdmin(); },
@@ -3268,7 +3271,49 @@ function kitStatPanel(){
       <tbody>${ppl.map(p=>{ const o=kitWho===norm(p.name); return `<tr><td><button type="button" class="kwb" data-act="whokit" data-p="${esc(norm(p.name))}" aria-expanded="${o}">${esc(p.name)} <i aria-hidden="true">${o?"▴":"▾"}</i></button></td><td>${p.n}</td><td>${p.all}</td><td>${p.some}</td><td class="${p.none?"or":""}">${p.none}</td><td>${kitVerdict(p)}</td></tr>${o?`<tr class="kwo"><td colspan="6">${p.rows.map(x=>line(x)).join("")}</td></tr>`:""}`; }).join("")}</tbody></table></div>`
     :`<p class="note kwp">Δεν υπάρχουν ακόμα αγώνες για αυτά τα φίλτρα.</p>`}
     ${(()=>{ const nu=uniq(kitRows().filter(x=>x.k.s==="nouser").map(x=>x.m.op)); return nu.length?`<p class="note kwp">Δεν μετράνε, γιατί δεν έχουν λογαριασμό στην εφαρμογή: ${nu.map(esc).join(", ")}</p>`:""; })()}
+    ${ppl.length?`<div class="kwrep"><label for="kRep">Αναφορά για</label><select id="kRep"><option value="">Όλους τους χειριστές</option>${ppl.slice().sort((a,b)=>a.name.localeCompare(b.name,"el")).map(p=>`<option value="${esc(norm(p.name))}"${kitRep===norm(p.name)?" selected":""}>${esc(p.name)}</option>`).join("")}</select><button class="btn small" type="button" data-act="kitrep">📧 Αναφορά</button><small>Έρχεται στο email σας${me?.email?` (${esc(me.email)})`:""}</small></div>`:""}
+    ${kitNagLine()}
     <p class="note kwp">«Ολόκληρη» = τσεκάρισε όλη τη λίστα, «Μέρος» = μέρος της, «Καθόλου» = δεν την άνοιξε. Μετράει από ${fmtDate(KIT_FROM)}, για ορατούς αγώνες με σύστημα VAR. Πάτα ένα όνομα για τους αγώνες του.</p></section>`;
+}
+/* v172: the morning check of the Apps Script (who got the reminder, Cc, or why none was sent) */
+function kitNagLine(){
+  const g=kitNagInfo; if(!g?.at) return `<div class="kwlog"><b>📬 Υπενθυμίσεις:</b> δεν έχει καταγραφεί ακόμα πρωινός έλεγχος. Θα φανεί εδώ μετά τον επόμενο (κάθε πρωί ~09:30).</div>`;
+  const d=new Date(+g.at);
+  const at=`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const sent=Array.isArray(g.sent)?g.sent:[], hist=(Array.isArray(g.hist)?g.hist:[]).slice(0,10);
+  const what = !g.ok ? `<span class="or">✗ Δεν ολοκληρώθηκε. ${esc(g.info||"")}</span>`
+    : g.info==="off" ? "Ο έλεγχος είναι κλειστός (Άτομα → Ειδοποιήσεις email)."
+    : sent.length ? `Στάλθηκε υπενθύμιση σε: ${sent.map(x=>`<b>${esc(x.name)}</b> (${esc(x.email)}, ${+x.n||0} αγώνες)`).join(", ")}.${g.cc?` Κοινοποίηση: ${esc(g.cc)}.`:" Χωρίς κοινοποίηση (δεν υπάρχει email διαχειριστή)."}`
+    : `Κανείς δεν είχε 3 νέους αγώνες χωρίς λίστα· δεν στάλθηκε email.${g.cc?` (Κοινοποίηση θα πήγαινε: ${esc(g.cc)})`:""}`;
+  return `<div class="kwlog"><b>📬 Πρωινός έλεγχος ${at}:</b> ${what}${hist.length?`<details><summary>Προηγούμενες υπενθυμίσεις (${hist.length})</summary><ul>${hist.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></details>`:""}</div>`;
+}
+/* v172: «📧 Αναφορά»: the checklist figures of the chosen period, for one operator or all, sent to the admin's own email */
+function kitReportHtml(ppl, who){
+  const period=[sst.month?monthLabel(sst.month):(sst.season?`Σεζόν ${sst.season}`:"Όλες οι σεζόν"), sst.comp].filter(Boolean).join(" · ");
+  const st=k=>k.s==="all"?`<span style="color:#1d8a52;font-weight:bold">✓ Ολόκληρη</span>`:k.s==="some"?`<span style="color:#b4530b;font-weight:bold">⚠ Μέρος ${k.n}/${k.of}</span>`:`<span style="color:#c0392b;font-weight:bold">✗ Καθόλου</span>`;
+  const vc={ok:"#1d8a52",mid:"#b4530b",no:"#c0392b"};
+  const td='style="padding:5px 10px;border-bottom:1px solid #dde3ee;text-align:left;vertical-align:top"', th='style="padding:6px 10px;background:#14213a;color:#fff;text-align:left;font-size:12px"';
+  const tot=ppl.reduce((a,p)=>({n:a.n+p.n, all:a.all+p.all, some:a.some+p.some, none:a.none+p.none}),{n:0,all:0,some:0,none:0});
+  const summary = `<table style="border-collapse:collapse;margin:8px 0 16px;font-size:14px"><tr><th ${th}>Χειριστής</th><th ${th}>Αγώνες</th><th ${th}>Ολόκληρη</th><th ${th}>Μέρος</th><th ${th}>Καθόλου</th><th ${th}>Εικόνα</th></tr>`+
+    ppl.map(p=>`<tr><td ${td}><b>${esc(p.name)}</b></td><td ${td}>${p.n}</td><td ${td}>${p.all}</td><td ${td}>${p.some}</td><td ${td}>${p.none}</td><td ${td}><span style="color:${vc[p.v]};font-weight:bold">${KIT_V[p.v][0]} ${KIT_V[p.v][1]}</span></td></tr>`).join("")+
+    (ppl.length>1?`<tr><td ${td}><b>Σύνολο (${ppl.length})</b></td><td ${td}><b>${tot.n}</b></td><td ${td}><b>${tot.all}</b></td><td ${td}><b>${tot.some}</b></td><td ${td}><b>${tot.none}</b></td><td ${td}><b>${tot.n?Math.round(100*tot.all/tot.n):0}% ολόκληρη</b></td></tr>`:"")+`</table>`;
+  const one = p => { const rows = who ? p.rows : p.rows.filter(x=>x.k.s!=="all"); if(!rows.length) return "";
+    return `<h3 style="font-size:15px;margin:16px 0 4px">${esc(p.name)} <span style="font-weight:normal;color:#556">· ${who?"όλοι οι αγώνες":"αγώνες χωρίς ολόκληρη λίστα"}</span></h3><table style="border-collapse:collapse;font-size:13px">`+
+      rows.map(({m,k})=>`<tr><td ${td}>${esc(niceDate(m.date))}${m.time?" · "+esc(m.time):""}</td><td ${td}><b>${esc([m.home,m.away].filter(Boolean).join(" – "))}</b></td><td ${td}>${esc(kitPretty(kitCode(m.vc)))}</td><td ${td}>${st(k)}</td></tr>`).join("")+`</table>`; };
+  return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#14213a;line-height:1.45"><h2 style="font-size:18px;margin:0 0 2px">Λίστα ελέγχου: αναφορά${who?` για ${esc(ppl[0].name)}`:""}</h2>
+    <div style="color:#556;font-size:13px">${esc(period)} · αγώνες που έγιναν από ${esc(fmtDate(KIT_FROM))} έως ${esc(fmtDate(addDays(today(),-1)))} · ${esc(fmtDate(today()))}</div>
+    ${summary}${ppl.map(one).join("")}
+    <p style="color:#556;font-size:12px;margin-top:16px">«Ολόκληρη» = τσεκάρισε όλη τη λίστα, «Μέρος» = μέρος της, «Καθόλου» = δεν την άνοιξε. Μετράνε οι ορατοί αγώνες με σύστημα VAR και χειριστή με λογαριασμό.</p></div>`;
+}
+async function kitReport(){
+  const who=$("kRep")?.value||""; kitRep=who;
+  if(!mail || !notify.endpoint || !me?.email){ toast("Η αποστολή email δεν είναι ρυθμισμένη (Άτομα → Ειδοποιήσεις email)"); return; }
+  const ppl=kitPeople(kitRows()).filter(p=>!who||norm(p.name)===who);
+  if(!ppl.length){ toast("Δεν υπάρχουν αγώνες για αυτή την επιλογή"); return; }
+  const b=document.querySelector('[data-act="kitrep"]'); if(b) b.disabled=true;
+  try{ await mail.send(notify.endpoint, [{to:me.email, subject:`Check Mate: αναφορά λίστας ελέγχου${who?" · "+ppl[0].name:""}`, html:kitReportHtml(ppl, who)}], senderOpts()); toast(`Η αναφορά στάλθηκε στο ${me.email}`); }
+  catch(err){ toast("Δεν στάλθηκε: " + (err?.message==="forbidden" ? "ο λογαριασμός σου δεν αναγνωρίστηκε ως διαχειριστής" : "δοκίμασε ξανά")); }
+  finally{ const c=document.querySelector('[data-act="kitrep"]'); if(c) c.disabled=false; }
 }
 function renderStats(seasons){
   kitLoad();
@@ -4077,6 +4122,7 @@ document.addEventListener("click", async e => {
   if(act==="wknow"){ st.week=weekOf(today()); renderAdmin(); }
   if(act==="wkall"){ st.week=""; renderAdmin(); }
   if(act==="statxls") exportStats();
+  if(act==="kitrep"){ kitReport(); return; }
   if(act==="whokit"){ kitWho = kitWho===b.dataset.p ? "" : b.dataset.p; renderAdmin(); }
   if(act==="ekk") statement(b.dataset.p);
   if(act==="ekksel"){ const n=$("sEkk")?.value; if(!n){ toast("Διάλεξε πρώτα το άτομο"); $("sEkk")?.focus(); } else statement(n); }
