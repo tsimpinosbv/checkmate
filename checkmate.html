@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="172">
-<meta name="app-date" content="2026-12-23T15:30">
-<meta name="app-build" content="d51483a6ca48">
+<meta name="app-version" content="173">
+<meta name="app-date" content="2026-12-23T19:25">
+<meta name="app-build" content="7d7f0ebc808f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("cm-theme")||"light";document.documentElement.setAttribute("data-theme",t);var q=localStorage.getItem("cm-palette");if(q)document.documentElement.setAttribute("data-palette",q);if(sessionStorage.getItem("cm.quick")){sessionStorage.removeItem("cm.quick");document.documentElement.classList.add("quick")}}catch(e){}</script>
 <script>/* the phone's copy opens at once; if the service worker finds a newer version while the page is still opening
@@ -3735,7 +3735,9 @@ function progList(){ const t=today();
     .sort((a,b)=>((a.date||"9999")+(a.time||"")).localeCompare((b.date||"9999")+(b.time||""))); }
 function publishProg(){ clearTimeout(progT); progT=setTimeout(()=>{
   if(!ready.sched || !progCfg?.on) return; const list=progList();
-  if(JSON.stringify(list)!==JSON.stringify(progCfg.list||[])) db.doc("config/prog").set({on:true, list, at:Date.now()}).catch(e=>console.warn("prog", e));
+  /* v173: compared without the order of the fields: the server may give them back in another order, and two open copies of the app then rewrote it for ever */
+  const canon = l => JSON.stringify((l||[]).map(o => Object.keys(o||{}).sort().map(k => [k, o[k]])));
+  if(canon(list)!==canon(progCfg.list)) db.doc("config/prog").set({on:true, list, at:Date.now()}).catch(e=>console.warn("prog", e));
 }, 1500); }
 function progAdmPanel(){ const on=!!progCfg?.on;
   return `<details class="panel unav" data-keep="prog"${admOpen.prog?" open":""}>
