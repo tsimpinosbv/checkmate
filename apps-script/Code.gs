@@ -324,7 +324,7 @@ function setupSeasonReminder() {
 }
 
 function seasonReminder() {
-  try { kitNagDaily(); } catch (e) { Logger.log("kitNag: " + e); }   // v171: same daily check, also the checklist reminder
+  try { kitNagDaily(); } catch (e) { Logger.log("kitNag: " + e); kitNagStatus_(false, "Σφάλμα: " + String(e && e.message || e).slice(0, 300), [], ""); }   // v171: same daily check, also the checklist reminder
   const r = UrlFetchApp.fetch(FS_ROOT + "/config/season", { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return "δεν έχει οριστεί ημερομηνία";
   const f = JSON.parse(r.getContentText()).fields || {};
@@ -401,7 +401,7 @@ function kitNagPlan_(sched, kitx, profiles, done, today) {
 }
 function kitNagDaily() {
   const cfg = fsGet_("config/notify"), f = (cfg && cfg.fields) || {};
-  if (f.kitNag && f.kitNag.booleanValue === false) return "off";
+  if (f.kitNag && f.kitNag.booleanValue === false) { kitNagStatus_(true, "off", [], ""); return "off"; }
   const cc = (f.adminAlert && f.adminAlert.stringValue ? String(f.adminAlert.stringValue) : "").split(/[,;\s]+/)
     .map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)).slice(0, 5);
   const fromName = f.senderName && f.senderName.stringValue ? String(f.senderName.stringValue).slice(0, 80) : "Check Mate";
@@ -409,7 +409,7 @@ function kitNagDaily() {
   const props = PropertiesService.getScriptProperties(), done = {};
   Object.keys(profiles).forEach(uid => { const v = props.getProperty("kitnag_" + uid); if (v) done[uid] = v; });
   const today = Utilities.formatDate(new Date(), "Europe/Athens", "yyyy-MM-dd");
-  const plan = kitNagPlan_(fsList_("sched"), fsList_("kitx"), profiles, done, today);
+  const plan = kitNagPlan_(fsList_("sched"), fsList_("kitx"), profiles, done, today), sent = [];
   /* the picture under the text: where the «Λίστα» button is (help/img/lista-email.png on the site), sent inside the email */
   let img = null;
   if (plan.length) try { const r = UrlFetchApp.fetch("https://tsimpinosbv.github.io/checkmate/help/img/lista-email.png", { muteHttpExceptions: true });
@@ -434,6 +434,24 @@ function kitNagDaily() {
     if (others.length) { mail.cc = others.join(","); mail.replyTo = others[0]; }
     MailApp.sendEmail(mail);
     props.setProperty("kitnag_" + x.uid, x.matches[0].id);
+    sent.push({ name: String(x.name || ""), email: String(x.email), n: n, cc: mail.cc || "" });
   });
+  kitNagStatus_(true, plan.length ? "" : "none", sent, cc.join(", "));
   return plan.length + " υπενθυμίσεις";
+}
+/* v172: what this morning's check did (config/kitnag, admins only), shown under the checklist panel in Στατιστικά.
+   hist keeps the last 15 reminders sent, newest first. */
+function kitNagStatus_(ok, info, sent, cc) {
+  try {
+    const old = fsGet_("config/kitnag"), of = (old && old.fields) || {};
+    const prev = ((of.hist && of.hist.arrayValue && of.hist.arrayValue.values) || []).map(v => v.stringValue).filter(Boolean);
+    const day = Utilities.formatDate(new Date(), "Europe/Athens", "dd/MM/yyyy");
+    const hist = sent.map(x => day + " · " + x.name + " <" + x.email + "> · " + x.n + " αγώνες" + (x.cc ? " · Cc: " + x.cc : "")).concat(prev).slice(0, 15);
+    const sv = x => ({ stringValue: String(x) });
+    const fields = { at: { integerValue: String(Date.now()) }, ok: { booleanValue: !!ok }, info: sv(info || ""), cc: sv(cc || ""),
+      sent: { arrayValue: { values: sent.map(x => ({ mapValue: { fields: { name: sv(x.name), email: sv(x.email), n: { integerValue: String(x.n) } } } })) } },
+      hist: { arrayValue: { values: hist.map(sv) } } };
+    UrlFetchApp.fetch(FS_ROOT + "/config/kitnag", { method: "patch", contentType: "application/json", muteHttpExceptions: true,
+      headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, payload: JSON.stringify({ fields: fields }) });
+  } catch (e) {}
 }
